@@ -1,0 +1,122 @@
+// Lecteur de séances : décor 3D partagé avec l'accueil, voix enregistrée, minuteur et souffle.
+window.Lecteur = (() => {
+const $ = (i) => document.getElementById(i), V = Voix, M = V.MOTS, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = (u) => { u = cl(u); return u * u * u * (u * (u * 6 - 15) + 10); }, sm = (u) => { u = cl(u); return u * u * (3 - 2 * u); };
+const calme = matchMedia('(prefers-reduced-motion:reduce)'), large = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1),(min-aspect-ratio:1/1) and (max-height:520px)');
+let W = null, rate = null, cv = null, hote = null, dim = '', R = 1, lent = 0, nb = 0;
+let L = [], i = 0, el = 0, run = false, ouvert = false, last = 0, ti = null, dits = {}, phase = '', tours = 0, coteDit = 0, bipN = -1, fini = false, verrou = null, tps = 0, vecu = [], sec = -1, titre = '', surFin = () => {}, surFerme = () => {}, surNote = () => {}, bips = true, heros = null, geste = 0;
+
+// ---------- Scène ----------
+async function scene() {
+  if (W || rate) return W; cv = $('c');
+  try { W = await Monde.create(cv, POSES, { shadow: innerWidth < 700 ? 1024 : 2048 }); cv.classList.add('vu'); document.body.classList.add('d3'); }
+  catch (x) { rate = x; document.body.classList.add('plat'); }
+  return W;
+}
+// consigne d'installation en cours : numéro et avancement 0..1
+function pasA(s, t) { const n = s.pas, T = n.reduce((a, x) => a + x.length + 11, 0); let a = 0, j = 0; for (; j < n.length - 1; j++) { const d = n[j].length + 11; if (t < s.p * (a + d) / T) break; a += d; } return [j, Math.max(0, t - s.p * a / T) / (s.p * (n[j].length + 11) / T)]; }
+const poser = (n) => { if (hote !== n && cv) { n.prepend(cv); hote = n; dim = ''; } };
+const taille = () => { const w = hote.clientWidth, h = hote.clientHeight, d = Math.min(devicePixelRatio || 1, 2) * R, k = w + '|' + h + '|' + d; if (k !== dim && w && h) { dim = k; W.size(w, h, d); } return [w, h]; };
+// posture d'une étape à l'instant h (négatif pendant l'installation)
+const clef = {};
+function cles(lib, n) { return clef[lib + n] ||= (() => { const p = POSES[lib][n]; if (p.k0) { const k = Object.keys(p).filter((x) => /^k\d+$/.test(x)).sort((a, b) => a.slice(1) - b.slice(1)); return { rep: k, pre: ['S', 'k0'] }; } const q = p.q.split(' '), a = q.indexOf('E'), b = q.lastIndexOf('E'); return { h: q.slice(a, b + 1), pre: q.slice(0, a + 1) }; })(); }
+const demi = (s) => s.d / 2, cote = (s, h) => s.two && h >= demi(s) ? 1 : 0;
+function souffle(s, h) { // souffle : b de 0 (vide) à 1 (plein) et phase
+  if (!s.beat) return null; const [o, n] = s.beat, c = o + n, t = Math.max(0, h) % c, tour = Math.floor(Math.max(0, h) / c);
+  if (s.lib) return t < o ? { b: 1 - ez(t / o), p: 'out', tour, r: Math.ceil(o - t) } : { b: ez((t - o) / n), p: 'in', tour, r: Math.ceil(c - t) };
+  return t < n ? { b: ez(t / n), p: 'in', tour, r: Math.ceil(n - t) } : { b: 1 - ez((t - n) / o), p: 'out', tour, r: Math.ceil(c - t) };
+}
+function image(s, t, dt, o) { // t : temps depuis le début de l'étape
+  if (!W) return; const p = s.p || 0, h = t - p, d3 = s.mv && Monde.MV[s.mv], lib = s.lib || d3?.lib, n = s.lib ? s.i : d3?.i, c = cote(s, h), side = (s.side || 1) * (c ? -1 : 1);
+  W.theme(s.h); W.play(s.lib ? { lib, i: n, side } : { mv: s.mv, side }, o.cut); const f = souffle({ ...s, lib }, h), a = { t: s.two && c ? h - demi(s) : Math.max(0, h), dt, dur: s.d, b: f ? f.b : undefined, sway: calme.matches ? 0 : 1, ...o };
+  if (!f) delete a.b;
+  if (lib) { const K = cles(lib, n), am = s.amp ?? 1;
+    if (h < 0 && K.pre.length > 1) { const N = K.pre.length - 1, q = s.pas && pasA(s, t), x = q ? cl(q[0] - 1 + cl((q[1] - .15) / .5, 0, .9999), 0, N - .0001) : cl((t - .8) / Math.max(1.2, Math.min(p - 1.2, N * 2.2)), 0, .9999) * N, j = Math.floor(x); a.k = [K.pre[j], K.pre[j + 1], ez(x - j)]; a.g = j ? .5 : .15; }
+    else if (K.rep) { const k = K.rep, N = k.length - 1; let x; if (s.warm || !s.rep) x = (Math.max(0, h) / 4.4) % 1; else { const [u, v, w, z] = s.rep, C = u + v + w + z, y = Math.max(0, h) % C; x = y < u ? ez(y / u) : y < u + v ? 1 : y < u + v + w ? 1 - ez((y - u - v) / w) : 0; } x = cl(x, 0, .9999) * N; const j = Math.floor(x); a.k = [k[j], k[j + 1], x - j]; a.g = 1; }
+    else { const H = K.h, N = H.length - 1; if (!N) a.k = [H[0], H[0], 0]; else { const [ou, inn] = s.beat || [6, 4], C = ou + inn, y = Math.max(0, h), j = Math.floor(y / C) * 2, r = y % C, m = N % 2 ? N + 1 : N; const A = H[j % m], B = H[(j + 1) % m] || H[0], D = H[(j + 2) % m] || H[0]; const u0 = r < ou ? ez(r / ou) : 1 - ez((r - ou) / inn); a.k = r < ou ? [A, B, u0 * am] : D === A ? [A, B, u0 * am] : [B, D, 1 - u0]; } a.g = .85; }
+  }
+  const [w, hh] = taille(); if (!w || !hh) return; W.frame({ ...a, w, h: hh });
+}
+
+// ---------- Séance ----------
+const duree = (s) => (s.p || 0) + s.d, total = () => L.reduce((a, s) => a + duree(s), 0);
+function marges() { const r = $('pan').getBoundingClientRect(), p = $('pl').getBoundingClientRect(); return large.matches ? { gauche: r.right - p.left, bas: 0, haut: innerHeight <= 520 ? 60 : 40 } : { gauche: 0, bas: p.bottom - r.top, haut: 78 }; }
+let mg = null;
+const tailleActe = () => { const a = $('pa'); a.style.removeProperty('--pa'); if (!large.matches) a.style.setProperty('--pa', Math.max(170, $('pan').getBoundingClientRect().top - a.getBoundingClientRect().top - 12) + 'px'); };
+// où en est la séance, pour la reprendre plus tard au début de l'étape
+const noter = () => { if (ouvert && !fini) surNote(i || el > 20 ? { i, vecu: L.map((_, k) => Math.round(vecu[k] || 0)), tps: Math.round(tps), n: L.length, reste: L.slice(i).reduce((a, s) => a + duree(s), 0) } : null); };
+function aller(n, net) {
+  i = n; el = 0; dits = {}; phase = ''; tours = 0; coteDit = 0; bipN = -1; sec = -1; geste = 0; const s = L[i], a = !!s.acu;
+  $('pl').dataset.h = s.h; $('pl').classList.toggle('acu', a); $('pn').textContent = s.de ? titre + ' · ' + s.de : s.bloc || titre;
+  $('pe').textContent = s.n; $('py').textContent = [s.y, a && s.ou].filter(Boolean).join(' · '); $('pd').textContent = s.pas ? s.pas[0] : s.c; $('pk').textContent = ''; $('p1').textContent = s.pas ? 'Je suis prêt' : 'Suivant';
+  $('p0').disabled = !i; $('ps').innerHTML = L.map((x, j) => `<i style="flex:${duree(x)}"><b style="transform:scaleX(${j < i ? 1 : 0})"></b></i>`).join('');
+  $('pf').hidden = !a; window.suite?.fiche(s.acu); $('pq').textContent = i + 1 < L.length ? 'Ensuite : ' + L[i + 1].n : 'Dernière étape'; V.taire();
+  if (a) { Acu.montrer(s.acu); const v = s.vue; $('fi').innerHTML = [['Où', v.l], ['Pression', v.p], ['Effet recherché', v.e], ['Outil', v.o]].filter((x) => x[1]).map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join(''); }
+  if (L[i + 1]?.acu) Acu.preparer(L[i + 1].acu); if (L[i + 1]) V.prete(textes(L[i + 1]));
+  mg = null; if (a) tailleActe(); peindre(0, net || !n || !!L[n - 1].acu || L[n - 1].h !== s.h);
+}
+const textes = (s) => s.dire || [s.tete, s.av, s.n, /^Tour/.test(s.y || '') ? s.y : '', s.pas ? '' : s.p ? s.c : [s.c, s.k].filter(Boolean).join(' ')].filter(Boolean);
+const dire = (k, l, o) => { if (dits[k] || !l || !l.length) return; if (V.dire(l, o) || !o?.fond || !V.active()) dits[k] = 1; };
+function voix(s, h) {
+  if (!dits.debut) { dits.debut = 1; V.dire(textes(s), { coupe: 1 }); }
+  if (s.pas && h < 0) { const n = s.pas, j = pasA(s, el)[0]; if (!dits['p' + j]) { dits['p' + j] = 1; $('pd').textContent = n[j]; $('py').textContent = `Installation, ${j + 1} sur ${n.length}`; V.dire(n[j]); } }
+  if (s.pas && h >= 0 && !dits.pose) { dits.pose = 1; $('pd').textContent = s.c; $('py').textContent = s.y || ''; $('p1').textContent = 'Suivant'; }
+  if (h < 0) return; const u = h / s.d, a = !!s.acu;
+  if (s.p && !dits.go) { dits.go = 1; if (bips) V.gong(); V.dire(s.k || (s.calm || s.p < 7 ? '' : M.go)); if (s.k) $('pk').textContent = s.k; }
+  if (cote(s, h) && !coteDit) { coteDit = 1; if (bips) V.gong(); V.dire(s.autre?.length ? s.autre : M.autre, { coupe: 1 }); if (a) $('pk').textContent = s.autre?.[0] || ''; }
+  if (!a) {
+    if (s.x && u > .2 && u < .42) { $('pk').textContent = s.x; dire('x', s.x, { fond: 1 }); }
+    if (s.t && u > .46 && u < .7) { $('pk').textContent = s.t; dire('t', s.t, { fond: 1 }); }
+    if (s.sc && s.mv) { const k = Math.min(s.sc.length - 1, Math.floor(u * s.sc.length)); if (h > 6 || k) { if (!dits['s' + k]) $('pk').textContent = s.sc[k]; dire('s' + k, s.sc[k], { fond: 1 }); } }
+    if (s.lib && !s.calm && s.d >= 45 && u > .76 && u < .9) { const l = Programme.D[s.eff || s.rep ? 'effort' : 'hold']; dire('h', l[i % l.length], { fond: 1 }); }
+    if (!s.calm && s.d >= 25 && s.d - h < 10.5 && s.d - h > 8) dire('dix', M.dix, { fond: 1 });
+  }
+  const f = a ? null : souffle(s.mv && Monde.MV[s.mv]?.lib ? { ...s, lib: 1 } : s, h); let mot = f && f.p, tour = f ? f.tour : tours;
+  if (a && s.acu.m === 'breath') { const c = $('cue').textContent; mot = /^Inspire/.test(c) ? 'in' : /^Expire/.test(c) ? 'out' : /^Retiens/.test(c) ? 'ret' : ''; if (mot === 'in' && phase !== 'in') tours++; }
+  if (mot !== phase) { phase = mot; if (mot === 'in' || mot === 'out') Ambiance.souffle(mot === 'in', f ? f.r : (s.acu.br || [4, 0, 6])[mot === 'in' ? 0 : 2]); else Ambiance.souffle(); if (mot && (tour < 3 || tour % 4 === 0 || a) && s.d - h > 2) V.dire(M[mot], { fond: 1 }); }
+  $('pb').textContent = f && h >= 0 ? (f.p === 'in' ? 'Inspire ' : 'Expire ') + f.r : '';
+}
+function peindre(dt, cut) {
+  const s = L[i], p = s.p || 0, h = el - p, r = Math.ceil(h < 0 ? -h : s.d - h);
+  if (r !== sec) { sec = r; if (run && r % 10 === 0) noter(); $('pt').textContent = Math.floor(Math.max(0, r) / 60) + ':' + String(Math.max(0, r) % 60).padStart(2, '0'); $('pi').textContent = h < 0 ? 'Installe-toi' : ''; const reste = Math.ceil((L.slice(i).reduce((a, x) => a + duree(x), 0) - el) / 60); $('pr').textContent = `${i + 1} sur ${L.length} · ${reste} min`; }
+  $('ps').children[i].firstChild.style.transform = `scaleX(${cl(el / duree(s))})`;
+  if (s.acu) { Acu.image(performance.now() / 1000, Math.max(0, h), run || el > 0); return; }
+  mg ||= marges(); image(s, el, dt, { cut, ...mg, halo: s.beat && s.mv && s.calm ? 1 : 0 });
+}
+function pas(now) {
+  if (!ouvert) return; requestAnimationFrame(pas); let dt = Math.min(.25, (now - last) / 1000); last = now; if (fini) { fond(dt); return; }
+  if (run) { el += dt; tps += dt; const s = L[i], h = el - (s.p || 0); if (h > 0) vecu[i] = Math.min(s.d, (vecu[i] || 0) + dt); voix(s, h); const z = s.d - h, f = s.two && h < demi(s) ? demi(s) - h : z; if (bips && h > 0 && f <= 3 && f > 0 && Math.ceil(f) !== bipN) { bipN = Math.ceil(f); V.bip(); } if (f > 3.2) bipN = -1; if (h >= s.d) return suivant(true); }
+  else if (!L[i].acu) dt *= 1;
+  peindre(run ? dt : 1e-6); // qualité adaptée à l'appareil
+  if (!L[i].acu && W) { nb++; if (dt > .034) lent++; if (nb >= 90) { if (lent > 45 && R > .5) R = Math.max(.5, R * .82); nb = lent = 0; } }
+}
+function suivant(auto) { if (i + 1 < L.length) { aller(i + 1); if (!auto && !run) jouer(true); } else terminer(); }
+let tf = 0; const fond = (dt) => { tf += dt; image({ h: L.at(-1).h, mv: 'souffle', d: 999, beat: [6, 4] }, tf, dt, { halo: .8, bas: large.matches ? 0 : hote.clientHeight * .45, gauche: large.matches ? hote.clientWidth * .45 : 0, haut: 60 }); };
+// séances pratiquées pour de vrai : au moins la moitié du temps d'exercice, sans compter l'installation ni les étapes sautées
+const PART = .5, faites = () => { const t = {}; L.forEach((s, k) => { const q = t[s.sid] ||= [0, 0]; q[0] += vecu[k] || 0; q[1] += s.d; }); return Object.keys(t).filter((k) => t[k][0] >= PART * t[k][1]); };
+function terminer() { if (fini) return; fini = true; surNote(null); run = false; V.taire(); Ambiance.stop(4); V.gong(); V.dire(M.fin); eveil(false); tf = 0; $('pl').classList.remove('acu'); $('pl').classList.add('fini'); surFin({ faites: faites(), min: Math.round(tps / 60), etapes: L.length, genoux: L.some((s) => /mouv|pds|ene/.test(s.h)) }); $('px2').focus(); }
+async function eveil(v) { try { if (v && !verrou) { verrou = await navigator.wakeLock?.request('screen'); verrou?.addEventListener('release', () => { verrou = null; }); } else if (!v && verrou) { verrou.release(); verrou = null; } } catch { verrou = null; } }
+function jouer(v) { run = v; if (!v) noter(); $('pl').classList.toggle('stop', !v); $('pp').textContent = v ? 'Pause' : 'Reprendre'; V.pause(!v); eveil(v); last = performance.now(); }
+function ouvrir(t, l, o) { V.ctx(); titre = t; L = l; surFin = o.fin; surFerme = o.ferme; surNote = o.note || (() => {}); fini = false; tps = o.de?.tps || 0; vecu = [...o.de?.vecu || []]; ouvert = true; $('pl').classList.remove('fini', 'stop'); $('pl').showModal(); $('pp').focus({ focusVisible: false }); if (cv) poser($('pc')); else scene().then(() => { if (ouvert && W) poser($('pc')); }); aller(o.de?.i || 0, true); jouer(true); Ambiance.jouer(); $('pm').setAttribute('aria-pressed', Ambiance.active()); last = performance.now(); requestAnimationFrame(pas); }
+const fermer = () => { if (!ouvert || $('pl').open) return; noter(); ouvert = false; run = false; V.taire(); V.pause(false); Ambiance.stop(1); eveil(false); surFerme(fini ? [] : faites()); accueil(); };
+$('pl').addEventListener('close', fermer);
+$('px').onclick = $('px2').onclick = () => $('pl').close(); $('pp').onclick = () => jouer(!run); $('p1').onclick = () => { const s = L[i]; if (s.pas && el < s.p) { V.taire(); el = s.p; if (!run) jouer(true); } else suivant(); }; $('p0').onclick = () => aller(el > 4 || !i ? i : i - 1);
+$('pm').onclick = () => { const v = !Ambiance.active(); v ? Ambiance.jouer() : Ambiance.stop(.6); $('pm').setAttribute('aria-pressed', Ambiance.active()); };
+$('pv').onclick = () => { const v = !V.active(); V.active(v); $('pv').setAttribute('aria-pressed', v); $('pv').textContent = v ? 'Voix' : 'Voix coupée'; };
+addEventListener('resize', () => { mg = null; if (ouvert && !fini && L[i].acu) tailleActe(); }); new ResizeObserver(() => { mg = null; if (ouvert && !fini && L[i]?.acu) tailleActe(); }).observe($('pan')); document.addEventListener('visibilitychange', () => { if (document.hidden && ouvert && run) jouer(false); else if (!document.hidden) accueil(); });
+$('pl').addEventListener('keydown', (e) => { if (e.target.closest('button,summary') && e.key === ' ') return; if (e.key === ' ') { e.preventDefault(); if (!fini) jouer(!run); } if (!fini && e.key === 'ArrowRight') suivant(); if (!fini && e.key === 'ArrowLeft') $('p0').click(); });
+Acu.monter($('pa'), (t) => { if (run) V.dire(t, { fond: 1 }); });
+
+// ---------- Accueil animé ----------
+let boucle = 0, th = 0, lh = 0, neuf = true;
+function accueil(s) {
+  if (s) { const k = heros && heros.mv + heros.i + heros.h; heros = s; if (k !== s.mv + s.i + s.h) { th = s.p || 0; neuf = true; } } if (!heros || ouvert) return;
+  scene().then(() => { if (!W || ouvert) return; if (hote !== $('hc')) neuf = true; poser($('hc')); if (!boucle) { lh = performance.now(); boucle = requestAnimationFrame(tourne); } });
+}
+function tourne(now) {
+  boucle = 0; if (ouvert || document.hidden || !$('hc').offsetParent) return; boucle = requestAnimationFrame(tourne); if (now - lh < 31) return; const dt = Math.min(.1, (now - lh) / 1000); lh = now;
+  const r = $('hc').getBoundingClientRect(); if (r.bottom < 0) return; th += dt; const b = $('txt').getBoundingClientRect(), g = r.width > 760; const p = heros.p || 0; if (th > p + heros.d) th = p;
+  image(heros, th, dt, { cut: neuf, ...(g ? { gauche: r.width * .42, haut: 56, bas: 26, halo: heros.halo } : { haut: b.bottom - r.top + 4, bas: 8, halo: heros.halo }) }); neuf = false; if (calme.matches) { cancelAnimationFrame(boucle); boucle = 0; }
+}
+return { ouvrir, accueil, total, etat: () => ({ i, el, run, W, R, rate, ouvert, fini }), regler: (o) => { if (o.bips !== undefined) bips = o.bips; if (o.voix !== undefined) { V.active(o.voix); $('pv').setAttribute('aria-pressed', o.voix); $('pv').textContent = o.voix ? 'Voix' : 'Voix coupée'; } },
+  aller: (n, t = 0) => { aller(n, true); el = t; run = false; peindre(0, true); } };
+})();

@@ -1,0 +1,5 @@
+Photos à 360° et matières : Poly Haven (polyhaven.com), licence CC0 1.0, domaine public.
+Lieux : Meadow 2, Hilly Terrain 01, Sunset Fairway, Moonlit Golf, Umhlanga Sunrise, Evening Field (recadrés, retouchés et recolorés).
+Matières : Wood Floor, Painted Plaster Wall, Rough Linen, Oak Wood Planks.
+Plante : « Diffuse Transmission Plant », glTF Sample Assets de Khronos, d'après « Potted Plant 02 » de Poly Haven (CC0 1.0). Modifications de Khronos sous licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Terre remplacée, textures réduites.
+Fauteuil : « Sheen Chair », glTF Sample Assets de Khronos, licence CC0 1.0. Couleurs changées, étiquette retirée.

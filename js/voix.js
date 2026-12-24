@@ -1,0 +1,29 @@
+// Voix enregistrée (Estelle, Pocket TTS de Kyutai) : chaque phrase est un extrait rangé dans une banque mp3 de l'application.
+window.Voix = (() => {
+const MOTS = { go: 'C\'est parti.', tiens: 'Tiens la position.', autre: 'Change de côté.', in: 'Inspire.', out: 'Expire.', ret: 'Retiens.', dix: 'Encore dix secondes.', relache: 'Relâche.', fin: 'La séance est terminée. Prends un instant pour sentir comment va ton corps.' };
+// découpe un texte en phrases dites d'un trait ; les très courtes restent avec la suivante
+const phrases = (t) => { const o = []; let a = ''; for (const p of (t || '').match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || []) { a += (a ? ' ' : '') + p.trim(); if (a.length > 24) { o.push(/[.!?…]$/.test(a) ? a : a + '.'); a = ''; } } if (a) o.push(/[.!?…]$/.test(a) ? a : a + '.'); return o; };
+let ac = null, sortie = null, map = null, banque = {}, file = [], src = null, on = true, libreA = 0, tour = 0;
+const clips = new Map();
+const ctx = () => { if (!ac) { try { navigator.audioSession.type = 'playback'; } catch {} // iPhone : on entend l'application même quand le bouton silencieux est mis
+    ac = new (window.AudioContext || window.webkitAudioContext)(); sortie = ac.createGain(); sortie.connect(ac.destination); } if (ac.state !== 'running') ac.resume(); return ac; };
+const carte = () => map ||= fetch('voix/carte.json').then((r) => { if (!r.ok) throw r.status; return r.json(); }).catch(() => { map = null; return {}; });
+// l'hébergement peut ajouter une étiquette ID3 en tête du fichier : les positions de la carte se comptent après elle
+const nu = (b) => { const u = new Uint8Array(b, 0, 10); return u[0] === 73 && u[1] === 68 && u[2] === 51 ? b.slice(10 + (u[6] << 21 | u[7] << 14 | u[8] << 7 | u[9]) + (u[5] & 16 ? 10 : 0)) : b; };
+const lot = (n) => banque[n] ||= fetch(`voix/${n}.mp3`).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(nu).catch(() => { delete banque[n]; return null; });
+const clip = async (t) => { if (clips.has(t)) return clips.get(t); const m = (await carte())[t]; if (!m) return null; const b = await lot(m[0]); if (!b) return null; const p = await new Promise((ok) => ctx().decodeAudioData(b.slice(m[1], m[1] + m[2]), ok, () => ok(null))); clips.set(t, p); if (clips.size > 60) clips.delete(clips.keys().next().value); return p; };
+const suite = async () => { if (src || !file.length || !on) return; const t = tour, x = src = {}; const b = await clip(file.shift()); if (t !== tour) return; if (!b) { src = null; return suite(); }
+  const s = ac.createBufferSource(); s.buffer = b; s.connect(sortie); s.onended = () => { if (src === s) { src = null; suite(); } }; src = s; s.start(ac.currentTime + .05); if (x) libreA = performance.now() + b.duration * 1000; };
+const taire = () => { tour++; file = []; if (src && src.stop) { src.onended = null; try { src.stop(); } catch {} } src = null; };
+const note = (f, g, d, k = 0) => { if (!ac) return; const o = ac.createOscillator(), a = ac.createGain(), t = ac.currentTime + k; o.frequency.value = f; a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(g, t + .012); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d + .05); };
+return {
+  MOTS, phrases, taire, ctx,
+  // dire(textes, {coupe : interrompt, fond : seulement si le silence règne})
+  dire(l, o = {}) { if (!on) return false; const p = [].concat(l).flatMap(phrases); if (!p.length) return false; if (o.fond && (src || file.length)) return false; if (o.coupe) taire(); ctx(); file.push(...p); suite(); return true; },
+  prete(l) { [].concat(l).flatMap(phrases).slice(0, 8).reduce((q, t) => q.then(() => clip(t)), Promise.resolve()); },
+  occupee: () => !!(src || file.length),
+  pause(p) { if (ac) p ? ac.suspend() : ac.resume(); },
+  active(v) { if (v !== undefined) { on = v; if (!v) taire(); } return on; },
+  bip: () => note(660, .09, .14), gong: () => { note(528, .1, 1.4); note(396, .07, 1.9, .08); },
+};
+})();
