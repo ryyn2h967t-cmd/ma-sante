@@ -153,6 +153,18 @@ function reg() {
 }
 async function etatHL() { let t; try { if (!('serviceWorker' in navigator) || window.claude) throw 0; const r = await navigator.serviceWorker.getRegistration(); if (!r) throw 0; const k = (await caches.keys()).filter((x) => x.startsWith('sante-')).sort().at(-1), n = k ? (await (await caches.open(k)).keys()).length : 0, N = +(window.HORSLIGNE?.total || 0); t = r.active ? `Prête : l'application entière est sur cet appareil et s'ouvre sans réseau.${desk() ? '' : ' Pour l\'avoir comme une vraie app : sur iPhone, bouton Partager puis « Sur l\'écran d\'accueil » ; sur Mac, dans Safari, menu Fichier puis « Ajouter au Dock ».'}` : `Installation en cours : ${n}${N ? ' fichiers sur ' + N : ' fichiers'}.`; if (!r.active) setTimeout(() => vue === 'reg' && !$('v2').hidden && etatHL(), 1500); } catch { t = 'Recharge la page une fois avec du réseau pour terminer l\'installation.'; } hl = t; if ($('hl')) $('hl').textContent = t; }
 
+// installation sans réseau : avancement puis confirmation, en haut de la page du jour
+const prete = (v) => { try { return v ? localStorage.setItem('sante-prete', '1') : localStorage.getItem('sante-prete'); } catch { return 1; } };
+async function installation() {
+  const b = $('inst'); if (!('serviceWorker' in navigator) || window.claude || prete()) { b.innerHTML = ''; return; }
+  const r = await navigator.serviceWorker.getRegistration().catch(() => null), encore = () => setTimeout(installation, 1500); if (!r) { if ((installation.n = (installation.n || 0) + 1) < 8) encore(); return; }
+  if (!r.active) { const k = (await caches.keys()).filter((x) => x.startsWith('sante-')).at(-1), n = k ? (await (await caches.open(k)).keys()).length : 0, N = Math.max(n, +(window.HORSLIGNE?.total || 0)), v = Math.round(100 * n / (N || 1)); if (!$('inb')) b.innerHTML = '<div class="fiche"><h3>Installation en cours</h3><p id="inp"></p><div class="pb"><i id="inb"></i></div></div>'; $('inp').textContent = `Garde l'application ouverte avec du réseau : ${v} %.`; $('inb').style.width = v + '%'; return encore(); }
+  if (b.querySelector('[data-i]')) return; const vide = !Object.keys(F()).length;
+  b.innerHTML = `<div class="fiche"><h3>L'application est prête</h3><p>${desk() ? 'Elle s\'ouvre maintenant sans réseau.' : 'Elle s\'ouvre maintenant sans réseau. Pour l\'avoir comme une vraie app : sur iPhone, bouton Partager puis « Sur l\'écran d\'accueil » ; sur Mac, dans Safari, menu Fichier puis « Ajouter au Dock ».'}${vide ? ' Si tu as déjà une sauvegarde de ton suivi, tu peux la reprendre ici.' : ''}</p><div class="rpr">${vide ? '<button class="btn" data-i="imp">Reprendre mon suivi</button>' : ''}<button class="${vide ? 'btn2' : 'btn'}" data-i="ok">J'ai compris</button></div></div>`;
+}
+$('inst').addEventListener('click', (e) => { const a = e.target.closest('button')?.dataset.i; if (!a) return; prete(1); $('inst').innerHTML = ''; if (a === 'imp') { api.ouvrir('reg'); $('w4').querySelector('[data-a=imp]').scrollIntoView({ block: 'center' }); $('if1').click(); } });
+installation();
+
 // ---------- Fichiers ----------
 const dls = window.claude?.use ? window.claude.use('downloads').catch(() => null) : null;
 async function fichier(nom, data, type) {
