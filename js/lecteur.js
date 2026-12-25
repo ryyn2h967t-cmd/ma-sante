@@ -3,7 +3,7 @@ window.Lecteur = (() => {
 const $ = (i) => document.getElementById(i), V = Voix, M = V.MOTS, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = (u) => { u = cl(u); return u * u * u * (u * (u * 6 - 15) + 10); }, sm = (u) => { u = cl(u); return u * u * (3 - 2 * u); };
 const calme = matchMedia('(prefers-reduced-motion:reduce)'), large = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1),(min-aspect-ratio:1/1) and (max-height:520px)');
 let trame = 0, W = null, avecB = false, rate = null, cv = null, hote = null, dim = '', R = 1, lent = 0, nb = 0;
-let L = [], i = 0, el = 0, run = false, ouvert = false, last = 0, ti = null, dits = {}, phase = '', tours = 0, coteDit = 0, bipN = -1, fini = false, verrou = null, tps = 0, vecu = [], tout = [], poids = 0, sec = -1, titre = '', surFin = () => {}, surFerme = () => {}, surNote = () => {}, bips = true, heros = null, geste = 0;
+let L = [], i = 0, el = 0, run = false, ouvert = false, last = 0, ti = null, dits = {}, phase = '', tours = 0, coteDit = 0, bipN = -1, fini = false, verrou = null, tps = 0, vecu = [], tout = [], poids = 0, sec = -1, titre = '', surFin = () => {}, surFerme = () => {}, surNote = () => {}, autre = null, bips = true, heros = null, geste = 0;
 
 // ---------- Scène ----------
 async function scene() {
@@ -53,7 +53,7 @@ const tailleActe = () => { const a = $('pa'); a.style.removeProperty('--pa'); if
 // où en est la séance, pour la reprendre plus tard au début de l'étape
 // calories dépensées en plus du repos : (MET - 1) x poids x heures, installation comprise, pauses exclues
 const calories = () => poids ? L.reduce((a, s, k) => a + (Seances.met(s) - 1) * poids * (tout[k] || 0) / 3600, 0) : 0;
-const noter = () => { if (ouvert && !fini) surNote(i || el > 20 ? { i, vecu: L.map((_, k) => Math.round(vecu[k] || 0)), tout: L.map((_, k) => Math.round(tout[k] || 0)), tps: Math.round(tps), n: L.length, reste: L.slice(i).reduce((a, s) => a + duree(s), 0) } : null); };
+const noter = () => { if (ouvert && !fini) surNote(i || el > 20 ? { i, vecu: L.map((_, k) => Math.round(vecu[k] || 0)), tout: L.map((_, k) => Math.round(tout[k] || 0)), us: L.map((s) => s.u || ''), tps: Math.round(tps), n: L.length, reste: L.slice(i).reduce((a, s) => a + duree(s), 0) } : null); };
 function aller(n, net) {
   i = n; el = 0; dits = {}; phase = ''; tours = 0; coteDit = 0; bipN = -1; sec = -1; geste = 0; const s = L[i], a = !!s.acu;
   $('pl').dataset.h = s.h; $('pl').classList.toggle('acu', a); $('pn').textContent = s.de ? titre + ' · ' + s.de : s.bloc || titre;
@@ -62,8 +62,16 @@ function aller(n, net) {
   $('pc').style.setProperty('--im', `url(img/${Seances.S[s.sid]?.i || Seances.T[s.h].i}.webp)`); $('pf').hidden = !a; window.suite?.fiche(s.acu); $('pq').textContent = i + 1 < L.length ? 'Ensuite : ' + L[i + 1].n : 'Dernière étape'; V.taire();
   if (a) { Acu.montrer(s.acu); const v = s.vue; $('fi').innerHTML = [['Où', v.l], ['Pression', v.p], ['Effet recherché', v.e], ['Outil', v.o]].filter((x) => x[1]).map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join(''); }
   if (L[i + 1]?.acu) Acu.preparer(L[i + 1].acu); if (L[i + 1]) V.prete(textes(L[i + 1]));
+  $('pz1').hidden = !autre?.peut(s); choix(false);
   mg = null; if (a) tailleActe(); peindre(0, net || !n || !!L[n - 1].acu || L[n - 1].h !== s.h);
 }
+// « Pas celui-ci » : la séance attend, puis continue avec le remplaçant ; les étapes déjà faites ne changent pas
+let marchait = false;
+function choix(v) { $('pan').classList.toggle('choix', v); $('pz2').hidden = !v; if (!v) return;
+  const q = L.slice(i), n = autre.voir(q, L[i - 1]); $('pz2').innerHTML = `<p>À la place : ${n}</p><div><button data-x="j">Aujourd'hui seulement</button><button data-x="t">À chaque séance</button><button data-x="">Garder celui-ci</button></div>`; $('pz2').querySelector('button').focus({ preventScroll: true }); mg = null; }
+$('pz1').onclick = () => { marchait = run; jouer(false); choix(true); };
+$('pz2').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const x = b.dataset.x; choix(false); mg = null; if (x) { L = [...L.slice(0, i), ...autre.faire(L.slice(i), L[i - 1], x === 't')]; vecu.length = tout.length = Math.min(vecu.length, i); avecB = bouteilles(L); aller(i); } if (marchait || x) jouer(true); $('pp').focus({ focusVisible: false, preventScroll: true }); };
+const bouteilles = (l) => l.some((s) => s.lib === 'bras' && POSES.bras[s.i].w && !s.sansB);
 const textes = (s) => s.dire || [s.tete, s.av, s.n, /^Tour/.test(s.y || '') ? s.y : '', s.pas ? '' : s.p ? s.c : [s.c, s.k].filter(Boolean).join(' ')].filter(Boolean);
 const dire = (k, l, o) => { if (dits[k] || !l || !l.length) return; if (V.dire(l, o) || !o?.fond || !V.active()) dits[k] = 1; };
 function voix(s, h) {
@@ -105,7 +113,7 @@ const PART = .5, faites = () => { const t = {}; L.forEach((s, k) => { const q = 
 function terminer() { if (fini) return; fini = true; surNote(null); run = false; V.taire(); V.pause(false); Ambiance.stop(4); V.gong(); V.dire(M.fin); eveil(false); tf = 0; $('pl').classList.remove('acu'); $('pl').classList.add('fini'); surFin({ faites: faites(), min: Math.round(tps / 60), etapes: L.length, genoux: L.some((s) => /mouv|pds|ene/.test(s.h)) }); $('px2').focus(); }
 async function eveil(v) { try { if (v && !verrou) { verrou = await navigator.wakeLock?.request('screen'); verrou?.addEventListener('release', () => { verrou = null; }); } else if (!v && verrou) { verrou.release(); verrou = null; } } catch { verrou = null; } }
 function jouer(v) { run = v; if (!v) noter(); $('pl').classList.toggle('stop', !v); $('pp').textContent = v ? 'Pause' : 'Reprendre'; V.pause(!v); eveil(v); last = performance.now(); }
-function ouvrir(t, l, o) { V.ctx(); titre = t; L = l; avecB = l.some((s) => s.lib === 'bras' && POSES.bras[s.i].w && !s.sansB); surFin = o.fin; surFerme = o.ferme; surNote = o.note || (() => {}); fini = false; tps = o.de?.tps || 0; vecu = [...o.de?.vecu || []]; tout = [...o.de?.tout || o.de?.vecu || []]; ouvert = true; $('pl').classList.remove('fini', 'stop'); $('pl').showModal(); $('pp').focus({ focusVisible: false }); if (cv) poser($('pc')); else scene().then(() => { if (ouvert && W) poser($('pc')); }); aller(o.de?.i || 0, true); jouer(true); Ambiance.jouer(); $('pm').setAttribute('aria-pressed', Ambiance.active()); marqueSouffle(); last = performance.now(); cancelAnimationFrame(trame); trame = requestAnimationFrame(pas); }
+function ouvrir(t, l, o) { V.ctx(); titre = t; L = l; avecB = bouteilles(l); autre = o.autre || null; surFin = o.fin; surFerme = o.ferme; surNote = o.note || (() => {}); fini = false; tps = o.de?.tps || 0; vecu = [...o.de?.vecu || []]; tout = [...o.de?.tout || o.de?.vecu || []]; ouvert = true; $('pl').classList.remove('fini', 'stop'); $('pl').showModal(); $('pp').focus({ focusVisible: false }); if (cv) poser($('pc')); else scene().then(() => { if (ouvert && W) poser($('pc')); }); aller(o.de?.i || 0, true); jouer(true); Ambiance.jouer(); $('pm').setAttribute('aria-pressed', Ambiance.active()); marqueSouffle(); last = performance.now(); cancelAnimationFrame(trame); trame = requestAnimationFrame(pas); }
 const fermer = () => { if (!ouvert || $('pl').open) return; noter(); ouvert = false; run = false; V.taire(); V.pause(false); Ambiance.stop(1); eveil(false); surFerme(fini ? [] : faites()); accueil(); };
 $('pl').addEventListener('close', fermer);
 $('px').onclick = $('px2').onclick = () => $('pl').close(); $('pp').onclick = () => jouer(!run); $('p1').onclick = () => { const s = L[i]; if (s.pas && el < s.p) { V.taire(); el = s.p; if (!run) jouer(true); } else suivant(); }; $('p0').onclick = () => aller(el > 4 || !i ? i : i - 1);

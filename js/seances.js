@@ -6,12 +6,14 @@ const T = {
   dra: { t: 'Drainage', p: 'Ventre et visage', c: '#a9d49a', k: '#14300f', i: 'drain', n: 'Lis « À lire avant » avant la première séance. Le drainage détend et peut aider le transit, mais il ne fait pas maigrir et n\'efface pas les rides.' },
   som: { t: 'Sommeil', p: 'S\'endormir et se rendormir', c: '#2f3166', k: '#fff', i: 'dim', n: 'Une insomnie présente plusieurs nuits par semaine depuis trois mois mérite un avis médical : la séance ne remplace pas ce suivi.' },
   str: { t: 'Stress', p: 'Redescendre en quelques minutes', c: '#8fd0cf', k: '#0b2f33', i: 'mer', n: 'Le souffle est sans effort et sans rétention. En cas de vertige, reprends ta respiration normale.' },
+  dos: { t: 'Dos et nuque', p: 'Après des heures d\'écran', c: '#b9c8f2', k: '#141d3a', i: 'bras', n: 'Des gestes doux, sans forcer. Bouger un peu, souvent, compte plus qu\'une longue séance. Une douleur qui descend dans un bras ou une jambe, des fourmillements, une faiblesse, de la fièvre ou un choc récent demandent un avis médical avant de commencer.' },
   ene: { t: 'Énergie', p: 'Relancer un coup de mou', c: '#ffd04f', k: '#2d2200', i: 'bras', n: 'À placer le matin ou l\'après-midi, pas juste avant de dormir.' },
-  pds: { t: 'Perte de poids', p: 'Bouger plus, sans choc', c: '#f7785a', k: '#2e0d04', i: 'gainage', n: 'Aucun saut ni accroupi, pour ménager les genoux. L\'exercice seul fait peu maigrir : l\'alimentation compte davantage. L\'application suit une tendance, sans compter les calories.' },
+  pds: { t: 'Perte de poids', p: 'Bouger plus, sans choc', c: '#f7785a', k: '#2e0d04', i: 'gainage', n: 'Aucun saut ni accroupi, pour ménager les genoux. L\'exercice seul fait peu maigrir : l\'alimentation compte davantage. L\'application suit la tendance de ton poids et la dépense de tes séances.' },
 };
 const VOUTE = 'Remonte les voûtes plantaires et garde les genoux souples.', L = [6, 4], E = [5, 5];
 // étape : mouvement 3D, nom, durée, consigne, puis options (k : au départ, t : au milieu, x : en plus, beat : [expire, inspire])
 const e = (mv, n, d, c, o = {}) => ({ mv, n, d, c, p: 0, ...o });
+const AVD = 'Reste toujours dans un geste confortable. Demande un avis médical avant de commencer après un choc, ou si tu as une douleur qui descend dans un bras ou une jambe, des fourmillements, une faiblesse, de la fièvre ou un mal de tête inhabituel. Arrête en cas de vertige.';
 const N = {
   dodo: { h: 'som', t: 'Préparer la nuit', d: 'Jambes au mur, souffle lent, corps relâché', i: 'mur', e: [
     e('mur', 'Jambes contre le mur', 180, 'Allonge-toi, les jambes posées contre le mur, genoux souples.', { p: 10, beat: L, calm: 1, x: 'Éloigne un peu les fesses du mur si l\'arrière des genoux tire.', t: 'Laisse le bas du dos s\'étaler sur le sol.' }),
@@ -31,6 +33,27 @@ const N = {
     e('hausser', 'Hausser et lâcher', 60, 'Monte les épaules en inspirant, laisse-les tomber en expirant.', { p: 6, beat: [4, 4], x: VOUTE }),
     e('epaules', 'Tourner les épaules', 60, 'Fais de grands cercles lents vers l\'arrière.', { t: 'Le cou reste long, la mâchoire relâchée.' }),
     e('tete', 'Pencher la tête', 120, 'Laisse l\'oreille descendre vers l\'épaule, sans tirer avec la main.', { two: 1, x: 'L\'épaule opposée reste basse.' }),
+    e('tailleur', 'Souffle lent', 60, 'Assieds-toi, et laisse les bras se poser.', { beat: L, calm: 1 })] },
+  ecran: { h: 'dos', t: 'Pause écran', d: 'Assis ou debout, entre deux heures de travail', i: 'bras', av: AVD, e: [
+    e('menton', 'Rentrer le menton', 50, 'Regarde droit devant. Recule doucement le menton, comme pour te grandir, puis relâche.', { p: 8, x: 'La tête glisse vers l\'arrière, elle ne se penche pas.', t: 'Le mouvement est petit, et ne fait jamais mal.' }),
+    e('regard', 'Regarder sur les côtés', 60, 'Tourne lentement la tête d\'un côté, reviens au centre, puis va de l\'autre côté.', { x: 'Garde les épaules basses et le menton à la même hauteur.', t: 'Arrête-toi si la tête tourne.' }),
+    e('omoplates', 'Serrer les omoplates', 60, 'Garde les coudes pliés. Tire doucement les bras vers l\'arrière pour rapprocher les omoplates, puis relâche.', { x: 'Les épaules restent loin des oreilles.', t: 'Le bas du dos ne se creuse pas.' }),
+    e('epaules', 'Tourner les épaules', 45, 'Fais de grands cercles lents vers l\'arrière.', { t: 'Le cou reste long, la mâchoire relâchée.' }),
+    e('etirer', 'Grand étirement', 45, 'Monte les bras vers le plafond, et grandis-toi.', { x: VOUTE })] },
+  nuque: { h: 'dos', t: 'Nuque légère', d: 'Pour un cou raide ou fatigué', i: 'bras', av: AVD, e: [
+    e('hausser', 'Hausser et lâcher', 45, 'Monte les épaules en inspirant, laisse-les tomber en expirant.', { p: 8, beat: [4, 4], x: VOUTE }),
+    e('tete', 'Pencher la tête', 100, 'Laisse l\'oreille descendre vers l\'épaule, sans tirer avec la main.', { two: 1, x: 'L\'épaule opposée reste basse.' }),
+    e('regard', 'Regarder sur les côtés', 70, 'Tourne lentement la tête d\'un côté, reviens au centre, puis va de l\'autre côté.', { x: 'Garde les épaules basses et le menton à la même hauteur.', t: 'Arrête-toi si la tête tourne.' }),
+    e('menton', 'Rentrer le menton', 60, 'Regarde droit devant. Recule doucement le menton, comme pour te grandir, puis relâche.', { x: 'La tête glisse vers l\'arrière, elle ne se penche pas.', t: 'Le mouvement est petit, et ne fait jamais mal.' }),
+    e('epaules', 'Tourner les épaules', 45, 'Fais de grands cercles lents vers l\'arrière.', { t: 'Le cou reste long, la mâchoire relâchée.' }),
+    e('tailleur', 'Souffle lent', 60, 'Assieds-toi, et laisse les bras se poser.', { beat: L, calm: 1 })] },
+  haut: { h: 'dos', t: 'Haut du dos', d: 'Ouvrir la poitrine et réveiller les omoplates', i: 'bras', av: AVD, e: [
+    e('cercles', 'Grands cercles de bras', 60, 'Dessine de grands cercles lents, sans forcer sur les épaules.', { p: 8, x: VOUTE }),
+    e('omoplates', 'Serrer les omoplates', 75, 'Garde les coudes pliés. Tire doucement les bras vers l\'arrière pour rapprocher les omoplates, puis relâche.', { x: 'Les épaules restent loin des oreilles.', t: 'Le bas du dos ne se creuse pas.' }),
+    e('tourner', 'Tourner le buste', 60, 'Pieds fixes, bras relâchés. Laisse le buste tourner d\'un côté à l\'autre.', { t: 'Les genoux regardent devant, ils ne tournent pas avec le buste.' }),
+    e('etirer', 'Grand étirement', 60, 'Monte les bras vers le plafond, et grandis-toi.', { x: VOUTE }),
+    e('omoplates', 'Serrer les omoplates, deuxième tour', 75, 'Reprends plus lentement, et garde les omoplates serrées un instant.', { t: 'Le cou reste long, la mâchoire relâchée.' }),
+    e('epaules', 'Tourner les épaules', 45, 'Fais de grands cercles lents vers l\'arrière.'),
     e('tailleur', 'Souffle lent', 60, 'Assieds-toi, et laisse les bras se poser.', { beat: L, calm: 1 })] },
   mou: { h: 'ene', t: 'Coup de mou', d: 'Debout, sans matériel', i: 'mollets', e: [
     e('marche', 'Marcher sur place', 60, 'Pas souples, genoux bas, les bras se balancent.', { p: 6, t: 'Redresse-toi, et regarde loin devant.' }),
@@ -92,7 +115,7 @@ const N = {
     e('dehors', 'Retour au calme', 300, 'Ralentis jusqu\'à la fin.')] },
 };
 const ZN = { d: 'Détente', v: 'Visage', c: 'Cheveux', b: 'Ventre', l: 'Lifting' };
-let R = { acu: 20 };
+let R = { acu: 20, doux: 0, ec: [] };
 const zone = (d) => Acu.ZJ[d.getDay()];
 const acu = (h, l) => l.map((s) => ({ h, acu: s, n: Acu.nom(s), d: s.d, p: 0, c: Acu.consigne(s), ou: s.w, vue: Acu.info(s), dire: Acu.dire(s), autre: Acu.autre(s), sc: Acu.zonesDites(s), two: s.bi ? 1 : 0 }));
 const prog = (b) => b.flatMap((x) => x.e.map((s, i) => ({ h: 'mouv', bloc: x.t, tete: i ? '' : x.t, ...s })));
@@ -104,19 +127,75 @@ const X = {
 const lib = { kA: 'lun', kB: 'pont', fA: 'mollets', fB: 'mollets', ps: 'lun', ab: 'gainage', br: 'bras', ja: 'mollets', po: 'pont', is: 'mollets', ba: 'lun' };
 for (const k in lib) X['m_' + k] = { h: 'mouv', libre: 1, t: '', d: 'Remise en forme', i: 'lun', f: (d) => { const b = Programme.libre(d)[k]; return prog([{ t: b[0], e: Programme.steps(b[1]) }]); }, nom: (d) => Programme.libre(d)[k][0].replace(/Fascias, routine/, 'Fascias, routine') };
 for (const [k, t, d] of [['v', 'Visage', 'Mâchoire, joues et cou'], ['c', 'Cheveux', 'Cuir chevelu et sommet du crâne'], ['b', 'Ventre', 'Digestion et trajet du côlon'], ['d', 'Détente', 'Poignet, pied et nuque'], ['l', 'Lifting du visage', 'Front, pommettes et bouche']]) X['z_' + k] = { h: 'acu', libre: 1, t, d, i: 'visage', f: () => acu('acu', Acu.seance('zone', k)) };
-for (const [k, t, d] of [['gua', 'Gua sha', 'Visage et cou, avec l\'outil et un peu d\'huile'], ['calme', 'Calme', 'Souffle guidé et points apaisants'], ['matin', 'Routine du matin', 'Pour se mettre en route']]) X['z_' + k] = { h: 'acu', libre: 1, t, d, i: 'visage', f: () => acu('acu', Acu.seance(k)) };
+for (const [k, t, d] of [['calme', 'Calme', 'Souffle guidé et points apaisants'], ['matin', 'Routine du matin', 'Pour se mettre en route']]) X['z_' + k] = { h: 'acu', libre: 1, t, d, i: 'visage', f: () => acu('acu', Acu.seance(k)) };
+// gua sha : une séance par usage ; z_gua garde son nom, pour que les séances déjà faites comptent toujours
+const AVG = 'Toujours sur une peau huilée, sans douleur ni bleu : une légère rougeur passe en quelques minutes. À éviter sur une plaie, une infection, une poussée d\'acné, d\'eczéma ou de rosacée, un coup de soleil, ou après une injection ou une opération récente. Demande d\'abord un avis médical si tu prends un anticoagulant, si tu fais facilement des bleus, ou en cas de caillot, de diabète, de cancer en traitement, de maladie du cœur ou de grossesse. ';
+for (const [g, t, d, av] of [['gua', 'Gua sha complet', 'Visage et cou en entier, sans se presser', 'Le visage peut paraître plus reposé pendant quelques heures. Aucun effet durable sur les rides ou l\'ovale n\'est prouvé.'],
+  ['express', 'Gua sha express', 'L\'essentiel du visage, l\'huile déjà étalée', ''],
+  ['gonfle', 'Gua sha, visage gonflé', 'Au réveil, des gestes très légers vers le cou', 'Un gonflement soudain, douloureux ou d\'un seul côté demande un avis médical rapide.'],
+  ['machoire', 'Gua sha, mâchoire serrée', 'Après une journée tendue ou une nuit à serrer les dents', 'Si la mâchoire se bloque ou si la douleur dure, parles-en à ton dentiste ou à ton médecin.'],
+  ['yeux', 'Gua sha, front et yeux fatigués', 'Après l\'écran, autour des sourcils et des tempes', 'Un mal de tête brutal ou inhabituel, ou une vue qui change, demande un avis médical.'],
+  ['nuque', 'Gua sha, nuque raide', 'Nuque, côtés du cou et haut des épaules', 'Un petit essai a trouvé moins de douleurs de nuque une semaine après une séance faite par un praticien. Le faire soi-même n\'a pas été testé dans cet essai.'],
+  ['bras', 'Gua sha, avant-bras fatigués', 'Après le clavier, la souris ou le téléphone', 'Des fourmillements ou une perte de force dans la main demandent un avis médical.'],
+  ['coucher', 'Gua sha du soir', 'Gestes lents et souffle, avant de dormir', '']]) X[g === 'gua' ? 'z_gua' : 'g_' + g] = { h: 'acu', libre: 1, gs: 1, t, d, i: 'visage', av: AVG + av, f: () => acu('acu', Acu.seance(g)) };
 const S = { ...X, ...N }, cache = {};
 // gestes que la difficulté allonge ou raccourcit ; échauffement et retour au calme ne changent pas
 const DUR = new Set(['pompes', 'pont', 'gainage', 'boxe', 'cote', 'vite', 'boxecote', 'actif', 'pointes']), dosable = (id) => ['mouv', 'ene', 'pds'].includes(S[id]?.h);
 // Dépense de chaque geste en MET (1 = au repos), d'après le Compendium of Physical Activities 2024 : étirement et yoga 2,3, gainage 2,8,
 // musculation légère 3,5, cardio sans matériel 4, marche 3 à 4,8. Rien n'est compté pour le souffle, l'acupression et le drainage.
-const MET = { pompes: 3.5, pont: 2.8, gainage: 2.8, boxe: 4, cote: 4, boxecote: 4, vite: 3.8, marche: 3, dehors: 3, actif: 4.8, cercles: 2.8, pointes: 2.8, etirer: 2.3, tourner: 2.3, materiel: 1.5 };
+const MET = { pompes: 3.5, pont: 2.8, gainage: 2.8, boxe: 4, cote: 4, boxecote: 4, vite: 3.8, marche: 3, dehors: 3, actif: 4.8, cercles: 2.8, omoplates: 2.3, pointes: 2.8, etirer: 2.3, tourner: 2.3, materiel: 1.5 };
 const met = (s) => !/mouv|ene|pds/.test(s.h) ? 1 : s.mv ? MET[s.mv] || 1.3 : s.lib === 'bras' ? 3.5 : s.eff ? 2.8 : s.lib === 'kurma' && [7, 22, 28].includes(s.i) || s.lib === 'abdos' && s.calm ? 1.3 : 2.3;
-const etapes = (id, d = new Date()) => { const s = S[id], k = id + d.toDateString(); return s.f ? cache[k] ||= s.f(d) : s.e.filter((x) => x.mv !== 'gainage' || !Programme.enRepos(d)).map((x) => ({ h: s.h, ...x, ...(DUR.has(x.mv) ? { d: Math.round(x.d * Programme.effort(d)) } : {}) })); };
+const brut = (id, d) => { const s = S[id]; return s.f ? s.f(d) : s.e.filter((x) => x.mv !== 'gainage' || !Programme.enRepos(d)).map((x) => ({ h: s.h, ...x, ...(DUR.has(x.mv) ? { d: Math.round(x.d * Programme.effort(d)) } : {}) })); };
+// u : repère fixe de l'étape, même quand un remplacement change la liste
+const etapes = (id, d = new Date()) => cache[id + d.toDateString()] ||= remplacer(brut(id, d).map((x, k) => ({ ...x, u: id + ':' + k })), d, new Set(R.ec));
+// ---------- « Pas celui-ci » : un mouvement écarté laisse la place à un voisin, pris parmi ceux de l'application ----------
+// clé : « bibliothèque|numéro » ou « |geste ». Chaque liste va du plus proche au plus doux ; aucun remplaçant n'ajoute d'appui sur les genoux.
+const REMP = { 'kurma|0': ['abdos|2', 'abdos|0'], 'kurma|1': ['kurma|7'], 'kurma|2': ['kurma|7'], 'kurma|3': ['kurma|2', 'kurma|31'], 'kurma|4': ['kurma|7'], 'kurma|5': ['kurma|2'], 'kurma|6': ['kurma|7'], 'kurma|7': ['kurma|22', 'kurma|14', 'abdos|0'], 'kurma|8': ['fascias|4'], 'kurma|9': ['kurma|14', 'fascias|2'], 'kurma|11': ['kurma|15', 'kurma|14'], 'kurma|12': ['kurma|15', 'kurma|14'], 'kurma|13': ['kurma|15', 'kurma|14'], 'kurma|14': ['fascias|2', 'kurma|22'], 'kurma|15': ['kurma|14', 'kurma|7'], 'kurma|16': ['kurma|17', '|omoplates'], 'kurma|17': ['kurma|16', '|omoplates'],
+  'kurma|19': ['kurma|15', 'kurma|14'], 'kurma|20': ['kurma|15', 'kurma|14'], 'kurma|21': ['kurma|15', 'kurma|14'], 'kurma|22': ['kurma|14', 'abdos|0'], 'kurma|23': ['abdos|2', 'abdos|8'], 'kurma|24': ['kurma|23', '|omoplates'], 'kurma|27': ['|omoplates', '|etirer'], 'kurma|29': ['kurma|31', 'kurma|30'], 'kurma|30': ['kurma|31', 'abdos|2'], 'kurma|31': ['kurma|30', 'abdos|2'], 'kurma|32': ['abdos|8', '|omoplates'], 'kurma|33': ['kurma|23', '|marche'], 'kurma|34': ['kurma|35'], 'kurma|35': ['kurma|36', 'kurma|34'], 'kurma|36': ['kurma|2', 'kurma|7'], 'kurma|37': ['fascias|4', 'fascias|15'], 'kurma|38': ['kurma|39', '|omoplates'], 'kurma|39': ['kurma|38', '|epaules'],
+  'fascias|0': ['kurma|7'], 'fascias|1': ['fascias|12'], 'fascias|2': ['kurma|14', 'kurma|22'], 'fascias|3': ['kurma|15', 'fascias|2'], 'fascias|4': ['fascias|15', 'fascias|5'], 'fascias|5': ['fascias|15', '|tourner'], 'fascias|6': ['kurma|7'], 'fascias|8': ['|tourner', '|etirer'], 'fascias|9': ['|tourner', '|etirer'], 'fascias|10': ['|tourner', '|etirer'], 'fascias|12': ['fascias|15', 'abdos|0'], 'fascias|13': ['fascias|12', 'abdos|2'], 'fascias|14': ['fascias|12'], 'fascias|15': ['fascias|12', 'fascias|5'], 'fascias|16': ['fascias|15', 'fascias|12'],
+  'abdos|0': ['abdos|2'], 'abdos|1': ['abdos|0'], 'abdos|2': ['abdos|8', 'abdos|0'], 'abdos|3': ['abdos|8', 'abdos|2'], 'abdos|4': ['abdos|2', 'abdos|0'], 'abdos|5': ['abdos|2', 'abdos|8'], 'abdos|6': ['abdos|2', 'abdos|8'], 'abdos|7': ['fascias|15', 'kurma|22'], 'abdos|8': ['abdos|2', 'abdos|0'], 'abdos|9': ['abdos|8', 'abdos|2'], 'abdos|10': ['abdos|8', 'abdos|2'], 'abdos|11': ['abdos|2', 'abdos|8'],
+  'bras|0': ['|cercles', '|epaules'], 'bras|2': ['bras|4', '|omoplates'], 'bras|3': ['bras|2', '|cercles'], 'bras|4': ['bras|2', '|omoplates'], 'bras|5': ['bras|3', '|cercles'], '|pompes': ['|boxe', '|cercles'],
+  '|menton': ['|regard', '|epaules'], '|regard': ['|menton', '|epaules'], '|omoplates': ['|epaules', '|cercles'], '|hausser': ['|epaules', '|omoplates'], '|epaules': ['|hausser', '|cercles'], '|tete': ['|epaules', '|regard'], '|marche': ['|cercles', '|etirer'], '|cercles': ['|epaules', '|etirer'], '|pointes': ['|marche', '|cercles'], '|vite': ['|marche', '|boxe'], '|etirer': ['|cercles', '|epaules'], '|tourner': ['|etirer', '|cercles'], '|boxe': ['|cercles', '|marche'], '|cote': ['|marche', '|boxe'], '|boxecote': ['|boxe', '|marche'], '|pont': ['abdos|2', 'abdos|8'], '|gainage': ['abdos|8', 'abdos|2'] };
+const cle = (s) => { if (!s || s.acu || s.prep || s.warm && s.lib !== 'bras') return ''; const k = (s.mv ? '' : s.lib || '') + '|' + (s.mv || s.i); return REMP[k] ? k : ''; };
+const APPUIS = { kurma: [0, 8, 9], fascias: [1, 7, 8, 14, 16], abdos: [1, 3, 4, 5, 7, 9] }, appui = (k) => { const [l, i] = k.split('|'); return k === '|gainage' || !!APPUIS[l]?.includes(+i); };
+const cote = (s) => { const t = s.n + ' ' + (s.y || ''); return /gauche/i.test(t) ? 'g' : /\bdroite?\b/i.test(t) ? 'd' : ''; };
+// modèles : chaque mouvement tel qu'il est vraiment proposé, au niveau du jour si possible, sinon à une autre semaine du programme
+let mods = null, modsD = '';
+const modeles = (d) => { const c = d.toDateString(); if (mods && modsD === c) return mods; mods = {}; modsD = c; const pose = (s) => { const k = cle(s); if (k && !s.rep2 && !/deuxième|^Même/.test(s.n + ' ' + (s.y || '') + s.c)) (mods[k] ||= []).push(s); };
+  for (const x of Object.values(N)) if (x.h !== 'dra') x.e.forEach((s) => pose({ h: x.h, ...s }));
+  for (const w of [null, 1, 9, 21, 33, 45, 60]) { const j = w === null ? d : new Date(+Programme.start + ((w - 1) * 7 + 1) * 864e5 + 432e5), L = Object.values(Programme.libre(j)).map((b) => b[1]); Programme.libre(j); L.forEach((b) => Programme.steps(b).forEach(pose)); }
+  return mods; };
+// premier remplaçant permis, de proche en proche ; on évite celui qui vient d'être fait ou qui arrive juste après
+function choisir(k, s, d, ex, pres) {
+  const repos = Programme.enRepos(d) || R.doux, vu = new Set([k]), file = [...REMP[k]], ok = []; for (let q; (q = file.shift());) { if (vu.has(q)) continue; vu.add(q); file.push(...(REMP[q] || [])); if (!ex.has(q) && !(appui(q) && (repos || !appui(k))) && modeles(d)[q]) ok.push(q); }
+  return ok.slice(0, 5).find((q) => !pres.includes(q)) || ok[0] || '';
+}
+const modele = (q, s, d) => { const c = cote(s), l = modeles(d)[q], n = (x) => (cote(x) === (c || 'd') ? 4 : 0) + (s.y && x.y === s.y ? 2 : 0) + (x.h === s.h ? 1 : 0); return l.reduce((a, x) => n(x) > n(a) ? x : a, l[0]); };
+// l : étapes ; ex : clés écartées. Deux côtés remplacés par un geste sans côté deviennent une seule étape.
+function remplacer(l, d, ex, avant) {
+  if (!ex.size) return l; const o = []; let pk = cle(avant);
+  l.forEach((s, j) => { const k = cle(s), q = k && ex.has(k) ? choisir(k, s, d, ex, [pk, cle(l[j + 1])]) : ''; if (!q) { o.push(s); pk = k; return; }
+    const m = modele(q, s, d), c = cote(s), z = o.at(-1); if (c === 'g' && !cote(m) && z?.rem && z.src === k && cle(z) === q && z.d + s.d <= 150) { z.d += s.d; z.us = [...(z.us || [z.u]), s.u]; return; }
+    const deux = cote(m) && !c, nu = (t) => t && t.replace(/,? (côté|jambe|pied|cuisse) (droite?|gauche)( devant)?/i, '');
+    o.push({ ...m, h: s.h, bloc: s.bloc, tete: s.tete, sid: s.sid, de: s.de, u: s.u, src: k, rem: s.rem || s.n, d: s.d, av: /^Change de côté/.test(m.av || '') && c === 'g' ? 'Change de côté.' : '', p: Math.max(m.p || 0, s.mv ? s.p || 0 : 0, m.mv && s.lib ? 8 : 0), y: cote(m) || m.lib === 'bras' ? m.y : '', ...(deux ? { two: 1, n: nu(m.n) } : {}), ...(m.lib === 'bras' && m.y !== s.y ? { y: '', dire: [m.n, m.c], dk: undefined } : {}) }); pk = q; });
+  return o;
+}
+const remplacable = (s, d, ex) => { const k = cle(s); return k && !!choisir(k, s, d, new Set([...ex, k]), []) ? k : ''; };
+const nomCle = (k, d = new Date()) => { const m = modeles(d)[k]?.[0]; return m ? m.n.replace(/,? (côté|jambe|pied|cuisse) (droite?|gauche)( devant)?/i, '') : ''; };
+
+// ---------- « J'ai un moment » : une petite séance selon le temps et l'état ----------
+// dans l'ordre où les séances s'enchaînent bien
+const ETATS = { fatigue: ['Fatigué', ['doux', 'ecran', 'mou', 'lum', 'z_matin', 'coh']], stress: ['Stressé', ['epa', 'g_machoire', 'z_calme', 'pause', 'coh']], raide: ['Raide', ['doux', 'ecran', 'haut', 'nuque', 'm_fA', 'm_is', 'g_nuque']], forme: ['En forme', ['mou', 'card', 'renf', 'm_br', 'm_ab', 'mar', 'haut']], genoux: ['Genoux sensibles', ['ecran', 'nuque', 'haut', 'm_br', 'g_nuque', 'coh']], nuit: ['Avant de dormir', ['tete', 'g_coucher', 'z_calme', 'dodo', 'pause']], ventre: ['Ventre lourd', ['lum', 'z_b', 'pause', 'coh']] };
+// f(id) : 0 si la séance n'a pas été faite récemment, jusqu'à 4 si elle vient de l'être
+function composer(T, etat, d, f = () => 0) {
+  let l = ETATS[etat][1]; if (etat === 'forme' && (Programme.enRepos(d) || R.doux)) l = ['m_br', 'haut', 'mou', 'ecran']; const m = l.map((k) => Math.max(1, Math.round(duree(etapes(k, d)) / 60))), o = [];
+  for (let b = 1; b < 1 << l.length; b++) { const ids = l.filter((_, i) => b >> i & 1), t = l.reduce((a, _, i) => a + (b >> i & 1 ? m[i] : 0), 0); if (ids.length > 3 || t > T + 1) continue; o.push({ ids, min: t, v: Math.abs(T - t) * 1.2 + (ids.length - 1) * 1.1 + ids.reduce((a, k) => a + f(k), 0) }); }
+  return o.sort((a, b) => a.v - b.v).slice(0, 5);
+}
 // matériel à avoir sous la main, annoncé sur la carte de la séance puis au tout début
 const bouteilles = (l) => l.some((s) => s.bt);
 const preparer = (l) => bouteilles(l) ? [{ h: 'mouv', prep: 1, mv: 'materiel', n: 'Prépare ton matériel', p: 18, d: 0, c: 'Pour cette séance, il te faut deux bouteilles d\'eau pleines, une pour chaque main. Pose-les sur une table stable, à portée de main.', y: 'Deux bouteilles d\'eau et une table', bloc: l[0].bloc, sid: l[0].sid, de: l[0].de }, ...l] : l;
 const duree = (l) => l.reduce((a, s) => a + s.d + (s.p || 0), 0);
-return { T, S, ZN, zone, met, dosable, etapes, bouteilles, preparer, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
-  regler(o) { R = { ...R, ...o }; for (const k in cache) delete cache[k]; } };
+return { T, S, ZN, ETATS, composer, cle, remplacer, remplacable, nomCle, REMP, etats: () => R, zone, met, dosable, etapes, bouteilles, preparer, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
+  regler(o) { R = { ...R, ...o }; for (const k in cache) delete cache[k]; mods = null; } };
 })();
