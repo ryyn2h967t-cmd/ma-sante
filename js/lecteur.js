@@ -62,6 +62,7 @@ function aller(n, net) {
   $('pc').style.setProperty('--im', `url(img/${Seances.S[s.sid]?.i || Seances.T[s.h].i}.webp)`); $('pf').hidden = !a; window.suite?.fiche(s.acu); $('pq').textContent = i + 1 < L.length ? 'Ensuite : ' + L[i + 1].n : 'Dernière étape'; V.taire();
   if (a) { Acu.montrer(s.acu); const v = s.vue; $('fi').innerHTML = [['Où', v.l], ['Pression', v.p], ['Effet recherché', v.e], ['Outil', v.o]].filter((x) => x[1]).map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join(''); }
   if (L[i + 1]?.acu) Acu.preparer(L[i + 1].acu); if (L[i + 1]) V.prete(textes(L[i + 1]));
+  $('qd').hidden = a || !!s.prep || !W?.vuC?.(s);
   $('pz1').hidden = !autre?.peut(s); choix(false);
   mg = null; if (a) tailleActe(); peindre(0, net || !n || !!L[n - 1].acu || L[n - 1].h !== s.h);
 }
