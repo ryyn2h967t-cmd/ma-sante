@@ -106,7 +106,7 @@ for (const k in lib) X['m_' + k] = { h: 'mouv', libre: 1, t: '', d: 'Remise en f
 for (const [k, t, d] of [['v', 'Visage', 'Mâchoire, joues et cou'], ['c', 'Cheveux', 'Cuir chevelu et sommet du crâne'], ['b', 'Ventre', 'Digestion et trajet du côlon'], ['d', 'Détente', 'Poignet, pied et nuque'], ['l', 'Lifting du visage', 'Front, pommettes et bouche']]) X['z_' + k] = { h: 'acu', libre: 1, t, d, i: 'visage', f: () => acu('acu', Acu.seance('zone', k)) };
 for (const [k, t, d] of [['gua', 'Gua sha', 'Visage et cou, avec l\'outil et un peu d\'huile'], ['calme', 'Calme', 'Souffle guidé et points apaisants'], ['matin', 'Routine du matin', 'Pour se mettre en route']]) X['z_' + k] = { h: 'acu', libre: 1, t, d, i: 'visage', f: () => acu('acu', Acu.seance(k)) };
 const S = { ...X, ...N }, cache = {};
-const etapes = (id, d = new Date()) => { const s = S[id], k = id + d.toDateString(); return s.f ? cache[k] ||= s.f(d) : s.e.map((x) => ({ h: s.h, ...x })); };
+const etapes = (id, d = new Date()) => { const s = S[id], k = id + d.toDateString(); return s.f ? cache[k] ||= s.f(d) : s.e.filter((x) => x.mv !== 'gainage' || !Programme.enRepos(d)).map((x) => ({ h: s.h, ...x })); };
 // matériel à avoir sous la main, annoncé sur la carte de la séance puis au tout début
 const bouteilles = (l) => l.some((s) => s.bt);
 const preparer = (l) => bouteilles(l) ? [{ h: 'mouv', prep: 1, mv: 'materiel', n: 'Prépare ton matériel', p: 18, d: 0, c: 'Pour cette séance, il te faut deux bouteilles d\'eau pleines, une pour chaque main. Pose-les sur une table stable, à portée de main.', y: 'Deux bouteilles d\'eau et une table', bloc: l[0].bloc, sid: l[0].sid, de: l[0].de }, ...l] : l;

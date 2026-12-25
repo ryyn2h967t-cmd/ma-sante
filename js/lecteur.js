@@ -2,16 +2,23 @@
 window.Lecteur = (() => {
 const $ = (i) => document.getElementById(i), V = Voix, M = V.MOTS, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = (u) => { u = cl(u); return u * u * u * (u * (u * 6 - 15) + 10); }, sm = (u) => { u = cl(u); return u * u * (3 - 2 * u); };
 const calme = matchMedia('(prefers-reduced-motion:reduce)'), large = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1),(min-aspect-ratio:1/1) and (max-height:520px)');
-let W = null, avecB = false, rate = null, cv = null, hote = null, dim = '', R = 1, lent = 0, nb = 0;
+let trame = 0, W = null, avecB = false, rate = null, cv = null, hote = null, dim = '', R = 1, lent = 0, nb = 0;
 let L = [], i = 0, el = 0, run = false, ouvert = false, last = 0, ti = null, dits = {}, phase = '', tours = 0, coteDit = 0, bipN = -1, fini = false, verrou = null, tps = 0, vecu = [], sec = -1, titre = '', surFin = () => {}, surFerme = () => {}, surNote = () => {}, bips = true, heros = null, geste = 0;
 
 // ---------- Scène ----------
 async function scene() {
-  if (W || rate) return W; cv = $('c');
+  if (W || rate) return W; return enCours ||= creer().finally(() => { enCours = null; });
+}
+let enCours = null, essais = 0;
+async function creer() {
+  cv = $('c'); cv.addEventListener('webglcontextlost', () => { perdu = true; }); cv.addEventListener('webglcontextrestored', renouer); perdu = false;
   try { W = await Monde.create(cv, POSES, { shadow: innerWidth < 700 ? 1024 : 2048 }); cv.classList.add('vu'); document.body.classList.add('d3'); }
   catch (x) { rate = x; document.body.classList.add('plat'); }
   return W;
 }
+// l'appareil a repris la mémoire graphique (longue veille, trop d'onglets) : on refait la scène sur une toile neuve
+let perdu = false;
+function renouer() { if (!perdu || document.hidden || enCours || essais++ > 6) return; const n = cv.cloneNode(); cv.replaceWith(n); W = null; hote = null; dim = ''; neuf = true; scene().then(() => { if (!W) return; if (ouvert) { poser($('pc')); mg = null; } else accueil(); }); }
 // consigne d'installation en cours : numéro et avancement 0..1
 function pasA(s, t) { const n = s.pas, T = n.reduce((a, x) => a + x.length + 11, 0); let a = 0, j = 0; for (; j < n.length - 1; j++) { const d = n[j].length + 11; if (t < s.p * (a + d) / T) break; a += d; } return [j, Math.max(0, t - s.p * a / T) / (s.p * (n[j].length + 11) / T)]; }
 const poser = (n) => { if (hote !== n && cv) { n.prepend(cv); hote = n; dim = ''; } };
@@ -26,7 +33,7 @@ function souffle(s, h) { // souffle : b de 0 (vide) à 1 (plein) et phase
   return t < n ? { b: ez(t / n), p: 'in', tour, r: Math.ceil(n - t) } : { b: 1 - ez((t - n) / o), p: 'out', tour, r: Math.ceil(c - t) };
 }
 function image(s, t, dt, o) { // t : temps depuis le début de l'étape
-  if (!W) return; W.bouteilles = avecB; const p = s.p || 0, h = t - p, d3 = s.mv && Monde.MV[s.mv], lib = s.lib || d3?.lib, n = s.lib ? s.i : d3?.i, c = cote(s, h), side = (s.side || 1) * (c ? -1 : 1);
+  if (!W || perdu) return; W.bouteilles = avecB; const p = s.p || 0, h = t - p, d3 = s.mv && Monde.MV[s.mv], lib = s.lib || d3?.lib, n = s.lib ? s.i : d3?.i, c = cote(s, h), side = (s.side || 1) * (c ? -1 : 1);
   W.theme(s.h); W.play(s.lib ? { lib, i: n, side, sansB: s.sansB } : { mv: s.mv, side }, o.cut); const f = souffle({ ...s, lib }, h), a = { t: s.two && c ? h - demi(s) : Math.max(0, h), dt, dur: s.d, b: f ? f.b : undefined, sway: calme.matches ? 0 : 1, ...o };
   if (!f) delete a.b;
   if (lib) { const K = cles(lib, n), am = s.amp ?? 1;
@@ -49,7 +56,7 @@ function aller(n, net) {
   $('pl').dataset.h = s.h; $('pl').classList.toggle('acu', a); $('pn').textContent = s.de ? titre + ' · ' + s.de : s.bloc || titre;
   $('pe').textContent = s.n; $('py').textContent = [s.y, a && s.ou].filter(Boolean).join(' · '); $('pd').textContent = s.pas ? s.pas[0] : s.c; $('pk').textContent = ''; $('p1').textContent = s.pas ? 'Je suis prêt' : s.prep ? 'C\'est prêt' : 'Suivant';
   $('p0').disabled = !i; $('ps').innerHTML = L.map((x, j) => `<i style="flex:${duree(x)}"><b style="transform:scaleX(${j < i ? 1 : 0})"></b></i>`).join('');
-  $('pf').hidden = !a; window.suite?.fiche(s.acu); $('pq').textContent = i + 1 < L.length ? 'Ensuite : ' + L[i + 1].n : 'Dernière étape'; V.taire();
+  $('pc').style.setProperty('--im', `url(img/${Seances.S[s.sid]?.i || Seances.T[s.h].i}.webp)`); $('pf').hidden = !a; window.suite?.fiche(s.acu); $('pq').textContent = i + 1 < L.length ? 'Ensuite : ' + L[i + 1].n : 'Dernière étape'; V.taire();
   if (a) { Acu.montrer(s.acu); const v = s.vue; $('fi').innerHTML = [['Où', v.l], ['Pression', v.p], ['Effet recherché', v.e], ['Outil', v.o]].filter((x) => x[1]).map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join(''); }
   if (L[i + 1]?.acu) Acu.preparer(L[i + 1].acu); if (L[i + 1]) V.prete(textes(L[i + 1]));
   mg = null; if (a) tailleActe(); peindre(0, net || !n || !!L[n - 1].acu || L[n - 1].h !== s.h);
@@ -77,15 +84,14 @@ function voix(s, h) {
 }
 function peindre(dt, cut) {
   const s = L[i], p = s.p || 0, h = el - p, r = Math.ceil(h < 0 ? -h : s.d - h);
-  if (r !== sec) { sec = r; if (run && r % 10 === 0) noter(); $('pt').textContent = Math.floor(Math.max(0, r) / 60) + ':' + String(Math.max(0, r) % 60).padStart(2, '0'); $('pi').textContent = h < 0 ? (s.prep ? 'Avant de commencer' : 'Installe-toi') : ''; const reste = Math.ceil((L.slice(i).reduce((a, x) => a + duree(x), 0) - el) / 60); $('pr').textContent = `${i + 1} sur ${L.length} · ${reste} min`; }
+  if (r !== sec) { sec = r; if (run && r % 10 === 0) noter(); $('pt').textContent = Math.floor(Math.max(0, r) / 60) + ':' + String(Math.max(0, r) % 60).padStart(2, '0'); $('pi').textContent = h < 0 ? (s.prep ? 'Avant de commencer' : 'Installe-toi') : ''; const reste = Math.max(1, Math.round((L.slice(i).reduce((a, x) => a + duree(x), 0) - el) / 60)); $('pr').textContent = `${i + 1} sur ${L.length} · ${reste} min`; }
   $('ps').children[i].firstChild.style.transform = `scaleX(${cl(el / duree(s))})`;
   if (s.acu) { Acu.image(performance.now() / 1000, Math.max(0, h), run || el > 0); return; }
   mg ||= marges(); image(s, el, dt, { cut, ...mg, halo: s.beat && s.mv && s.calm ? 1 : 0 });
 }
 function pas(now) {
-  if (!ouvert) return; requestAnimationFrame(pas); let dt = Math.min(.25, (now - last) / 1000); last = now; if (fini) { fond(dt); return; }
-  if (run) { el += dt; tps += dt; const s = L[i], h = el - (s.p || 0); if (h > 0) vecu[i] = Math.min(s.d, (vecu[i] || 0) + dt); voix(s, h); const z = s.d - h, f = s.two && h < demi(s) ? demi(s) - h : z; if (bips && h > 0 && f <= 3 && f > 0 && Math.ceil(f) !== bipN) { bipN = Math.ceil(f); V.bip(); } if (f > 3.2) bipN = -1; if (h >= s.d) return suivant(true); }
-  else if (!L[i].acu) dt *= 1;
+  if (!ouvert) return; trame = requestAnimationFrame(pas); const ecoule = Math.max(0, Math.min(1.5, (now - last) / 1000)), dt = Math.min(.25, ecoule); last = now; if (fini) { fond(dt); return; }
+  if (run) { el += ecoule; tps += ecoule; const s = L[i], h = el - (s.p || 0); if (h > 0) vecu[i] = Math.min(s.d, (vecu[i] || 0) + ecoule); voix(s, h); const z = s.d - h, f = s.two && h < demi(s) ? demi(s) - h : z; if (bips && h > 0 && f <= 3 && f > 0 && Math.ceil(f) !== bipN) { bipN = Math.ceil(f); V.bip(); } if (f > 3.2) bipN = -1; if (h >= s.d) return suivant(true); }
   peindre(run ? dt : 1e-6); // qualité adaptée à l'appareil
   if (!L[i].acu && W) { nb++; if (dt > .034) lent++; if (nb >= 90) { if (lent > 45 && R > .5) R = Math.max(.5, R * .82); nb = lent = 0; } }
 }
@@ -93,10 +99,10 @@ function suivant(auto) { if (i + 1 < L.length) { aller(i + 1); if (!auto && !run
 let tf = 0; const fond = (dt) => { tf += dt; image({ h: L.at(-1).h, mv: 'souffle', d: 999, beat: [6, 4] }, tf, dt, { halo: .8, bas: large.matches ? 0 : hote.clientHeight * .45, gauche: large.matches ? hote.clientWidth * .45 : 0, haut: 60 }); };
 // séances pratiquées pour de vrai : au moins la moitié du temps d'exercice, sans compter l'installation ni les étapes sautées
 const PART = .5, faites = () => { const t = {}; L.forEach((s, k) => { const q = t[s.sid] ||= [0, 0]; q[0] += vecu[k] || 0; q[1] += s.d; }); return Object.keys(t).filter((k) => t[k][0] >= PART * t[k][1]); };
-function terminer() { if (fini) return; fini = true; surNote(null); run = false; V.taire(); Ambiance.stop(4); V.gong(); V.dire(M.fin); eveil(false); tf = 0; $('pl').classList.remove('acu'); $('pl').classList.add('fini'); surFin({ faites: faites(), min: Math.round(tps / 60), etapes: L.length, genoux: L.some((s) => /mouv|pds|ene/.test(s.h)) }); $('px2').focus(); }
+function terminer() { if (fini) return; fini = true; surNote(null); run = false; V.taire(); V.pause(false); Ambiance.stop(4); V.gong(); V.dire(M.fin); eveil(false); tf = 0; $('pl').classList.remove('acu'); $('pl').classList.add('fini'); surFin({ faites: faites(), min: Math.round(tps / 60), etapes: L.length, genoux: L.some((s) => /mouv|pds|ene/.test(s.h)) }); $('px2').focus(); }
 async function eveil(v) { try { if (v && !verrou) { verrou = await navigator.wakeLock?.request('screen'); verrou?.addEventListener('release', () => { verrou = null; }); } else if (!v && verrou) { verrou.release(); verrou = null; } } catch { verrou = null; } }
 function jouer(v) { run = v; if (!v) noter(); $('pl').classList.toggle('stop', !v); $('pp').textContent = v ? 'Pause' : 'Reprendre'; V.pause(!v); eveil(v); last = performance.now(); }
-function ouvrir(t, l, o) { V.ctx(); titre = t; L = l; avecB = l.some((s) => s.lib === 'bras' && POSES.bras[s.i].w && !s.sansB); surFin = o.fin; surFerme = o.ferme; surNote = o.note || (() => {}); fini = false; tps = o.de?.tps || 0; vecu = [...o.de?.vecu || []]; ouvert = true; $('pl').classList.remove('fini', 'stop'); $('pl').showModal(); $('pp').focus({ focusVisible: false }); if (cv) poser($('pc')); else scene().then(() => { if (ouvert && W) poser($('pc')); }); aller(o.de?.i || 0, true); jouer(true); Ambiance.jouer(); $('pm').setAttribute('aria-pressed', Ambiance.active()); marqueSouffle(); last = performance.now(); requestAnimationFrame(pas); }
+function ouvrir(t, l, o) { V.ctx(); titre = t; L = l; avecB = l.some((s) => s.lib === 'bras' && POSES.bras[s.i].w && !s.sansB); surFin = o.fin; surFerme = o.ferme; surNote = o.note || (() => {}); fini = false; tps = o.de?.tps || 0; vecu = [...o.de?.vecu || []]; ouvert = true; $('pl').classList.remove('fini', 'stop'); $('pl').showModal(); $('pp').focus({ focusVisible: false }); if (cv) poser($('pc')); else scene().then(() => { if (ouvert && W) poser($('pc')); }); aller(o.de?.i || 0, true); jouer(true); Ambiance.jouer(); $('pm').setAttribute('aria-pressed', Ambiance.active()); marqueSouffle(); last = performance.now(); cancelAnimationFrame(trame); trame = requestAnimationFrame(pas); }
 const fermer = () => { if (!ouvert || $('pl').open) return; noter(); ouvert = false; run = false; V.taire(); V.pause(false); Ambiance.stop(1); eveil(false); surFerme(fini ? [] : faites()); accueil(); };
 $('pl').addEventListener('close', fermer);
 $('px').onclick = $('px2').onclick = () => $('pl').close(); $('pp').onclick = () => jouer(!run); $('p1').onclick = () => { const s = L[i]; if (s.pas && el < s.p) { V.taire(); el = s.p; if (!run) jouer(true); } else suivant(); }; $('p0').onclick = () => aller(el > 4 || !i ? i : i - 1);
@@ -105,7 +111,13 @@ $('pm').onclick = () => { const v = !Ambiance.active(); v ? Ambiance.jouer() : A
 const marqueSouffle = () => $('pg').setAttribute('aria-pressed', !!Ambiance.get().air);
 $('pg').onclick = () => { const v = Ambiance.get().air ? 0 : 1, o = { air: v }; if (v && !Ambiance.get().airvol) o.airvol = 50; if (window.suite) suite.son(o); else Ambiance.regler(o); if (v) Ambiance.souffle(phase !== 'out', 2.5); else Ambiance.souffle(); marqueSouffle(); };
 $('pv').onclick = () => { const v = !V.active(); V.active(v); $('pv').setAttribute('aria-pressed', v); };
-addEventListener('resize', () => { mg = null; if (ouvert && !fini && L[i].acu) tailleActe(); }); new ResizeObserver(() => { mg = null; if (ouvert && !fini && L[i]?.acu) tailleActe(); }).observe($('pan')); document.addEventListener('visibilitychange', () => { if (document.hidden && ouvert && run) jouer(false); else if (!document.hidden) accueil(); });
+addEventListener('resize', () => { mg = null; if (ouvert && !fini && L[i].acu) tailleActe(); }); new ResizeObserver(() => { mg = null; if (ouvert && !fini && L[i]?.acu) tailleActe(); }).observe($('pan')); // écran éteint : la séance se met en pause, sauf la marche dehors, dont le temps continue de compter
+let parti = 0; const dehors = (s) => /^(dehors|actif)$/.test(s?.mv || '');
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) renouer();
+  if (document.hidden) { if (ouvert && run) { if (dehors(L[i])) { parti = Date.now(); noter(); } else jouer(false); } return; }
+  if (parti && ouvert && run) { let q = (Date.now() - parti) / 1000; parti = 0; while (q > 0) { const s = L[i], x = Math.min(q, duree(s) - el); el += x; tps += x; q -= x; vecu[i] = Math.min(s.d, (vecu[i] || 0) + Math.max(0, Math.min(x, el - (s.p || 0)))); if (el < duree(s) - .01) break; if (i + 1 >= L.length) return terminer(); aller(i + 1, true); if (!dehors(L[i])) break; } dits.debut = 1; last = performance.now(); eveil(true); V.pause(false); }
+  accueil(); });
 $('pl').addEventListener('keydown', (e) => { if (e.target.closest('button,summary') && e.key === ' ') return; if (e.key === ' ') { e.preventDefault(); if (!fini) jouer(!run); } if (!fini && e.key === 'ArrowRight') suivant(); if (!fini && e.key === 'ArrowLeft') $('p0').click(); });
 Acu.monter($('pa'), (t) => { if (run) V.dire(t, { fond: 1 }); });
 

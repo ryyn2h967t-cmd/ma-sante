@@ -3,10 +3,10 @@ window.Voix = (() => {
 const MOTS = { go: 'C\'est parti.', tiens: 'Tiens la position.', autre: 'Change de côté.', in: 'Inspire.', out: 'Expire.', ret: 'Retiens.', dix: 'Encore dix secondes.', relache: 'Relâche.', fin: 'La séance est terminée. Prends un instant pour sentir comment va ton corps.' };
 // découpe un texte en phrases dites d'un trait ; les très courtes restent avec la suivante
 const phrases = (t) => { const o = []; let a = ''; for (const p of (t || '').match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || []) { a += (a ? ' ' : '') + p.trim(); if (a.length > 24) { o.push(/[.!?…]$/.test(a) ? a : a + '.'); a = ''; } } if (a) o.push(/[.!?…]$/.test(a) ? a : a + '.'); return o; };
-let ac = null, sortie = null, map = null, banque = {}, file = [], src = null, on = true, libreA = 0, tour = 0;
+let arret = false, ac = null, sortie = null, map = null, banque = {}, file = [], src = null, on = true, libreA = 0, tour = 0;
 const clips = new Map();
 const ctx = () => { if (!ac) { try { navigator.audioSession.type = 'playback'; } catch {} // iPhone : on entend l'application même quand le bouton silencieux est mis
-    ac = new (window.AudioContext || window.webkitAudioContext)(); sortie = ac.createGain(); sortie.connect(ac.destination); } if (ac.state !== 'running') ac.resume(); return ac; };
+    ac = new (window.AudioContext || window.webkitAudioContext)(); sortie = ac.createGain(); sortie.connect(ac.destination); } if (ac.state !== 'running' && !arret) ac.resume(); return ac; };
 const carte = () => map ||= fetch('voix/carte.json').then((r) => { if (!r.ok) throw r.status; return r.json(); }).catch(() => { map = null; return {}; });
 // l'hébergement peut ajouter une étiquette ID3 en tête du fichier : les positions de la carte se comptent après elle
 const nu = (b) => { const u = new Uint8Array(b, 0, 10); return u[0] === 73 && u[1] === 68 && u[2] === 51 ? b.slice(10 + (u[6] << 21 | u[7] << 14 | u[8] << 7 | u[9]) + (u[5] & 16 ? 10 : 0)) : b; };
@@ -22,7 +22,7 @@ return {
   dire(l, o = {}) { if (!on) return false; const p = [].concat(l).flatMap(phrases); if (!p.length) return false; if (o.fond && (src || file.length)) return false; if (o.coupe) taire(); ctx(); file.push(...p); suite(); return true; },
   prete(l) { [].concat(l).flatMap(phrases).slice(0, 8).reduce((q, t) => q.then(() => clip(t)), Promise.resolve()); },
   occupee: () => !!(src || file.length),
-  pause(p) { if (ac) p ? ac.suspend() : ac.resume(); },
+  pause(p) { arret = !!p; if (ac) p ? ac.suspend() : ac.resume(); },
   active(v) { if (v !== undefined) { on = v; if (!v) taire(); } return on; },
   bip: () => note(660, .09, .14), gong: () => { note(528, .1, 1.4); note(396, .07, 1.9, .08); },
 };

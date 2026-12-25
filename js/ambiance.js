@@ -9,12 +9,13 @@ function bruit(k) { if (bruits[k]) return bruits[k]; const ac = ctx(), n = ac.sa
 const boucle = (k) => { const s = ctx().createBufferSource(); s.buffer = bruit(k); s.loop = true; s.loopEnd = 5.5; s.start(); return s; };
 const filtre = (t, f, q) => { const x = ctx().createBiquadFilter(); x.type = t; x.frequency.value = f; if (q) x.Q.value = q; return x; };
 const gain = (v) => { const g = ctx().createGain(); g.gain.value = v; return g; };
-function salle() { if (reverb) return reverb; const ac = ctx(), n = ac.sampleRate * 2.6 | 0, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); } return reverb = b; }
+// une seule réverbération pour toute l'application : une par séance finissait par remplir la mémoire
+function salle() { if (reverb) return reverb; const ac = ctx(), cv = ac.createConvolver(), mix = gain(.5), n = ac.sampleRate * 2.6 | 0, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); } cv.buffer = b; cv.connect(mix); mix.connect(ac.destination); return reverb = cv; }
 function lancer(son) {
   const ac = ctx(), out = gain(0), src = [], timers = []; out.connect(ac.destination);
   const chaque = (s, f) => { f(); timers.push(setInterval(() => { if (ac.state === 'running') f(); }, s * 1000)); };
   if (son === 'nappe' || son === 'melodie') {
-    const lp = filtre('lowpass', 1500), cv = ac.createConvolver(), mix = gain(.5); cv.buffer = salle(); lp.connect(out); lp.connect(cv); cv.connect(mix); mix.connect(out); let k = 0, j = 3;
+    const lp = filtre('lowpass', 1500); lp.connect(out); out.connect(salle()); let k = 0, j = 3;
     const p = son === 'nappe' ? 1 : .45;
     chaque(11, () => { const t = ac.currentTime; for (const hz of ACC[k++ % 4]) for (const [type, det] of [['sine', 0], ['triangle', 4]]) { const o = ac.createOscillator(), g = gain(0); o.type = type; o.frequency.value = hz; o.detune.value = det; g.gain.setTargetAtTime((type === 'sine' ? .2 : .07) * p, t, 2.2); g.gain.setTargetAtTime(0, t + 9, 2.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t + 18); } });
     if (son === 'melodie') chaque(2.75, () => { if (Math.random() < .28) return; j = Math.max(0, Math.min(GAMME.length - 1, j + [-2, -1, -1, 1, 1, 2][Math.random() * 6 | 0])); const t = ac.currentTime + Math.random() * .4; for (const [m, a, d] of [[1, .26, 3.4], [2, .07, 1.8], [3.01, .025, .9]]) { const o = ac.createOscillator(), g = gain(.0001); o.frequency.value = GAMME[j] * m; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(a, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(lp); o.start(t); o.stop(t + d + .05); } });

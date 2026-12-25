@@ -43,6 +43,9 @@ const POS = {
   fascias: { lv: { 0: 1, 1: 1, 2: 2, 3: 2, 4: 3, 5: 3, 6: 0, 7: 2, 8: 1, 9: 0, 10: 2, 11: 1, 12: 3, 13: 3, 14: 1, 15: 3, 16: 1 }, R: { A: [0, 1, 2, 3, 4, 5], B: [6, 9, 8, 10, 7], C: [14, 1, 16, 12, 13, 15] } },
   abdos: { lv: { 0: 3, 1: 1, 2: 3, 3: 1, 4: 1, 5: 3, 6: 3, 7: 1, 8: 3, 9: 1, 10: 1, 11: 3 }, R: { A: [0, 2, 6, 5, 1, 3, 4, 7], B: [0, 8, 11, 1, 3, 9, 10, 7] } },
 };
+// Repos des genoux : rien à genoux, à quatre pattes ni accroupi, quel que soit le bloc
+let REPOS = false;
+const APPUI = { kurma: [0, 8, 9], fascias: [1, 7, 8, 14, 16], abdos: [1, 3, 4, 5, 7, 9] }, enRepos = (t) => !!set.vac && t >= set.vac[0] && t <= set.vac[1];
 // Exercices d'un bloc fascias ou abdos, dans l'ordre où la séance les joue
 function exIds(b) {
   let ids = POS[b.app].R[b.p.r || 'A'];
@@ -50,6 +53,7 @@ function exIds(b) {
   if (b.p.ex) { const k = String(b.p.ex).split(',').map(Number); ids = ids.filter((i) => k.includes(i)); }
   // Gêne sous la fesse : ni jambes écartées penché en avant, ni ligne postérieure debout
   if (b.app === 'fascias' && set.fesse) ids = ids.filter((i) => i !== 3 && i !== 6);
+  if (REPOS) { ids = ids.filter((i) => !APPUI[b.app].includes(i)); if (b.app === 'abdos' && ids.length < 2) ids = [0, 2, 6]; }
   return ids;
 }
 // Durée réelle d'un bloc en secondes, calculée comme le font les séances
@@ -304,17 +308,18 @@ const BRAS_PAS = {
 const DG = [['droit', 'droite'], ['gauche', 'gauche']];
 const installe = (s) => { const f = s.lib === 'kurma' && BRAS_PAS[s.i]; if (!f) return s; const g = /gauche/i.test(s.n) ? 1 : 0; Object.assign(s, f(DG[g], DG[1 - g], g)); s.p = Math.ceil(s.pas.reduce((a, x) => a + x.length / 13.5 + .8, 0)); return s; };
 const genoux = (l) => l.map((s) => { const g = (HYP[s.lib] || {})[s.i]; for (const f of ['c', 'k', 't', 'x']) if (s[f]) for (const [a, b] of MOTS) s[f] = s[f].replace(a, b); if (g) { if (s.t && s.lib !== 'kurma') s.x = s.x ? s.x : s.t; s.t = g; } return installe(s); });
-const steps = (b) => genoux( (b.app === 'kurma' ? kurma(b.p) : b.app === 'bras' ? bras(b.p) : b.app === 'balle' ? balle() : sol(b.app, b.p)));
+const steps = (b) => genoux( (REPOS && b.app === 'kurma' ? (l) => l.filter((s) => !APPUI.kurma.includes(s.i)) : (l) => l)(b.app === 'kurma' ? kurma(b.p) : b.app === 'bras' ? bras(b.p) : b.app === 'balle' ? balle() : sol(b.app, b.p)));
 const sec = (l) => l.reduce((a, s) => a + s.d + s.p, 0);
 const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const where = (dt) => { const k = Math.round((new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - START) / 864e5); return { w: Math.min(NW, Math.max(1, Math.floor(k / 7) + 1)), d: (dt.getDay() + 6) % 7 }; };
 return {
   D, steps, sec, where, start: START, weeks: NW, phase: kphOf,
+  enRepos: (d) => enRepos(iso(d)),
   set(o) { set = { ...set, ...o }; }, get: () => set,
   // séance d'une date : blocs du jour, dans l'ordre debout puis au sol
-  jour(dt) { const { w, d } = where(dt), t = iso(dt), vac = !!set.vac && t >= set.vac[0] && t <= set.vac[1], P = plan(w, d, set.dur, !!set.doux, vac); return { ...P, w, d, ph: kphOf(w), vac, e: P.B.map((b) => ({ t: b.t, desc: b.desc, knee: b.knee, e: steps(b) })) }; },
+  jour(dt) { const { w, d } = where(dt), vac = REPOS = enRepos(iso(dt)), P = plan(w, d, set.dur, !!set.doux || vac, vac); return { ...P, w, d, ph: kphOf(w), vac, e: P.B.map((b) => { const e = steps(b); return { t: b.t, desc: vac ? [...new Set(e.map((s) => s.n.replace(/, .*/, '')))].join(', ') + '.' : b.desc, knee: vac ? 'Repos des genoux : aucun appui dessus.' : b.knee, e }; }).filter((b) => b.e.length) }; },
   // séances libres, au niveau de la semaine
-  libre(dt) { const { w } = where(dt); KPH = kphOf(w); NIV = nivOf(w); const ph = KPH, mode = 'ten', prep = 12, n2 = w > 8;
-    return { kA: ['Kurmasana, séance A', K('A')], kB: ['Kurmasana, séance B', K('B', set.doux && ph === 1 ? { skip: '2,3,4' } : {})], fA: ['Fascias, routine A', A('fascias', { r: 'A', mode, prep })], fB: ['Fascias, routine B', A('fascias', { r: 'B', mode, prep, swap: '7:4' })], ps: ['Psoas', A('fascias', { r: 'C', mode, prep })], ab: ['Abdos profonds', A('abdos', { r: n2 ? 'B' : 'A', prep })], br: ['Bras, séance complète', A('bras', { mode: 'std' })], ja: ['Hanches et jambes', K('J', {})], po: ['Pont talons éloignés', PONT_B()], is: ['Arrière des cuisses, en douceur', ISCH_B()], ba: ['Automassage à la balle', { app: 'balle', p: {} }] }; },
+  libre(dt) { const { w } = where(dt); KPH = kphOf(w); REPOS = enRepos(iso(dt)); NIV = REPOS ? 0 : nivOf(w); const ph = KPH, mode = 'ten', prep = 12, n2 = w > 8;
+    return { kA: ['Kurmasana, séance A', K('A')], kB: ['Kurmasana, séance B', K('B', set.doux && ph === 1 ? { skip: '2,3,4' } : {})], fA: ['Fascias, routine A', A('fascias', { r: 'A', mode, prep, ...(set.doux ? { ex: '0,2,3,4,5' } : {}) })], fB: ['Fascias, routine B', A('fascias', { r: 'B', mode, prep, swap: '7:4', ...(set.doux ? { ex: '6,4,9,10' } : {}) })], ps: ['Psoas', A('fascias', { r: 'C', mode, prep, ...(set.doux ? { ex: '12,13,15,16' } : {}) })], ab: ['Abdos profonds', A('abdos', { r: n2 ? 'B' : 'A', prep })], br: ['Bras, séance complète', A('bras', { mode: 'std' })], ja: ['Hanches et jambes', K('J', {})], po: ['Pont talons éloignés', PONT_B()], is: ['Arrière des cuisses, en douceur', ISCH_B()], ba: ['Automassage à la balle', { app: 'balle', p: {} }] }; },
 };
 })();

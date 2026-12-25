@@ -1,12 +1,17 @@
 // Régularité, bilans, photos, réglages, sauvegarde : tout est calculé à partir de ce que la personne a fait ou noté, et reste sur l'appareil.
 window.Suite = (api) => {
 const { iso, day0, fd, kg, aj, lance, marque, keep, regle, plan, refaire, T } = api, $ = (i) => document.getElementById(i), DAY = 864e5;
-const S = Seances.S, START = iso(Programme.start), OK = (x) => /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(day0(x)), HM = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+const S = Seances.S, START = iso(Programme.start), OK = (x) => /^\d{4}-\d\d-\d\d$/.test(x) && iso(day0(x)) === x, HM = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plus = (k, n) => { const d = day0(k); d.setDate(d.getDate() + n); return iso(d); }, ecart = (a, b) => Math.round((day0(b) - day0(a)) / DAY), f1 = (v) => v.toFixed(1).replace('.', ','), s = (n) => n > 1 ? 's' : '', moy = (l) => l.length ? l.reduce((a, b) => a + b, 0) / l.length : null;
 const VIDE = { t: {}, paliers: {}, off: [], prog: null, tenue: 0, fav: [], saut: [], vac: null, norm: '', rap: { m: '07:00', s: '21:30' }, son: {}, z: {}, rec: {}, vus: null, sauve: '', repris: {}, arrive: '' };
-let P = { ...VIDE }; try { const x = JSON.parse(localStorage.getItem('sante-plus')); if (x && typeof x === 'object') P = { ...VIDE, ...x }; } catch {}
-const garder = () => { try { localStorage.setItem('sante-plus', JSON.stringify(P)); dispatchEvent(new Event('sante-garde')); return true; } catch { return false; } };
+// ce qui ne ressemble pas à une donnée de l'application est ignoré
+const dico = (x, f = () => true) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).filter(([k, v]) => f(k, v))) : {}, liste = (x) => Array.isArray(x) ? [...new Set(x.filter((y) => typeof y === 'string'))] : [], entre = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
+const saine = (x) => { x = dico(x); const h = (v, d) => v === '' || HM(v) ? v : d, o = dico(x.son, (k, v) => k === 'son' ? v in Ambiance.SONS : /^(vol|airvol)$/.test(k) ? entre(v, 0, 100) : k === 'air' && (v === 0 || v === 1)); return { ...VIDE,
+  t: Object.fromEntries(Object.entries(dico(x.t)).map(([k, v]) => [k, dico(v, (q, n) => /^(dep|s\d+)$/.test(q) && entre(n, 0, 999))])), paliers: dico(x.paliers), off: liste(x.off).filter(OK), prog: OK(x.prog) ? x.prog : null, tenue: [4, 5, 6, 7, 8, 10].includes(+x.tenue) ? +x.tenue : 0, fav: liste(x.fav), saut: liste(x.saut),
+  vac: Array.isArray(x.vac) && x.vac.length === 2 && x.vac.every(OK) ? x.vac : null, norm: OK(x.norm) ? x.norm : '', rap: { m: h(x.rap?.m, VIDE.rap.m), s: h(x.rap?.s, VIDE.rap.s) }, son: o, z: dico(x.z, (k, v) => OK(k) && /^[vcbdl]$/.test(v)), rec: dico(x.rec, (k, v) => entre(v?.best, 0, 36000) && entre(v.last, 0, 36000)), vus: Array.isArray(x.vus) ? liste(x.vus) : null, sauve: OK(x.sauve) ? x.sauve : '', repris: dico(x.repris), arrive: typeof x.arrive === 'string' ? x.arrive : '' }; };
+const relire = () => { let x = null; try { x = JSON.parse(localStorage.getItem('sante-plus')); } catch {} return saine(x); }; let P = relire();
+const garder = () => { try { localStorage.setItem('sante-plus', JSON.stringify(P)); dispatchEvent(new Event('sante-garde')); return true; } catch { $('panne').hidden = false; return false; } };
 const press = (b, v) => b.setAttribute('aria-pressed', v), F = () => api.done(), J = () => api.R().j;
 
 // ---------- Réglages qui dépendent du suivi ----------
@@ -37,7 +42,7 @@ function nouveaux() { const g = gagnes(), v = P.vus, n = v ? g.filter((k) => !v.
 if (!P.vus) nouveaux();
 
 // ---------- Bilans : départ, puis le samedi de chaque quatrième semaine ----------
-const DATES = [['dep', START]].concat(Array.from({ length: 12 }, (_, k) => ['s' + (k + 1) * 4, plus(START, (k + 1) * 28 - 2)])), dateDe = (k) => DATES.find((x) => x[0] === k)[1], nomDe = (k) => k === 'dep' ? 'Départ' : fd(dateDe(k));
+const DATES = [['dep', START]].concat(Array.from({ length: Math.max(12, Math.floor(ecart(START, aj()) / 28) + 2) }, (_, k) => ['s' + (k + 1) * 4, plus(START, (k + 1) * 28 - 2)])), dateDe = (k) => DATES.find((x) => x[0] === k)[1], nomDe = (k) => k === 'dep' ? 'Départ' : fd(dateDe(k));
 const TESTS = [
   ['dsol', 'Doigts-sol, debout', 'cm', -1, 'm_is', 'Pieds écartés comme le bassin, voûtes plantaires montées, genoux longs sans les verrouiller. Penche-toi et mesure du bout des doigts au sol. Écris 0 si tu touches.'],
   ['front', 'Front-genoux, assis', 'cm', -1, 'm_is', 'Assis, jambes allongées, cuisses contractées doucement. Penche-toi sans tirer et mesure du front aux genoux.'],
@@ -50,7 +55,7 @@ const TESTS = [
   ['poitrine', 'Poitrine-sol, jambes écartées', 'cm', -1, 'm_kB', 'Assis, jambes écartées sans forcer, genoux vers le plafond. Penche-toi depuis les hanches et mesure de la poitrine au sol.']];
 const prochain = () => DATES.find(([k, d]) => k !== 'dep' && d >= aj()) || DATES.at(-1), mesure = (k) => TESTS.filter((t) => P.t[t[0]]?.[k] != null).length;
 const nb = (v, u) => String(v).replace('.', ',') + (u === '°' ? '°' : u ? ' ' + u : '');
-const nper = () => Math.max(1, Math.min(12, Math.floor(ecart(START, aj()) / 28) + 1));
+const nper = () => Math.max(1, Math.floor(ecart(START, aj()) / 28) + 1);
 // une période de quatre semaines : prévu et fait par thématique, moyennes des notes
 function periode(p) {
   const a = plus(START, (p - 1) * 28), z = plus(a, 27), t = aj(), l = jours(), deb = [l[0], ...Object.keys(J()).sort().slice(0, 1), t].filter(Boolean).sort()[0], de = a > deb ? a : deb, fin = z < t ? z : t, r = { a, z, de, fin, h: {}, n: { som: [], str: [], ene: [], dig: [], gen: [] }, jours: 0 };
@@ -134,7 +139,7 @@ const CONS = { tortue: ['Touche ta hanche, au pli de l\'aine.', 'Touche ta chevi
 const trace = () => { $('mt1').textContent = pts.length < 3 ? CONS[mp.k][pts.length] : `Angle : ${angle(pts, mp.w, mp.h)}°`; $('ms1').innerHTML = pts.length ? trait(pts, mp.w, mp.h) : ''; $('mg').disabled = pts.length < 3; $('mu').disabled = !pts.length; };
 $('mi1').onpointerdown = (e) => { if (pts.length > 2) return; const r = $('mi1').getBoundingClientRect(); pts.push([(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]); trace(); };
 $('mu').onclick = () => { pts.pop(); trace(); }; $('mf').onclick = () => $('md').close();
-$('mg').onclick = async () => { mp.pts = pts; mp.an = angle(pts, mp.w, mp.h); await op('readwrite', (o) => o.put(mp)); if (mp.k === 'ecart') { const [k] = DATES.find((x) => Math.abs(ecart(x[1], mp.d)) <= 7) || []; if (k && P.t.angle?.[k] == null) { P.t = { ...P.t, angle: { ...P.t.angle, [k]: mp.an } }; garder(); phm = 'Angle gardé, et noté dans ton bilan.'; } } $('md').close(); pho(); };
+$('mg').onclick = async () => { mp.pts = pts; mp.an = angle(pts, mp.w, mp.h); try { await op('readwrite', (o) => o.put(mp)); } catch { $('mt1').textContent = 'L\'angle n\'a pas pu être gardé sur cet appareil.'; return; } if (mp.k === 'ecart') { const [k] = DATES.find((x) => Math.abs(ecart(x[1], mp.d)) <= 7) || []; if (k && P.t.angle?.[k] == null) { P.t = { ...P.t, angle: { ...P.t.angle, [k]: mp.an } }; garder(); phm = 'Angle gardé, et noté dans ton bilan.'; } } $('md').close(); pho(); };
 
 // ---------- Réglages ----------
 const desk = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone;
@@ -146,7 +151,7 @@ function reg() {
   <h3 class="st">Genoux</h3><p>${vacances() ? `Tes genoux sont au repos jusqu'au ${fd(P.vac[1])} : rien à genoux, rien qui plie sous charge.` : 'Après une douleur : une semaine de séances sans aucun appui sur les genoux. Ta série continue.'}</p><button class="btn2" data-a="vac">${vacances() ? 'Reprendre le programme normal' : 'Reposer mes genoux 7 jours'}</button>
   <h3 class="st">Rappels</h3><div class="f"><label>Matin, sauf dimanche<input type="time" id="rm" value="${P.rap.m}"></label><label>Soir, tous les jours<input type="time" id="rs" value="${P.rap.s}"></label></div><p class="mute">Le fichier s'ouvre dans l'app Calendrier de l'iPhone ou du Mac, avec les alertes et tes dates de bilan. Ça marche sans réseau et sans que l'application soit ouverte. Vide une heure pour l'enlever.</p><div class="f"><button class="btn" data-a="ics">Ajouter à mon calendrier</button></div>
   <h3 class="st">Acupression</h3><div class="f"><label>Tenue d'une pression<select id="te"><option value="0">${g ? 'Selon le programme, ' + g.e[1] + ' s' : 'Par défaut, 5 s'}</option>${[4, 5, 6, 7, 8, 10].map((v) => `<option value="${v}"${+P.tenue === v ? ' selected' : ''}>${v} secondes</option>`).join('')}</select></label></div><p>${P.fav.length ? 'Favoris : ' + P.fav.map(esc).join(' · ') : 'Aucun point favori. L\'étoile est dans la fiche du point, pendant la séance.'}</p>${P.saut.length ? `<p>Points écartés : ${P.saut.map(esc).join(' · ')}</p><button class="btn2" data-a="saut">Les remettre</button>` : ''}
-  <h3 class="st">Reprendre une sauvegarde</h3><p class="mute">Choisis le fichier enregistré avec « Sauvegarder tout », ici ou sur un autre appareil. Rien n'est effacé : ce que tu as déjà noté ici reste prioritaire.</p><div class="f"><button class="btn" data-a="imp">Choisir les fichiers</button>${avant() ? '<button class="btn2" data-a="defaire">Annuler la dernière reprise</button>' : ''}<input type="file" id="if1" accept=".json,application/json" multiple hidden></div><p id="im" role="status">${esc(msg)}</p>
+  <h3 class="st">Reprendre une sauvegarde</h3><p class="mute">Choisis le fichier enregistré avec « Sauvegarder tout », ici ou sur un autre appareil. Rien n'est effacé : ce que tu as déjà noté ici reste prioritaire.</p><div class="f"><button class="btn" data-a="imp">Choisir les fichiers</button>${avant() ? '<button class="btn2" data-a="defaire">Annuler la dernière reprise</button>' : ''}<input type="file" id="if1" accept=".json,application/json" multiple hidden></div><p id="imr" role="status">${esc(msg)}</p>
   <h3 class="st">Ma sauvegarde</h3><p class="mute">${P.sauve ? `Dernière sauvegarde le ${fd(P.sauve)}. ` : ''}<span class="ou">${ou()}</span> Les photos restent sur cet appareil. Le fichier te protège d'une perte et permet de passer les photos d'un appareil à l'autre. Pour la relire, utilise « Choisir les fichiers » ci-dessus.</p><div class="f"><button class="btn" data-a="sauve">Sauvegarder tout, photos comprises</button><button class="btn2" data-a="csv">Tableau pour Excel ou Numbers</button></div>
   <h3 class="st">Sans réseau</h3><p id="hl">${hl || 'Vérification…'}</p><p class="mute"><a href="LICENCES.txt" target="_blank" rel="noopener">Licences et crédits</a></p>`;
   etatHL();
@@ -165,6 +170,16 @@ async function installation() {
 $('inst').addEventListener('click', (e) => { const a = e.target.closest('button')?.dataset.i; if (!a) return; prete(1); $('inst').innerHTML = ''; if (a === 'imp') { api.ouvrir('reg'); $('w4').querySelector('[data-a=imp]').scrollIntoView({ block: 'center' }); $('if1').click(); } });
 installation();
 
+// nouvelle version : posée tout de suite au démarrage, sinon proposée, jamais au milieu d'une séance
+async function miseAJour() {
+  const sw = navigator.serviceWorker; let r, demande = false, vu = Date.now(); try { r = await sw.register('hors-ligne.js'); caches.open('maj-1'); } catch {} if (!r) return;
+  const poser = () => { demande = true; r.waiting?.postMessage('maj'); }; sw.addEventListener('controllerchange', () => { if (demande) location.reload(); });
+  const dire = () => { if (!r.waiting || !sw.controller) return; if (performance.now() < 5000 && !document.querySelector('dialog[open]') && !scrollY) return poser();
+    $('inst').innerHTML = '<div class="fiche"><h3>Une nouvelle version est prête</h3><p>Ton suivi est gardé.</p><div class="rpr"><button class="btn">Mettre à jour</button></div></div>'; $('inst').querySelector('button').onclick = poser; };
+  dire(); r.addEventListener('updatefound', () => { const w = r.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') dire(); }); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - vu > 36e5) { vu = Date.now(); r.update().catch(() => {}); } });
+}
+
 // ---------- Fichiers ----------
 const dls = window.claude?.use ? window.claude.use('downloads').catch(() => null) : null;
 async function fichier(nom, data, type) {
@@ -182,12 +197,12 @@ async function sauver() { const ph = []; for (const p of photos) ph.push({ ...p,
 function csv() { const R = api.R(), l = [...new Set([...jours(), ...Object.keys(R.j), ...Object.keys(R.p)])].sort(), q = (v) => /[";\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v, L = [['date', 'séances', 'sommeil', 'calme', 'énergie', 'digestion', 'genoux', 'poids', 'pause'], ...l.map((d) => { const j = R.j[d] || {}; return [d, faites(d).map((i) => S[i] ? Seances.nom(i, day0(d)) : i).join(', '), j.som ?? '', j.str ?? '', j.ene ?? '', j.dig ?? '', j.gen ?? '', R.p[d] != null ? String(R.p[d]).replace('.', ',') : '', P.off.includes(d) ? 'oui' : '']; }), [], ['mesure', ...DATES.map((x) => nomDe(x[0]))], ...TESTS.map((t) => [t[1], ...DATES.map((x) => String(P.t[t[0]]?.[x[0]] ?? '').replace('.', ','))])]; return '\ufeff' + L.map((r) => r.map(q).join(';')).join('\n'); }
 
 // ---------- Reprise : on ajoute, on n'écrase jamais ce qui est déjà noté ici ----------
-const avant = () => { try { return localStorage.getItem('sante-avant'); } catch { return null; } };
+const avant = () => { try { return JSON.parse(localStorage.getItem('sante-avant')).every((x) => x.length === 2 && /^sante-/.test(x[0])) && localStorage.getItem('sante-avant'); } catch { return null; } };
 const ent = (v, a, b) => { if (v == null || v === '') return null; v = Math.round(+v); return v >= a && v <= b ? v : null; };
 async function reprendre(d) {
   if (!d || typeof d !== 'object') throw new Error('fichier non reconnu');
-  const c = { s: 0, n: 0, m: 0, w: 0, p: 0 }, R = api.R(), noms = new Set(Acu.toutes().map((x) => x.n)), O = (x) => x && typeof x === 'object' ? Object.entries(x) : [];
-  const fait = (k, id) => { if (!faites(k).includes(id)) { marque(day0(k), id, true); c.s++; } }, note = (k, q, v) => { if (v == null) return; const j = R.j[k] ||= {}; if (j[q] == null) { j[q] = v; c.n++; } }, off = (k) => { if (!P.off.includes(k)) P.off = [...P.off, k]; };
+  const c = { s: 0, n: 0, m: 0, w: 0, p: 0, x: 0 }, R = api.R(), noms = new Set(Acu.toutes().map((x) => x.n)), O = (x) => x && typeof x === 'object' ? Object.entries(x) : [];
+  const fait = (k, id) => { if (k <= aj() && !faites(k).includes(id)) { marque(day0(k), id, true); c.s++; } }, note = (k, q, v) => { if (v == null || k > aj()) return; const j = R.j[k] ||= {}; if (j[q] == null) { j[q] = v; c.n++; } }, off = (k) => { if (!P.off.includes(k)) P.off = [...P.off, k]; };
   const tests = (t) => { for (const [k, x] of O(t)) if (TESTS.some((y) => y[0] === k)) for (const [q, v] of O(x)) if (DATES.some((y) => y[0] === q) && Number.isFinite(+v) && v !== '' && v != null && P.t[k]?.[q] == null) { P.t = { ...P.t, [k]: { ...P.t[k], [q]: +v } }; c.m++; } };
   const pal = (x) => PAL.forEach(([k]) => { if (x?.[k]) P.paliers = { ...P.paliers, [k]: true }; }), pts1 = (l, q) => { P[q] = [...new Set([...P[q], ...(Array.isArray(l) ? l.filter((n) => noms.has(n)) : [])])]; };
   const recs = (x) => { for (const [k, v] of O(x)) { const n = { 'Prasarita Padottanasana': 'Prasarita', 'Supta Kurmasana': 'Autre posture' }[k] || k, b = +v?.best; if (POST.includes(n) && b > 0 && b < 36000) P.rec = { ...P.rec, [n]: { best: Math.max(Math.round(b), P.rec[n]?.best || 0), last: P.rec[n]?.last || Math.round(+v.last) || Math.round(b), d: aj() } }; } };
@@ -199,15 +214,17 @@ async function reprendre(d) {
     pts1(d.cfg?.fav, 'fav'); pts1(d.cfg?.skip, 'saut'); if (OK(d.cfg?.prog || '') && !P.prog) P.prog = d.cfg.prog; if ([4, 5, 6, 7, 8, 10].includes(+d.cfg?.hold) && !P.tenue) P.tenue = +d.cfg.hold; if (HM(d.rem?.at)) P.rap = { ...P.rap, s: d.rem.at }; c.q = 'Séance acupression';
   } else if (d.app === 'Ma santé') { // sauvegarde de cette application
     for (const [k, l] of O(d.fait)) if (OK(k) && Array.isArray(l)) l.forEach((i) => { if (S[i]) fait(k, i); }); const x = d.suivi || {}, y = d.plus || {};
-    for (const [k, v] of O(x.j)) if (OK(k)) for (const [q, , m] of NOTES) note(k, q, ent(v?.[q], q === 'gen' ? 0 : 1, m)); for (const [k, v] of O(x.p)) if (OK(k) && +v >= 30 && +v <= 300 && R.p[k] == null) { R.p[k] = +v; c.w++; }
+    for (const [k, v] of O(x.j)) if (OK(k)) for (const [q, , m] of NOTES) note(k, q, ent(v?.[q], q === 'gen' ? 0 : 1, m)); for (const [k, v] of O(x.p)) if (OK(k) && k <= aj() && +v >= 30 && +v <= 300 && R.p[k] == null) { R.p[k] = +v; c.w++; }
+    { // réglages : ceux de la sauvegarde remplacent seulement ceux qui n'ont jamais été changés ici
+      const s = saine(y), g = api.saineG(dico(d.reglages)), G = api.G(), eg = (a, b) => JSON.stringify(a) === JSON.stringify(b); for (const k in g) if (G[k] === api.G0[k]) G[k] = g[k]; for (const k of ['rap', 'son', 'tenue']) if (eg(P[k], VIDE[k])) P[k] = s[k]; if (!P.vac && s.vac && s.vac[1] >= aj()) P.vac = s.vac; if (R.f === 7 && [0, 1, 14, 30].includes(x.f)) R.f = x.f; }
     if (R.h == null && +x.h >= 120 && +x.h <= 230) R.h = +x.h; if (R.o == null && +x.o >= 30 && +x.o <= 300) R.o = +x.o; tests(y.t); pal(y.paliers); recs(y.rec); (Array.isArray(y.off) ? y.off : []).filter(OK).forEach(off); pts1(y.fav, 'fav'); pts1(y.saut, 'saut'); for (const [k, v] of O(y.z)) if (OK(k) && ['v', 'c', 'b', 'd', 'l'].includes(v) && !P.z[k]) P.z = { ...P.z, [k]: v }; if (OK(y.prog || '') && !P.prog) P.prog = y.prog;
-    for (const p of Array.isArray(d.photos) ? d.photos : []) { if (!/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(p?.b || '') || !OK(p.d) || !TYPES[p.k] || photos.some((q) => q.id === String(p.id))) continue; const im = await reduire(await (await fetch(p.b)).blob()), o = { id: String(p.id).replace(/[^\w-]/g, ''), d: p.d, k: p.k, ...im }; if (Array.isArray(p.pts) && p.pts.length === 3 && p.pts.every((q) => Array.isArray(q) && q.every(Number.isFinite))) { o.pts = p.pts.map((q) => [+q[0], +q[1]]); o.an = angle(o.pts, o.w, o.h); } await op('readwrite', (t) => t.put(o)); c.p++; } if (c.p) await charger(); c.q = 'ta sauvegarde';
+    for (const p of Array.isArray(d.photos) ? d.photos : []) { if (!/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(p?.b || '') || !OK(p.d) || !TYPES[p.k] || photos.some((q) => q.id === String(p.id))) continue; let im; try { im = await reduire(await (await fetch(p.b)).blob()); } catch { c.x++; continue; } const o = { id: String(p.id).replace(/[^\w-]/g, ''), d: p.d, k: p.k, ...im }; if (Array.isArray(p.pts) && p.pts.length === 3 && p.pts.every((q) => Array.isArray(q) && q.every(Number.isFinite))) { o.pts = p.pts.map((q) => [+q[0], +q[1]]); o.an = angle(o.pts, o.w, o.h); } try { await op('readwrite', (t) => t.put(o)); c.p++; } catch { c.x++; } } if (c.p) await charger(); c.q = 'ta sauvegarde';
   } else throw new Error('fichier non reconnu');
   return c;
 }
 async function importer(l) {
   const snap = JSON.stringify(['sante-fait', 'sante-suivi', 'sante-plus', 'sante-reglages'].map((k) => [k, localStorage.getItem(k)])), o = []; let bon = false;
-  for (const f of l) try { const c = await reprendre(JSON.parse(await f.text())), x = [[c.s, 'séance'], [c.n, 'note'], [c.m, 'mesure'], [c.w, 'pesée'], [c.p, 'photo']].filter((y) => y[0]).map(([n, m]) => n + ' ' + m + s(n)); o.push(`${c.q[0].toUpperCase() + c.q.slice(1)} : ${x.length ? x.join(', ') + ' reprises' : 'rien de nouveau, tout était déjà là'}.`); bon = true; } catch (e) { o.push(`${f.name} : ${e instanceof SyntaxError ? 'ce fichier n\'est pas une sauvegarde' : e.message}.`); }
+  for (const f of l) try { const c = await reprendre(JSON.parse(await f.text())), x = [[c.s, 'séance'], [c.n, 'note'], [c.m, 'mesure'], [c.w, 'pesée'], [c.p, 'photo']].filter((y) => y[0]).map(([n, m]) => n + ' ' + m + s(n)); o.push(`${c.q[0].toUpperCase() + c.q.slice(1)} : ${x.length ? x.join(', ') + ' reprises' : 'rien de nouveau, tout était déjà là'}.${c.x ? ` ${c.x} photo${s(c.x)} illisible${s(c.x)}, laissée${s(c.x)} de côté.` : ''}`); bon = true; } catch (e) { o.push(`${f.name} : ${e instanceof SyntaxError ? 'ce fichier n\'est pas une sauvegarde' : e.message}.`); }
   if (bon) { try { localStorage.setItem('sante-avant', snap); } catch {} keep(); api.keepG(); P.vus = gagnes(); garder(); regle(); } msg = o.join(' ');
 }
 // ---------- Compte : même suivi sur l'iPhone et le Mac ----------
@@ -228,7 +245,7 @@ const synchro = Synchro({
       const d = id.slice(2), f = (Array.isArray(x.f) ? x.f : []).filter((i) => S[i]), n = Object.fromEntries(Object.entries(x.n || {}).filter(([k, v]) => NOTES.some((y) => y[0] === k) && Number.isFinite(v)));
       if (f.length) D[d] = f; else delete D[d]; if (Object.keys(n).length) R.j[d] = n; else delete R.j[d]; if (Number.isFinite(x.p)) R.p[d] = x.p; else delete R.p[d];
       P.off = P.off.filter((y) => y !== d); if (x.o) P.off = [...P.off, d].sort(); const z = { ...P.z }; if (NZ[x.z]) z[d] = x.z; else delete z[d]; P.z = z; }
-    api.garderFaits(); keep(); api.keepG(); garder(); regle(); rafraichir();
+    P = saine(P); api.garderFaits(); keep(); api.keepG(); garder(); regle(); rafraichir();
   },
   async reprises(l) { // suivi des deux applications d'avant : lu une seule fois par version
     l = l.filter((d) => d.x?.contenu && P.repris[d.i] !== d.x.v); if (!l.length) return;
@@ -257,7 +274,7 @@ clic('w3', async (b) => { if (b.dataset.k) { ty = b.dataset.k; phm = ''; supp = 
   if (b.dataset.x) { const id = b.dataset.x; if (supp !== id) { supp = id; return garde(`#w3 [data-x="${id}"]`, pho); } await op('readwrite', (o) => o.delete(id)); supp = null; await charger(); phm = 'Photo supprimée.'; garde('', pho); } });
 $('w3').addEventListener('change', async (e) => { const x = e.target; if (x.dataset.c) { cmp[+x.dataset.c] = x.value; return garde(`#w3 [data-c="${x.dataset.c}"]`, pho); } if (x.id !== 'pf1' || !x.files[0]) return; const f = x.files[0]; $('phm').textContent = 'Préparation de la photo…'; try { const r = await reduire(f); await op('readwrite', (o) => o.put({ id: 'p' + Date.now(), d: aj(), k: ty, ...r })); await charger(); phm = 'Photo ajoutée.' + (nouveaux().length ? ' Badge gagné : Première photo.' : ''); navigator.storage?.persist?.().catch(() => {}); } catch (er) { phm = 'La photo n\'a pas pu être gardée : ' + (er?.message || 'mémoire pleine') + '.'; } garde('', pho); });
 clic('w4', async (b) => { const a = b.dataset.a, dit = (m) => { msg = m; garde('', reg); }; if (b.dataset.son !== undefined) { P.son = { ...P.son, son: b.dataset.son }; garder(); appliquer(); Voix.ctx(); Ambiance.essai(); return garde(`#w4 [data-son="${b.dataset.son}"]`, reg); }
-  if (a === 'vac') { vac(); return garde('#w4 [data-a=vac]', reg); } if (a === 'saut') { P.saut = []; garder(); regle(); return garde('', reg); } if (a === 'imp') return $('if1').click(); if (a === 'defaire') return defaire();
+  if (a === 'vac') { vac(); return garde('#w4 [data-a=vac]', reg); } if (a === 'saut') { P.saut = []; garder(); regle(); return garde('', reg); } if (a === 'imp') return $('if1').click(); if (a === 'defaire') { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmer l\'annulation'; return; } return defaire(); }
   if (a === 'ics') { if (!HM(P.rap.m) && !HM(P.rap.s)) { b.nextElementSibling?.remove(); return b.insertAdjacentHTML('afterend', '<p>Choisis au moins une heure.</p>'); } const m = await fichier('rappels-ma-sante.ics', ics(), 'text/calendar'); b.nextElementSibling?.remove(); b.insertAdjacentHTML('afterend', `<p role="status">${esc(m)}</p>`); }
   if (a === 'sauve' || a === 'csv') { const m = a === 'csv' ? await fichier(`ma-sante-${aj()}.csv`, csv(), 'text/csv') : await sauver(), p = b.parentNode; p.querySelector('p')?.remove(); p.insertAdjacentHTML('beforeend', `<p role="status">${esc(m)}</p>`); } });
 $('w4').addEventListener('input', (e) => { const k = e.target.dataset.v; if (k) { P.son = { ...P.son, [k]: +e.target.value }; Ambiance.regler(P.son); } });
@@ -282,5 +299,5 @@ clic('ban', (b) => { const k = b.dataset.b; if (k === 'rep' || k === 'oub') retu
 charger().then(() => { if (!P.vus?.includes('photo') && nbPhotos) nouveaux(); if (vue === 'pho' && !$('v2').hidden) pho(); });
 try { const v = sessionStorage.getItem('sante-vue'); if (v) { sessionStorage.removeItem('sante-vue'); vue = v; setTimeout(() => api.ouvrir(v)); } } catch {}
 addEventListener('sante-garde', synchro.note);
-return { compte: synchro.ouvrir, son(o) { P.son = { ...P.son, ...o }; garder(); appliquer(); if (!$('w4').hidden) voir(); }, voir, vue: () => vue, appliquer, fiche, acuProg, basculer, bandeau, nouveaux, jourChange() { choisi = mois = per = bd = null; }, _: { reprendre, importer, periode, rattraper, ics, csv, P: () => P, gagnes, serie, record, sauver } };
+return { compte: synchro.ouvrir, son(o) { P.son = { ...P.son, ...o }; garder(); appliquer(); if (!$('w4').hidden) voir(); }, voir, vue: () => vue, appliquer, fiche, acuProg, basculer, bandeau, nouveaux, relire() { P = relire(); rafraichir(); }, miseAJour, jourChange() { choisi = mois = per = bd = null; }, _: { reprendre, importer, periode, rattraper, ics, csv, P: () => P, gagnes, serie, record, sauver } };
 };
