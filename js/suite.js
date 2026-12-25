@@ -29,7 +29,7 @@ function serie() { let n = 0, d = aj(); if (!faites(d).length) d = plus(d, -1); 
 function record() { const l = jours(); if (!l.length) return 0; let b = 0, c = 0; for (let d = l[0]; d <= aj(); d = plus(d, 1)) { if (faites(d).length) b = Math.max(b, ++c); else if (!neutre(d) && d !== aj()) c = 0; } return b; }
 const compte = (h) => jours().reduce((a, d) => a + faites(d).filter((i) => S[i] && (!h || S[i].h === h)).length, 0);
 const PAL = [['mains', 'Mains à plat au sol en flexion debout, genoux longs sans forcer', 'fin de la phase 1'], ['ecart', 'Jambes écartées à 90° ou plus, ventre proche des cuisses', 'fin de la phase 2'], ['epaules', 'Épaules sous les genoux, poitrine à moins de 15 cm du sol', 'fin de la phase 3'], ['tortue', 'Kurmasana tenue cinq respirations, sans verrouiller les genoux', 'le but du programme']];
-const PHN = ['fondations', 'approfondissement', 'entrée dans la tortue', 'posture complète'];
+const PHN = Programme.noms;
 let nbPhotos = 0;
 const BAD = [['prem', 'Première séance', 'Le plus dur est fait', (x) => x.n >= 1], ['s7', '7 jours d\'affilée', 'Une semaine entière', (x) => x.b >= 7], ['s30', '30 jours d\'affilée', 'Un mois entier', (x) => x.b >= 30], ['s100', '100 jours d\'affilée', 'L\'habitude est prise', (x) => x.b >= 100],
   ['n50', '50 séances', 'Toutes thématiques', (x) => x.n >= 50], ['n150', '150 séances', 'Toutes thématiques', (x) => x.n >= 150], ['n300', '300 séances', 'Toutes thématiques', (x) => x.n >= 300], ['tour', 'Tour complet', 'Une séance dans chaque thématique', (x) => Object.keys(T).every((h) => x.h[h])],

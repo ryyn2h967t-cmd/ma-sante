@@ -1,7 +1,7 @@
 // Catalogue des séances et déroulé de chacune. Durées en secondes.
 window.Seances = (() => {
 const T = {
-  mouv: { t: 'Mouvement', p: 'Ton programme vers Kurmasana', c: '#ffd3a8', k: '#2b1a10', i: 'lun', n: 'Tes 48 semaines, tes blocs et tes durées sont repris. Les consignes jambes tendues ménagent les genoux : voûtes plantaires remontées, genoux jamais poussés vers l\'arrière. Fais valider ces repères par ton kiné, ses conseils passent avant l\'application.' },
+  mouv: { t: 'Mouvement', p: 'Ton programme vers Kurmasana', c: '#ffd3a8', k: '#2b1a10', i: 'lun', n: 'Tes 48 semaines, tes blocs et tes durées sont repris, puis un programme renforcé prend la suite. Les consignes jambes tendues ménagent les genoux : voûtes plantaires remontées, genoux jamais poussés vers l\'arrière. Fais valider ces repères par ton kiné, ses conseils passent avant l\'application.' },
   acu: { t: 'Acupression', p: 'Visage, cheveux, ventre, détente', c: '#f0a08a', k: '#2e110a', i: 'visage', n: 'Les points, les schémas animés et le gua sha se déroulent ici, sans ouvrir une autre application.' },
   dra: { t: 'Drainage', p: 'Ventre et visage', c: '#a9d49a', k: '#14300f', i: 'drain', n: 'Lis « À lire avant » avant la première séance. Le drainage détend et peut aider le transit, mais il ne fait pas maigrir et n\'efface pas les rides.' },
   som: { t: 'Sommeil', p: 'S\'endormir et se rendormir', c: '#2f3166', k: '#fff', i: 'dim', n: 'Une insomnie présente plusieurs nuits par semaine depuis trois mois mérite un avis médical : la séance ne remplace pas ce suivi.' },
