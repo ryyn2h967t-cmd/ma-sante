@@ -282,5 +282,5 @@ clic('ban', (b) => { const k = b.dataset.b; if (k === 'rep' || k === 'oub') retu
 charger().then(() => { if (!P.vus?.includes('photo') && nbPhotos) nouveaux(); if (vue === 'pho' && !$('v2').hidden) pho(); });
 try { const v = sessionStorage.getItem('sante-vue'); if (v) { sessionStorage.removeItem('sante-vue'); vue = v; setTimeout(() => api.ouvrir(v)); } } catch {}
 addEventListener('sante-garde', synchro.note);
-return { compte: synchro.ouvrir,  voir, vue: () => vue, appliquer, fiche, acuProg, basculer, bandeau, nouveaux, jourChange() { choisi = mois = per = bd = null; }, _: { reprendre, importer, periode, rattraper, ics, csv, P: () => P, gagnes, serie, record, sauver } };
+return { compte: synchro.ouvrir, son(o) { P.son = { ...P.son, ...o }; garder(); appliquer(); if (!$('w4').hidden) voir(); }, voir, vue: () => vue, appliquer, fiche, acuProg, basculer, bandeau, nouveaux, jourChange() { choisi = mois = per = bd = null; }, _: { reprendre, importer, periode, rattraper, ics, csv, P: () => P, gagnes, serie, record, sauver } };
 };

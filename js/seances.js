@@ -107,7 +107,10 @@ for (const [k, t, d] of [['v', 'Visage', 'Mâchoire, joues et cou'], ['c', 'Chev
 for (const [k, t, d] of [['gua', 'Gua sha', 'Visage et cou, avec l\'outil et un peu d\'huile'], ['calme', 'Calme', 'Souffle guidé et points apaisants'], ['matin', 'Routine du matin', 'Pour se mettre en route']]) X['z_' + k] = { h: 'acu', libre: 1, t, d, i: 'visage', f: () => acu('acu', Acu.seance(k)) };
 const S = { ...X, ...N }, cache = {};
 const etapes = (id, d = new Date()) => { const s = S[id], k = id + d.toDateString(); return s.f ? cache[k] ||= s.f(d) : s.e.map((x) => ({ h: s.h, ...x })); };
+// matériel à avoir sous la main, annoncé sur la carte de la séance puis au tout début
+const bouteilles = (l) => l.some((s) => s.bt);
+const preparer = (l) => bouteilles(l) ? [{ h: 'mouv', prep: 1, mv: 'materiel', n: 'Prépare ton matériel', p: 18, d: 0, c: 'Pour cette séance, il te faut deux bouteilles d\'eau pleines, une pour chaque main. Pose-les sur une table stable, à portée de main.', y: 'Deux bouteilles d\'eau et une table', bloc: l[0].bloc, sid: l[0].sid, de: l[0].de }, ...l] : l;
 const duree = (l) => l.reduce((a, s) => a + s.d + (s.p || 0), 0);
-return { T, S, ZN, zone, etapes, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
+return { T, S, ZN, zone, etapes, bouteilles, preparer, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
   regler(o) { R = { ...R, ...o }; for (const k in cache) delete cache[k]; } };
 })();

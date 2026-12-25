@@ -258,15 +258,19 @@ function bras(p) {
     Object.assign(P[4], { n: 'Rowing à la serviette', set: 'Buste à peine penché, genoux souples. Serviette tendue devant toi, bras tendus. Tire les coudes vers l\'arrière en écartant fort les mains.', key: 'Le mouvement part des coudes. Serre les omoplates à la fin.', tip: 'Plus tu écartes les mains, plus c\'est dur. Garde le dos plat.' });
     Object.assign(P[5], { n: 'Extension triceps à la serviette', set: 'Une main tient la serviette derrière la nuque, coude levé. L\'autre main la tient dans le bas du dos et tire vers le bas. Tends le bras du haut en soufflant.', key: 'Le coude du haut reste près de la tête. La main du bas résiste.', tip: 'Change de bras à la moitié.' });
   }
-  let H = { doux: { hold: 30, r1: 22, r2: 20 }, std: { hold: 40, r1: 16, r2: 13 } }[p.mode || 'std'];
+  // r0 et r3 : passage par la table ; r1 et r2 : d'un exercice debout au suivant, juste le temps de changer de position
+  let H = { doux: { hold: 30, r0: 12, r1: 10, r2: 8, r3: 11 }, std: { hold: 40, r0: 10, r1: 7, r2: 5, r3: 8 } }[p.mode || 'std'];
   if (niv) {
     for (const i of [2, 3, 4, 5]) { P[i].rep = [0, [1.6, .3, 3.4, .3], [1.8, 1, 3.4, .3], [2, 1.2, 4, .3]][niv]; P[i].key = ['', 'Freine le retour pendant trois secondes.', 'Freine le retour, et garde une seconde de pause au point le plus dur.', 'Quatre secondes pour le retour, et une vraie pause au point le plus dur.'][niv] + ' ' + P[i].key; }
     P[1].rep = [0, [3.2, .3, 1.6, .4], [3.2, 1, 1.6, .4], [4, 1.2, 1.6, .4]][niv]; P[1].key = ['', 'Descends pendant trois secondes.', 'Descends pendant trois secondes, puis une seconde de pause en bas.', 'Descends pendant quatre secondes, puis une pause en bas.'][niv] + ' ' + P[1].key;
     P[2].set += ' ' + (sb ? 'Tire plus fort sur la serviette qu\'au palier d\'avant.' : ['', 'Si la dernière série était facile, prends un peu plus lourd, par exemple des bouteilles d\'un litre et demi.', 'Si le dos reste immobile, passe à deux kilos par main.', 'Si tout reste propre, essaie trois kilos par main. Sinon, garde ta charge.'][niv]);
-    if (niv === 3 && p.mode !== 'doux') H = { hold: 45, r1: 12, r2: 10 };
+    if (niv === 3 && p.mode !== 'doux') H = { ...H, hold: 45 };
+  if (sb) H = { ...H, r1: H.r1 + 5, r2: H.r2 + 2 };
   }
-  const out = [{ i: 0, tour: 0, p: 12, d: 30 }]; for (const tour of [1, 2]) if (tour <= (p.tours || 9)) for (let i = 1; i < 6; i++) out.push({ i, tour, p: tour === 1 ? H.r1 : H.r2 + (i === 1 ? 5 : 0), d: H.hold });
-  return out.map((s) => { const q = P[s.i]; return { n: q.n, d: s.d, p: s.p, c: s.tour === 2 ? q.key : q.set, k: s.tour === 2 ? '' : q.key, t: q.tip, x: D.x[q.n], y: s.tour ? 'Tour ' + s.tour + ' sur 2' : 'Échauffement', av: s.tour === 2 && s.i === 1 ? 'Deuxième tour. Reprends ton souffle.' : '', ...(s.i === 1 ? { mv: 'pompes' } : { lib: 'bras', i: s.i }), side: 1, rep: q.rep, go: q.go, warm: q.warm, eff: 1 }; });
+  const out = [{ i: 0, tour: 0, p: 12, d: 30 }]; for (const tour of [1, 2]) if (tour <= (p.tours || 9)) for (let i = 1; i < 6; i++) out.push({ i, tour, p: tour === 1 ? (i === 1 ? H.r0 : H.r1) : i === 1 ? H.r3 : H.r2, d: H.hold });
+  // l'installation dit seulement où se placer ; le geste et la respiration viennent pendant l'exercice
+  const coupe = (t) => { const l = t.match(/[^.!?]+[.!?]+/g).map((x) => x.trim()), k = l.findIndex((x, j) => j && /^(Souffle|Inspire|Pousse|Tire|Tends|Écarte|Le pied appuie)/.test(x)); return k < 0 ? [t, ''] : [l.slice(0, k).join(' '), l.slice(k).join(' ')]; };
+  return out.map((s) => { const q = P[s.i], [ou, geste] = coupe(q.set), un = s.tour === 1, b2 = s.i > 1 && !sb; return { n: q.n, d: s.d, p: s.p, c: s.tour === 2 ? q.key : un ? ou : q.set, k: s.tour === 2 ? '' : un ? (geste + ' ' + q.key).trim() : q.key, ...(s.tour ? { dire: un ? [s.i === 1 ? 'Tour 1 sur 2.' : '', q.n, ou].filter(Boolean) : [s.i === 1 ? 'Deuxième tour. Reprends ton souffle.' : '', q.n].filter(Boolean), dk: un ? [geste, q.key].filter(Boolean) : [q.key] } : {}), ...(b2 ? { bt: 1 } : sb ? { sansB: 1 } : {}), t: q.tip, x: D.x[q.n], y: s.tour ? 'Tour ' + s.tour + ' sur 2' : 'Échauffement', av: s.tour === 2 && s.i === 1 ? 'Deuxième tour. Reprends ton souffle.' : '', ...(s.i === 1 ? { mv: 'pompes' } : { lib: 'bras', i: s.i }), side: 1, rep: q.rep, go: q.go, warm: q.warm, eff: 1 }; });
 }
 function sol(app, p) { // abdos et fascias
   const P = J(D[app]), niv = p.niv || 0, out = [], ab = app === 'abdos', add = (i, t) => { P[i].tip += ' ' + t; };

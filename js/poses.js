@@ -137,3 +137,10 @@ for (const [l, i, k, m, o] of [["kurma", 5, "S", "aL", {"t": [1.018, 2.719, -2.9
   for (const i of [30, 31]) for (const s of 'SEM') if (K[i][s].aL) K[i][s].aL = { ...K[i][s].aL, t: [-2.7, .359, 2.439] };
   { const p = POSES.fascias[15]; p.M.aR = { ...p.E.aR, t: [-1.9, 5.25, -.16] }; p.M.aL = { ...p.E.aL, t: [-2.1, 5.58, -2.137] }; } // psoas allongé : pouce hors de la cuisse
 }
+{ // bras avec bouteilles : les mains s'écartent assez pour que la bouteille ne touche ni la cuisse ni les côtes
+  const sm = (u) => { u = Math.min(1, u); return u * u * (3 - 2 * u); }, tour = (n, f) => { const p = window.POSES.bras[n], K = Object.keys(p).filter((k) => /^k\d+$/.test(k)).sort((a, b) => a.slice(1) - b.slice(1)); K.forEach((k, i) => { for (const c of ['aL', 'aR']) f(p[k][c].t, i / (K.length - 1), i); }); };
+  tour(2, (t, u, i) => { const v = 1 - sm(i / 4); t[0] += .38 * v; t[1] += .12 * v; t[2] *= 1 + .1 * v; });
+  tour(4, (t, u) => { t[2] *= 1.12 + .22 * sm(u / .6); });
+}
+// figure 4 sur le dos : en passant la main dans le triangle, le coude s'ouvre sur le côté au lieu de monter vers la tête
+{ const p = window.POSES.fascias[4]; p.V.aR.k = [-.1, -.2, 1]; p.U.aR.k = [-.35, -.15, .9]; }
