@@ -139,7 +139,7 @@ void main(){vec3 r=normalize(mat3(mP)*(w-cameraPosition));vec3 k=panuv(pF+atan(r
     st.sc.fog.color.set(a.s[2]); st.bg.set(a.s[2]); st.key.color.set(a.key); st.key.intensity = a.ki; st.rim.color.set(a.rim); st.rim.intensity = a.ri; const S = !!this.salle; st.sc.environmentIntensity = a.env; if (S && a.moon) { st.key.color.set('#d9c4c0'); st.key.intensity = .7; st.rim.color.set('#ffcfa0'); st.rim.intensity = .5; } if (S && !a.moon) { st.key.color.set('#fff1de'); st.key.intensity = 2.3; st.rim.color.set('#ffe9cc'); st.rim.intensity = 1.5; st.sc.environmentIntensity = .42; }
     if (this.piece) { this.piece.visible = S; if (S) { const nu = !!a.moon; this.lampe.intensity = nu ? 260 : 40; this.ab.emissiveIntensity = nu ? 1.1 : .22; this.jour.value = nu ? 0 : 1; } }
     this.sky.visible = st.floor.visible = !S;
-    st.sc.traverse((o) => { if (o.isHemisphereLight) { o.intensity = S && !a.moon ? .95 : a.amb; o.color.set(S ? (a.moon ? '#d2bba8' : '#f4fbff') : a.hs); o.groundColor.set(S ? (a.moon ? '#2a2a55' : '#c9b79e') : a.g); } });
+    st.sc.traverse((o) => { if (o.isHemisphereLight) { o.intensity = S && !a.moon ? .95 : a.amb; o.color.set(S ? (a.moon ? '#d2bba8' : '#f4fbff') : a.hs); o.groundColor.set(S ? (a.moon ? '#2a2a55' : '#c9b79e') : a.g); } }); this.cine?.ambiance(a);
   }
   tick(t, mv, path, F, dt = 0) { if (this.vise !== this.nom) this.lieu(this.vise); this.u.t.value = t; this.u.mv.value = mv; this.p.path.value = path ? 1 : 0; const k = this.p.pOk; if (this.cible && k.value < 1) k.value = dt ? Math.min(1, k.value + dt / .5) : 1; }
 }
@@ -598,7 +598,7 @@ const CADRE = {"kurma1":{"at":[-1.97,4.1,-0.06],"w":18.91,"h":12.93},"kurma2":{"
 async function create(canvas, lib, opt = {}) {
   const st = await new M.Stage().init(canvas, window.ARGS[0], window.ARGS[1], { shadow: opt.shadow || 1024, keep: opt.keep }); st.cam.near = .5; st.cam.far = 420; st.cam.fov = 28; st.key.shadow.camera.left = st.key.shadow.camera.bottom = -15; st.key.shadow.camera.right = st.key.shadow.camera.top = 15; st.key.shadow.camera.updateProjectionMatrix();
   await habiller(st);
-  const dec = new Decor(st); ombrer.sol = st.floor.material; ombrer(st.floor.material); dec.set('mouv'); st.sc.fog.near = 40; st.sc.fog.far = 165;
+  const dec = new Decor(st); ombrer.sol = st.floor.material; ombrer(st.floor.material); const cine = dec.cine = window.Rendu?.brancher(T, st, dec, PANO) || null; dec.set('mouv'); st.sc.fog.near = 40; st.sc.fog.far = 165;
   const props0 = st.setProps.bind(st);
   const box = (x, y, z, a, h, l, c, r = .12, o) => { const m = st.box(a, h, l, c, r, o); m.position.set(x, y, z); return m; };
   const props = (L = []) => { poser(L); st.props.traverse((o) => o.isMesh && ombrer(o.material)); };
@@ -846,8 +846,9 @@ async function create(canvas, lib, opt = {}) {
       const ha = dec.hal; ha.visible = !!o.halo; if (o.halo) { const S = Math.min(cam.h * 1.75, D * tn * 2 * Math.min(asp * fw, fh) * 1.05); ha.scale.setScalar(S); ha.position.copy(at).addScaledVector(st.cam.position.clone().sub(at).normalize(), -5); ha.quaternion.copy(st.cam.quaternion); dec.hu.r.value = b; dec.hu.al.value = (theme === 'som' ? .8 : .55) * (o.halo === true ? 1 : o.halo); }
       if (fondu < 1 || cut0) { fondu = Math.min(1, fondu + o.dt / .7); cut0 = fondu < 1; st.r.toneMappingExposure = 1.02 * (.08 + .92 * sm(fondu)); }
       { const V = st.cam.matrixWorldInverse; st.cam.updateMatrixWorld(); caps ||= CAPS(rig); caps.forEach(([i, a, r1, j, b, r2], k) => { const A = contact.uCa.value[k], B = contact.uCb.value[k]; pt.copy(a).applyMatrix4(rig.M[i]).applyMatrix4(V); A.set(pt.x, pt.y, pt.z, r1); pt.copy(b).applyMatrix4(rig.M[j]).applyMatrix4(V); B.set(pt.x, pt.y, pt.z, r2); }); contact.uUp.value.set(0, 1, 0).transformDirection(V); contact.uSol.value = 1; if (st.uCh) { const u = st.uCh, K = st.key, B = st.rim, c = (o, l, k) => o.set(l.color.r, l.color.g, l.color.b).multiplyScalar(l.intensity * k), dir = (o, l) => o.copy(l.position).sub(l.target.position).transformDirection(V); u.uH.value.copy(rig.M[rig.i.head]); u.uPx.value = 2 * Math.tan(st.cam.fov * rad / 2) / H / st.r.getPixelRatio(); dir(u.lk.value, K); dir(u.lr.value, B); c(u.ck.value, K, 1); c(u.cr.value, B, 1); const he = st.hemi ||= st.sc.children.find((o) => o.isHemisphereLight); c(u.ca.value, he, .8).addScalar(st.sc.environmentIntensity * .5); } contact.uCen.value.copy(rig.p[rig.i.root]).applyMatrix4(V); }
-      st.render();
+      if (!cine || !cine.image(D, clock, mv)) { st.r.setRenderTarget(null); st.render(); }
     },
+    alleger: () => !!cine?.moins(),
     size(w, h, r) { st.r.setPixelRatio(r); st.r.setSize(w, h, false); },
   };
   return api;

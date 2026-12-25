@@ -105,7 +105,7 @@ function pas(now) {
   if (!ouvert) return; trame = requestAnimationFrame(pas); const ecoule = Math.max(0, Math.min(1.5, (now - last) / 1000)), dt = Math.min(.25, ecoule); last = now; if (fini) { fond(dt); return; }
   if (run) { el += ecoule; tps += ecoule; const s = L[i]; tout[i] = Math.min(duree(s), (tout[i] || 0) + ecoule); const h = el - (s.p || 0); if (h > 0) vecu[i] = Math.min(s.d, (vecu[i] || 0) + ecoule); voix(s, h); const z = s.d - h, f = s.two && h < demi(s) ? demi(s) - h : z; if (bips && h > 0 && f <= 3 && f > 0 && Math.ceil(f) !== bipN) { bipN = Math.ceil(f); V.bip(); } if (f > 3.2) bipN = -1; if (h >= s.d) return suivant(true); }
   peindre(run ? dt : 1e-6); // qualité adaptée à l'appareil
-  if (!L[i].acu && W) { nb++; if (dt > .034) lent++; if (nb >= 90) { if (lent > 45 && R > .5) R = Math.max(.5, R * .82); nb = lent = 0; } }
+  if (!L[i].acu && W) { nb++; if (dt > .034) lent++; if (nb >= 90) { if (lent > 45 && !W.alleger?.() && R > .5) R = Math.max(.5, R * .82); nb = lent = 0; } }
 }
 function suivant(auto) { if (i + 1 < L.length) { aller(i + 1); if (!auto && !run) jouer(true); } else terminer(); }
 let tf = 0; const fond = (dt) => { tf += dt; image({ h: L.at(-1).h, mv: 'souffle', d: 999, beat: [6, 4] }, tf, dt, { halo: .8, bas: large.matches ? 0 : hote.clientHeight * .45, gauche: large.matches ? hote.clientWidth * .45 : 0, haut: 60 }); };
