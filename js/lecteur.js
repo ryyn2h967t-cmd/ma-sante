@@ -3,7 +3,7 @@ window.Lecteur = (() => {
 const $ = (i) => document.getElementById(i), V = Voix, M = V.MOTS, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = (u) => { u = cl(u); return u * u * u * (u * (u * 6 - 15) + 10); }, sm = (u) => { u = cl(u); return u * u * (3 - 2 * u); };
 const calme = matchMedia('(prefers-reduced-motion:reduce)'), large = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1),(min-aspect-ratio:1/1) and (max-height:520px)');
 let trame = 0, W = null, avecB = false, rate = null, cv = null, hote = null, dim = '', R = 1, lent = 0, nb = 0;
-let L = [], i = 0, el = 0, run = false, ouvert = false, last = 0, ti = null, dits = {}, phase = '', tours = 0, coteDit = 0, bipN = -1, fini = false, verrou = null, tps = 0, vecu = [], sec = -1, titre = '', surFin = () => {}, surFerme = () => {}, surNote = () => {}, bips = true, heros = null, geste = 0;
+let L = [], i = 0, el = 0, run = false, ouvert = false, last = 0, ti = null, dits = {}, phase = '', tours = 0, coteDit = 0, bipN = -1, fini = false, verrou = null, tps = 0, vecu = [], tout = [], poids = 0, sec = -1, titre = '', surFin = () => {}, surFerme = () => {}, surNote = () => {}, bips = true, heros = null, geste = 0;
 
 // ---------- Scène ----------
 async function scene() {
@@ -51,7 +51,9 @@ function marges() { const r = $('pan').getBoundingClientRect(), p = $('pl').getB
 let mg = null;
 const tailleActe = () => { const a = $('pa'); a.style.removeProperty('--pa'); if (!large.matches) a.style.setProperty('--pa', Math.max(170, $('pan').getBoundingClientRect().top - a.getBoundingClientRect().top - 12) + 'px'); };
 // où en est la séance, pour la reprendre plus tard au début de l'étape
-const noter = () => { if (ouvert && !fini) surNote(i || el > 20 ? { i, vecu: L.map((_, k) => Math.round(vecu[k] || 0)), tps: Math.round(tps), n: L.length, reste: L.slice(i).reduce((a, s) => a + duree(s), 0) } : null); };
+// calories dépensées en plus du repos : (MET - 1) x poids x heures, installation comprise, pauses exclues
+const calories = () => poids ? L.reduce((a, s, k) => a + (Seances.met(s) - 1) * poids * (tout[k] || 0) / 3600, 0) : 0;
+const noter = () => { if (ouvert && !fini) surNote(i || el > 20 ? { i, vecu: L.map((_, k) => Math.round(vecu[k] || 0)), tout: L.map((_, k) => Math.round(tout[k] || 0)), tps: Math.round(tps), n: L.length, reste: L.slice(i).reduce((a, s) => a + duree(s), 0) } : null); };
 function aller(n, net) {
   i = n; el = 0; dits = {}; phase = ''; tours = 0; coteDit = 0; bipN = -1; sec = -1; geste = 0; const s = L[i], a = !!s.acu;
   $('pl').dataset.h = s.h; $('pl').classList.toggle('acu', a); $('pn').textContent = s.de ? titre + ' · ' + s.de : s.bloc || titre;
@@ -85,14 +87,14 @@ function voix(s, h) {
 }
 function peindre(dt, cut) {
   const s = L[i], p = s.p || 0, h = el - p, r = Math.ceil(h < 0 ? -h : s.d - h);
-  if (r !== sec) { sec = r; if (run && r % 10 === 0) noter(); $('pt').textContent = Math.floor(Math.max(0, r) / 60) + ':' + String(Math.max(0, r) % 60).padStart(2, '0'); $('pi').textContent = h < 0 ? (s.prep ? 'Avant de commencer' : 'Installe-toi') : ''; const reste = Math.max(1, Math.round((L.slice(i).reduce((a, x) => a + duree(x), 0) - el) / 60)); $('pr').textContent = `${i + 1} sur ${L.length} · ${reste} min`; }
+  if (r !== sec) { sec = r; if (run && r % 10 === 0) noter(); $('pt').textContent = Math.floor(Math.max(0, r) / 60) + ':' + String(Math.max(0, r) % 60).padStart(2, '0'); $('pi').textContent = h < 0 ? (s.prep ? 'Avant de commencer' : 'Installe-toi') : ''; const reste = Math.max(1, Math.round((L.slice(i).reduce((a, x) => a + duree(x), 0) - el) / 60)); $('pr').textContent = `${i + 1} sur ${L.length} · ${reste} min${poids && L.some((x) => Seances.met(x) > 1) ? ' · ' + Math.round(calories()) + ' kcal' : ''}`; }
   $('ps').children[i].firstChild.style.transform = `scaleX(${cl(el / duree(s))})`;
   if (s.acu) { Acu.image(performance.now() / 1000, Math.max(0, h), run || el > 0); return; }
   mg ||= marges(); image(s, el, dt, { cut, ...mg, halo: s.beat && s.mv && s.calm ? 1 : 0 });
 }
 function pas(now) {
   if (!ouvert) return; trame = requestAnimationFrame(pas); const ecoule = Math.max(0, Math.min(1.5, (now - last) / 1000)), dt = Math.min(.25, ecoule); last = now; if (fini) { fond(dt); return; }
-  if (run) { el += ecoule; tps += ecoule; const s = L[i], h = el - (s.p || 0); if (h > 0) vecu[i] = Math.min(s.d, (vecu[i] || 0) + ecoule); voix(s, h); const z = s.d - h, f = s.two && h < demi(s) ? demi(s) - h : z; if (bips && h > 0 && f <= 3 && f > 0 && Math.ceil(f) !== bipN) { bipN = Math.ceil(f); V.bip(); } if (f > 3.2) bipN = -1; if (h >= s.d) return suivant(true); }
+  if (run) { el += ecoule; tps += ecoule; const s = L[i]; tout[i] = Math.min(duree(s), (tout[i] || 0) + ecoule); const h = el - (s.p || 0); if (h > 0) vecu[i] = Math.min(s.d, (vecu[i] || 0) + ecoule); voix(s, h); const z = s.d - h, f = s.two && h < demi(s) ? demi(s) - h : z; if (bips && h > 0 && f <= 3 && f > 0 && Math.ceil(f) !== bipN) { bipN = Math.ceil(f); V.bip(); } if (f > 3.2) bipN = -1; if (h >= s.d) return suivant(true); }
   peindre(run ? dt : 1e-6); // qualité adaptée à l'appareil
   if (!L[i].acu && W) { nb++; if (dt > .034) lent++; if (nb >= 90) { if (lent > 45 && R > .5) R = Math.max(.5, R * .82); nb = lent = 0; } }
 }
@@ -103,7 +105,7 @@ const PART = .5, faites = () => { const t = {}; L.forEach((s, k) => { const q = 
 function terminer() { if (fini) return; fini = true; surNote(null); run = false; V.taire(); V.pause(false); Ambiance.stop(4); V.gong(); V.dire(M.fin); eveil(false); tf = 0; $('pl').classList.remove('acu'); $('pl').classList.add('fini'); surFin({ faites: faites(), min: Math.round(tps / 60), etapes: L.length, genoux: L.some((s) => /mouv|pds|ene/.test(s.h)) }); $('px2').focus(); }
 async function eveil(v) { try { if (v && !verrou) { verrou = await navigator.wakeLock?.request('screen'); verrou?.addEventListener('release', () => { verrou = null; }); } else if (!v && verrou) { verrou.release(); verrou = null; } } catch { verrou = null; } }
 function jouer(v) { run = v; if (!v) noter(); $('pl').classList.toggle('stop', !v); $('pp').textContent = v ? 'Pause' : 'Reprendre'; V.pause(!v); eveil(v); last = performance.now(); }
-function ouvrir(t, l, o) { V.ctx(); titre = t; L = l; avecB = l.some((s) => s.lib === 'bras' && POSES.bras[s.i].w && !s.sansB); surFin = o.fin; surFerme = o.ferme; surNote = o.note || (() => {}); fini = false; tps = o.de?.tps || 0; vecu = [...o.de?.vecu || []]; ouvert = true; $('pl').classList.remove('fini', 'stop'); $('pl').showModal(); $('pp').focus({ focusVisible: false }); if (cv) poser($('pc')); else scene().then(() => { if (ouvert && W) poser($('pc')); }); aller(o.de?.i || 0, true); jouer(true); Ambiance.jouer(); $('pm').setAttribute('aria-pressed', Ambiance.active()); marqueSouffle(); last = performance.now(); cancelAnimationFrame(trame); trame = requestAnimationFrame(pas); }
+function ouvrir(t, l, o) { V.ctx(); titre = t; L = l; avecB = l.some((s) => s.lib === 'bras' && POSES.bras[s.i].w && !s.sansB); surFin = o.fin; surFerme = o.ferme; surNote = o.note || (() => {}); fini = false; tps = o.de?.tps || 0; vecu = [...o.de?.vecu || []]; tout = [...o.de?.tout || o.de?.vecu || []]; ouvert = true; $('pl').classList.remove('fini', 'stop'); $('pl').showModal(); $('pp').focus({ focusVisible: false }); if (cv) poser($('pc')); else scene().then(() => { if (ouvert && W) poser($('pc')); }); aller(o.de?.i || 0, true); jouer(true); Ambiance.jouer(); $('pm').setAttribute('aria-pressed', Ambiance.active()); marqueSouffle(); last = performance.now(); cancelAnimationFrame(trame); trame = requestAnimationFrame(pas); }
 const fermer = () => { if (!ouvert || $('pl').open) return; noter(); ouvert = false; run = false; V.taire(); V.pause(false); Ambiance.stop(1); eveil(false); surFerme(fini ? [] : faites()); accueil(); };
 $('pl').addEventListener('close', fermer);
 $('px').onclick = $('px2').onclick = () => $('pl').close(); $('pp').onclick = () => jouer(!run); $('p1').onclick = () => { const s = L[i]; if (s.pas && el < s.p) { V.taire(); el = s.p; if (!run) jouer(true); } else suivant(); }; $('p0').onclick = () => aller(el > 4 || !i ? i : i - 1);
@@ -117,7 +119,7 @@ let parti = 0; const dehors = (s) => /^(dehors|actif)$/.test(s?.mv || '');
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) renouer();
   if (document.hidden) { if (ouvert && run) { if (dehors(L[i])) { parti = Date.now(); noter(); } else jouer(false); } return; }
-  if (parti && ouvert && run) { let q = (Date.now() - parti) / 1000; parti = 0; while (q > 0) { const s = L[i], x = Math.min(q, duree(s) - el); el += x; tps += x; q -= x; vecu[i] = Math.min(s.d, (vecu[i] || 0) + Math.max(0, Math.min(x, el - (s.p || 0)))); if (el < duree(s) - .01) break; if (i + 1 >= L.length) return terminer(); aller(i + 1, true); if (!dehors(L[i])) break; } dits.debut = 1; last = performance.now(); eveil(true); V.pause(false); }
+  if (parti && ouvert && run) { let q = (Date.now() - parti) / 1000; parti = 0; while (q > 0) { const s = L[i], x = Math.min(q, duree(s) - el); el += x; tps += x; q -= x; tout[i] = Math.min(duree(s), (tout[i] || 0) + x); vecu[i] = Math.min(s.d, (vecu[i] || 0) + Math.max(0, Math.min(x, el - (s.p || 0)))); if (el < duree(s) - .01) break; if (i + 1 >= L.length) return terminer(); aller(i + 1, true); if (!dehors(L[i])) break; } dits.debut = 1; last = performance.now(); eveil(true); V.pause(false); }
   accueil(); });
 $('pl').addEventListener('keydown', (e) => { if (e.target.closest('button,summary') && e.key === ' ') return; if (e.key === ' ') { e.preventDefault(); if (!fini) jouer(!run); } if (!fini && e.key === 'ArrowRight') suivant(); if (!fini && e.key === 'ArrowLeft') $('p0').click(); });
 Acu.monter($('pa'), (t) => { if (run) V.dire(t, { fond: 1 }); });
@@ -133,6 +135,8 @@ function tourne(now) {
   const r = $('hc').getBoundingClientRect(); if (r.bottom < 0) return; th += dt; const b = $('txt').getBoundingClientRect(), g = r.width > 760; const p = heros.p || 0; if (th > p + heros.d) th = p;
   image(heros, th, dt, { cut: neuf, ...(g ? { gauche: r.width * .42, haut: 56, bas: 26, halo: heros.halo } : { haut: b.bottom - r.top + 4, bas: 8, halo: heros.halo }) }); neuf = false; if (calme.matches) { cancelAnimationFrame(boucle); boucle = 0; }
 }
-return { ouvrir, accueil, total, etat: () => ({ i, el, run, W, R, rate, ouvert, fini }), regler: (o) => { if (o.bips !== undefined) bips = o.bips; if (o.voix !== undefined) { V.active(o.voix); $('pv').setAttribute('aria-pressed', o.voix); } },
+// mouvement à transmettre à l'app Santé : sans les marches dehors, que l'iPhone compte déjà
+const bouge = () => { let m = 0, c = 0; L.forEach((s, k) => { const x = Seances.met(s); if (x > 1 && !s.prep && !dehors(s)) { m += tout[k] || 0; c += (x - 1) * poids * (tout[k] || 0) / 3600; } }); return { minutes: Math.round(m / 60), kcal: Math.round(c) }; };
+return { ouvrir, accueil, total, calories, bouge, etat: () => ({ i, el, run, W, R, rate, ouvert, fini }), regler: (o) => { if (o.poids !== undefined) poids = +o.poids || 0; if (o.bips !== undefined) bips = o.bips; if (o.voix !== undefined) { V.active(o.voix); $('pv').setAttribute('aria-pressed', o.voix); } },
   aller: (n, t = 0) => { aller(n, true); el = t; run = false; peindre(0, true); } };
 })();

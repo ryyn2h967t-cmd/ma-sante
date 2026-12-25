@@ -108,11 +108,15 @@ for (const [k, t, d] of [['gua', 'Gua sha', 'Visage et cou, avec l\'outil et un 
 const S = { ...X, ...N }, cache = {};
 // gestes que la difficulté allonge ou raccourcit ; échauffement et retour au calme ne changent pas
 const DUR = new Set(['pompes', 'pont', 'gainage', 'boxe', 'cote', 'vite', 'boxecote', 'actif', 'pointes']), dosable = (id) => ['mouv', 'ene', 'pds'].includes(S[id]?.h);
+// Dépense de chaque geste en MET (1 = au repos), d'après le Compendium of Physical Activities 2024 : étirement et yoga 2,3, gainage 2,8,
+// musculation légère 3,5, cardio sans matériel 4, marche 3 à 4,8. Rien n'est compté pour le souffle, l'acupression et le drainage.
+const MET = { pompes: 3.5, pont: 2.8, gainage: 2.8, boxe: 4, cote: 4, boxecote: 4, vite: 3.8, marche: 3, dehors: 3, actif: 4.8, cercles: 2.8, pointes: 2.8, etirer: 2.3, tourner: 2.3, materiel: 1.5 };
+const met = (s) => !/mouv|ene|pds/.test(s.h) ? 1 : s.mv ? MET[s.mv] || 1.3 : s.lib === 'bras' ? 3.5 : s.eff ? 2.8 : s.lib === 'kurma' && [7, 22, 28].includes(s.i) || s.lib === 'abdos' && s.calm ? 1.3 : 2.3;
 const etapes = (id, d = new Date()) => { const s = S[id], k = id + d.toDateString(); return s.f ? cache[k] ||= s.f(d) : s.e.filter((x) => x.mv !== 'gainage' || !Programme.enRepos(d)).map((x) => ({ h: s.h, ...x, ...(DUR.has(x.mv) ? { d: Math.round(x.d * Programme.effort(d)) } : {}) })); };
 // matériel à avoir sous la main, annoncé sur la carte de la séance puis au tout début
 const bouteilles = (l) => l.some((s) => s.bt);
 const preparer = (l) => bouteilles(l) ? [{ h: 'mouv', prep: 1, mv: 'materiel', n: 'Prépare ton matériel', p: 18, d: 0, c: 'Pour cette séance, il te faut deux bouteilles d\'eau pleines, une pour chaque main. Pose-les sur une table stable, à portée de main.', y: 'Deux bouteilles d\'eau et une table', bloc: l[0].bloc, sid: l[0].sid, de: l[0].de }, ...l] : l;
 const duree = (l) => l.reduce((a, s) => a + s.d + (s.p || 0), 0);
-return { T, S, ZN, zone, dosable, etapes, bouteilles, preparer, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
+return { T, S, ZN, zone, met, dosable, etapes, bouteilles, preparer, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
   regler(o) { R = { ...R, ...o }; for (const k in cache) delete cache[k]; } };
 })();
