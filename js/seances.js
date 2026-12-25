@@ -106,11 +106,13 @@ for (const k in lib) X['m_' + k] = { h: 'mouv', libre: 1, t: '', d: 'Remise en f
 for (const [k, t, d] of [['v', 'Visage', 'Mâchoire, joues et cou'], ['c', 'Cheveux', 'Cuir chevelu et sommet du crâne'], ['b', 'Ventre', 'Digestion et trajet du côlon'], ['d', 'Détente', 'Poignet, pied et nuque'], ['l', 'Lifting du visage', 'Front, pommettes et bouche']]) X['z_' + k] = { h: 'acu', libre: 1, t, d, i: 'visage', f: () => acu('acu', Acu.seance('zone', k)) };
 for (const [k, t, d] of [['gua', 'Gua sha', 'Visage et cou, avec l\'outil et un peu d\'huile'], ['calme', 'Calme', 'Souffle guidé et points apaisants'], ['matin', 'Routine du matin', 'Pour se mettre en route']]) X['z_' + k] = { h: 'acu', libre: 1, t, d, i: 'visage', f: () => acu('acu', Acu.seance(k)) };
 const S = { ...X, ...N }, cache = {};
-const etapes = (id, d = new Date()) => { const s = S[id], k = id + d.toDateString(); return s.f ? cache[k] ||= s.f(d) : s.e.filter((x) => x.mv !== 'gainage' || !Programme.enRepos(d)).map((x) => ({ h: s.h, ...x })); };
+// gestes que la difficulté allonge ou raccourcit ; échauffement et retour au calme ne changent pas
+const DUR = new Set(['pompes', 'pont', 'gainage', 'boxe', 'cote', 'vite', 'boxecote', 'actif', 'pointes']), dosable = (id) => ['mouv', 'ene', 'pds'].includes(S[id]?.h);
+const etapes = (id, d = new Date()) => { const s = S[id], k = id + d.toDateString(); return s.f ? cache[k] ||= s.f(d) : s.e.filter((x) => x.mv !== 'gainage' || !Programme.enRepos(d)).map((x) => ({ h: s.h, ...x, ...(DUR.has(x.mv) ? { d: Math.round(x.d * Programme.effort(d)) } : {}) })); };
 // matériel à avoir sous la main, annoncé sur la carte de la séance puis au tout début
 const bouteilles = (l) => l.some((s) => s.bt);
 const preparer = (l) => bouteilles(l) ? [{ h: 'mouv', prep: 1, mv: 'materiel', n: 'Prépare ton matériel', p: 18, d: 0, c: 'Pour cette séance, il te faut deux bouteilles d\'eau pleines, une pour chaque main. Pose-les sur une table stable, à portée de main.', y: 'Deux bouteilles d\'eau et une table', bloc: l[0].bloc, sid: l[0].sid, de: l[0].de }, ...l] : l;
 const duree = (l) => l.reduce((a, s) => a + s.d + (s.p || 0), 0);
-return { T, S, ZN, zone, etapes, bouteilles, preparer, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
+return { T, S, ZN, zone, dosable, etapes, bouteilles, preparer, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
   regler(o) { R = { ...R, ...o }; for (const k in cache) delete cache[k]; } };
 })();
