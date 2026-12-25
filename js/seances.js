@@ -134,6 +134,7 @@ for (const [g, t, d, av] of [['gua', 'Gua sha complet', 'Visage et cou en entier
   ['express', 'Gua sha express', 'L\'essentiel du visage, l\'huile déjà étalée', ''],
   ['gonfle', 'Gua sha, visage gonflé', 'Au réveil, des gestes très légers vers le cou', 'Un gonflement soudain, douloureux ou d\'un seul côté demande un avis médical rapide.'],
   ['machoire', 'Gua sha, mâchoire serrée', 'Après une journée tendue ou une nuit à serrer les dents', 'Si la mâchoire se bloque ou si la douleur dure, parles-en à ton dentiste ou à ton médecin.'],
+  ['bajoues', 'Gua sha, bajoues', 'Dix minutes pour le bas du visage, du menton vers l\'oreille', 'Un essai de huit semaines, à raison de dix minutes cinq fois par semaine, a mesuré un contour du visage réduit d\'environ 2 millimètres. Il portait sur 34 femmes de 20 à 50 ans, sans groupe resté sans massage, et pas sur les bajoues elles-mêmes. On ne sait pas si l\'effet dure après l\'arrêt.'],
   ['yeux', 'Gua sha, front et yeux fatigués', 'Après l\'écran, autour des sourcils et des tempes', 'Un mal de tête brutal ou inhabituel, ou une vue qui change, demande un avis médical.'],
   ['nuque', 'Gua sha, nuque raide', 'Nuque, côtés du cou et haut des épaules', 'Un petit essai a trouvé moins de douleurs de nuque une semaine après une séance faite par un praticien. Le faire soi-même n\'a pas été testé dans cet essai.'],
   ['bras', 'Gua sha, avant-bras fatigués', 'Après le clavier, la souris ou le téléphone', 'Des fourmillements ou une perte de force dans la main demandent un avis médical.'],
