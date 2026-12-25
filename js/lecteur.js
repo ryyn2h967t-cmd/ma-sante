@@ -21,7 +21,7 @@ let perdu = false;
 function renouer() { if (!perdu || document.hidden || enCours || essais++ > 6) return; const n = cv.cloneNode(); cv.replaceWith(n); W = null; hote = null; dim = ''; neuf = true; scene().then(() => { if (!W) return; if (ouvert) { poser($('pc')); mg = null; } else accueil(); }); }
 // consigne d'installation en cours : numéro et avancement 0..1
 function pasA(s, t) { const n = s.pas, T = n.reduce((a, x) => a + x.length + 11, 0); let a = 0, j = 0; for (; j < n.length - 1; j++) { const d = n[j].length + 11; if (t < s.p * (a + d) / T) break; a += d; } return [j, Math.max(0, t - s.p * a / T) / (s.p * (n[j].length + 11) / T)]; }
-const poser = (n) => { if (hote !== n && cv) { n.prepend(cv); hote = n; dim = ''; } };
+const poser = (n) => { if ((hote !== n || cv?.parentNode !== n) && cv) { n.prepend(cv); hote = n; dim = ''; } };
 const taille = () => { const w = hote.clientWidth, h = hote.clientHeight, d = Math.min(devicePixelRatio || 1, 2) * R, k = w + '|' + h + '|' + d; if (k !== dim && w && h) { dim = k; W.size(w, h, d); } return [w, h]; };
 // posture d'une étape à l'instant h (négatif pendant l'installation)
 const clef = {};
@@ -42,7 +42,7 @@ function image(s, t, dt, o) { // t : temps depuis le début de l'étape
     else if (K.rep) { const k = K.rep, N = k.length - 1; let x; if (s.warm || !s.rep) x = (Math.max(0, h) / 4.4) % 1; else { const [u, v, w, z] = s.rep, C = u + v + w + z, y = Math.max(0, h) % C; x = y < u ? ez(y / u) : y < u + v ? 1 : y < u + v + w ? 1 - ez((y - u - v) / w) : 0; } x = cl(x, 0, .9999) * N; const j = Math.floor(x); a.k = [k[j], k[j + 1], x - j]; a.g = h < 0 ? .25 : 1; }
     else { const H = K.h, N = H.length - 1; if (!N) a.k = [H[0], H[0], 0]; else { const [ou, inn] = s.beat || [6, 4], C = ou + inn, y = Math.max(0, h), j = Math.floor(y / C) * 2, r = y % C, m = N % 2 ? N + 1 : N; const A = H[j % m], B = H[(j + 1) % m] || H[0], D = H[(j + 2) % m] || H[0]; const u0 = r < ou ? ez(r / ou) : 1 - ez((r - ou) / inn); a.k = r < ou ? [A, B, u0 * am] : D === A ? [A, B, u0 * am] : [B, D, 1 - u0]; } a.g = .85; }
   }
-  const [w, hh] = taille(); if (!w || !hh) return; W.frame({ ...a, w, h: hh });
+  const [w, hh] = taille(); if (!w || !hh) return; const rg = (ouvert && !fini) || vit ? Plus.regard(o.cut ? 0 : dt) : null; if (rg) { a.yaw = rg.yaw; a.tilt = rg.tilt; a.zoom = rg.zoom; } W.frame({ ...a, w, h: hh });
 }
 
 // ---------- Séance ----------
@@ -63,7 +63,7 @@ function aller(n, net) {
   if (a) { Acu.montrer(s.acu); const v = s.vue; $('fi').innerHTML = [['Où', v.l], ['Pression', v.p], ['Effet recherché', v.e], ['Outil', v.o]].filter((x) => x[1]).map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join(''); }
   if (L[i + 1]?.acu) Acu.preparer(L[i + 1].acu); if (L[i + 1]) V.prete(textes(L[i + 1]));
   $('qd').hidden = a || !!s.prep || !W?.vuC?.(s);
-  $('pz1').hidden = !autre?.peut(s); choix(false);
+  $('pz1').hidden = !autre?.peut(s); choix(false); if (n) { Plus.recadrer(); } $('prc').hidden = true;
   mg = null; if (a) tailleActe(); peindre(0, net || !n || !!L[n - 1].acu || L[n - 1].h !== s.h);
 }
 // « Pas celui-ci » : la séance attend, puis continue avec le remplaçant ; les étapes déjà faites ne changent pas
@@ -114,7 +114,7 @@ const PART = .5, faites = () => { const t = {}; L.forEach((s, k) => { const q = 
 function terminer() { if (fini) return; fini = true; surNote(null); run = false; V.taire(); V.pause(false); Ambiance.stop(4); V.gong(); V.dire(M.fin); eveil(false); tf = 0; $('pl').classList.remove('acu'); $('pl').classList.add('fini'); surFin({ faites: faites(), min: Math.round(tps / 60), etapes: L.length, genoux: L.some((s) => /mouv|pds|ene/.test(s.h)) }); $('px2').focus(); }
 async function eveil(v) { try { if (v && !verrou) { verrou = await navigator.wakeLock?.request('screen'); verrou?.addEventListener('release', () => { verrou = null; }); } else if (!v && verrou) { verrou.release(); verrou = null; } } catch { verrou = null; } }
 function jouer(v) { run = v; if (!v) noter(); $('pl').classList.toggle('stop', !v); $('pp').textContent = v ? 'Pause' : 'Reprendre'; V.pause(!v); eveil(v); last = performance.now(); }
-function ouvrir(t, l, o) { V.ctx(); titre = t; L = l; avecB = bouteilles(l); autre = o.autre || null; surFin = o.fin; surFerme = o.ferme; surNote = o.note || (() => {}); fini = false; tps = o.de?.tps || 0; vecu = [...o.de?.vecu || []]; tout = [...o.de?.tout || o.de?.vecu || []]; ouvert = true; $('pl').classList.remove('fini', 'stop'); $('pl').showModal(); $('pp').focus({ focusVisible: false }); if (cv) poser($('pc')); else scene().then(() => { if (ouvert && W) poser($('pc')); }); aller(o.de?.i || 0, true); jouer(true); Ambiance.jouer(); $('pm').setAttribute('aria-pressed', Ambiance.active()); marqueSouffle(); last = performance.now(); cancelAnimationFrame(trame); trame = requestAnimationFrame(pas); }
+function ouvrir(t, l, o) { vit = null; V.ctx(); titre = t; L = l; avecB = bouteilles(l); autre = o.autre || null; surFin = o.fin; surFerme = o.ferme; surNote = o.note || (() => {}); fini = false; tps = o.de?.tps || 0; vecu = [...o.de?.vecu || []]; tout = [...o.de?.tout || o.de?.vecu || []]; ouvert = true; Plus.recadrer(); $('pl').classList.remove('fini', 'stop'); $('pl').showModal(); $('pp').focus({ focusVisible: false }); if (cv) poser($('pc')); else scene().then(() => { if (ouvert && W) poser($('pc')); }); aller(o.de?.i || 0, true); jouer(true); Ambiance.jouer(); $('pm').setAttribute('aria-pressed', Ambiance.active()); marqueSouffle(); last = performance.now(); cancelAnimationFrame(trame); trame = requestAnimationFrame(pas); }
 const fermer = () => { if (!ouvert || $('pl').open) return; noter(); ouvert = false; run = false; V.taire(); V.pause(false); Ambiance.stop(1); eveil(false); surFerme(fini ? [] : faites()); accueil(); };
 $('pl').addEventListener('close', fermer);
 $('px').onclick = $('px2').onclick = () => $('pl').close(); $('pp').onclick = () => jouer(!run); $('p1').onclick = () => { const s = L[i]; if (s.pas && el < s.p) { V.taire(); el = s.p; if (!run) jouer(true); } else suivant(); }; $('p0').onclick = () => aller(el > 4 || !i ? i : i - 1);
@@ -131,21 +131,37 @@ document.addEventListener('visibilitychange', () => {
   if (parti && ouvert && run) { let q = (Date.now() - parti) / 1000; parti = 0; while (q > 0) { const s = L[i], x = Math.min(q, duree(s) - el); el += x; tps += x; q -= x; tout[i] = Math.min(duree(s), (tout[i] || 0) + x); vecu[i] = Math.min(s.d, (vecu[i] || 0) + Math.max(0, Math.min(x, el - (s.p || 0)))); if (el < duree(s) - .01) break; if (i + 1 >= L.length) return terminer(); aller(i + 1, true); if (!dehors(L[i])) break; } dits.debut = 1; last = performance.now(); eveil(true); V.pause(false); }
   accueil(); });
 $('pl').addEventListener('keydown', (e) => { if (e.target.closest('button,summary') && e.key === ' ') return; if (e.key === ' ') { e.preventDefault(); if (!fini) jouer(!run); } if (!fini && e.key === 'ArrowRight') suivant(); if (!fini && e.key === 'ArrowLeft') $('p0').click(); });
+// la liste des étapes met la séance en attente ; choisir une étape la relance
+const liste = () => { const m = run; let saute = false; jouer(false); Plus.etapes(L, i, (n) => { saute = true; if (n !== i) aller(n); jouer(true); }, () => { if (!saute && m && ouvert && !fini) jouer(true); $('pp').focus({ focusVisible: false, preventScroll: true }); }); };
+$('ps').onclick = $('pr').onclick = liste;
+Plus.tourner($('pc'), () => W?.dec.salle, () => { $('prc').hidden = !Plus.tournee(); }); $('prc').onclick = () => { Plus.recadrer(); $('prc').hidden = true; $('pp').focus({ focusVisible: false }); };
 Acu.monter($('pa'), (t) => { if (run) V.dire(t, { fond: 1 }); });
 
 // ---------- Accueil animé ----------
 let boucle = 0, th = 0, lh = 0, neuf = true;
 function accueil(s) {
-  if (s) { const k = heros && heros.mv + heros.i + heros.h; heros = s; if (k !== s.mv + s.i + s.h) { th = s.p || 0; neuf = true; } } if (!heros || ouvert) return;
+  if (s) { const k = heros && heros.mv + heros.i + heros.h; heros = s; if (k !== s.mv + s.i + s.h) { th = s.p || 0; neuf = true; } } if (!heros || ouvert || vit?.n.offsetParent) return;
   scene().then(() => { if (!W || ouvert) return; if (hote !== $('hc')) neuf = true; poser($('hc')); if (!boucle) { lh = performance.now(); boucle = requestAnimationFrame(tourne); } });
 }
 function tourne(now) {
-  boucle = 0; if (ouvert || document.hidden || !$('hc').offsetParent) return; boucle = requestAnimationFrame(tourne); if (now - lh < 31) return; const dt = Math.min(.1, (now - lh) / 1000); lh = now;
+  boucle = 0; if (vit || ouvert || document.hidden || !$('hc').offsetParent) return; boucle = requestAnimationFrame(tourne); if (now - lh < 31) return; const dt = Math.min(.1, (now - lh) / 1000); lh = now;
   const r = $('hc').getBoundingClientRect(); if (r.bottom < 0) return; th += dt; const b = $('txt').getBoundingClientRect(), g = r.width > 760; const p = heros.p || 0; if (th > p + heros.d) th = p;
   image(heros, th, dt, { cut: neuf, ...(g ? { gauche: r.width * .42, haut: 56, bas: 26, halo: heros.halo } : { haut: b.bottom - r.top + 4, bas: 8, halo: heros.halo }) }); neuf = false; if (calme.matches) { cancelAnimationFrame(boucle); boucle = 0; }
 }
+// ---------- Vitrine : le personnage dans une fiche ou dans le suivi, à tourner au doigt ----------
+let vit = null, bv = 0;
+function vitrine(n, s, o = {}) {
+  if (!n || !s) { vit = null; Plus.recadrer(); Plus.regard(0); return; }
+  const meme = vit?.n === n && vit.s.mv === s.mv && vit.s.lib === s.lib && vit.s.i === s.i; if (!meme) { Plus.recadrer(); Plus.regard(0); } vit = { n, s, o, t: meme ? vit.t : s.p || 0, neuf: !meme, l: performance.now() };
+  if (!n.dataset.tour) { n.dataset.tour = 1; Plus.tourner(n, () => W?.dec.salle, () => {}); }
+  scene().then(() => { n.hidden = !W; if (!W || !vit || ouvert) return; poser(n); if (!bv) bv = requestAnimationFrame(anime); });
+}
+function anime(now) {
+  bv = 0; if (!vit || ouvert) return; if (!vit.n.isConnected || !vit.n.offsetParent) { vit = null; return; } bv = requestAnimationFrame(anime); if (document.hidden || now - vit.l < 31) return; const dt = Math.min(.1, (now - vit.l) / 1000), r = vit.n.getBoundingClientRect(); vit.l = now; if (r.bottom < 0 || r.top > innerHeight) return;
+  poser(vit.n); vit.t += calme.matches && !vit.neuf ? 0 : dt; const p = vit.s.p || 0; if (vit.t > p + vit.s.d) vit.t = p; image(vit.s, vit.t, calme.matches && !vit.neuf ? 1e-6 : dt, { cut: vit.neuf, haut: 10, bas: 10, ...vit.o }); vit.neuf = false;
+}
 // mouvement à transmettre à l'app Santé : sans les marches dehors, que l'iPhone compte déjà
 const bouge = () => { let m = 0, c = 0; L.forEach((s, k) => { const x = Seances.met(s); if (x > 1 && !s.prep && !dehors(s)) { m += tout[k] || 0; c += (x - 1) * poids * (tout[k] || 0) / 3600; } }); return { minutes: Math.round(m / 60), kcal: Math.round(c) }; };
-return { ouvrir, accueil, total, calories, bouge, etat: () => ({ i, el, run, W, R, rate, ouvert, fini }), regler: (o) => { if (o.poids !== undefined) poids = +o.poids || 0; if (o.bips !== undefined) bips = o.bips; if (o.voix !== undefined) { V.active(o.voix); $('pv').setAttribute('aria-pressed', o.voix); } },
+return { vitrine, ouvrir, accueil, total, calories, bouge, etat: () => ({ i, el, run, W, R, rate, ouvert, fini }), regler: (o) => { if (o.poids !== undefined) poids = +o.poids || 0; if (o.bips !== undefined) bips = o.bips; if (o.voix !== undefined) { V.active(o.voix); $('pv').setAttribute('aria-pressed', o.voix); } },
   aller: (n, t = 0) => { aller(n, true); el = t; run = false; peindre(0, true); } };
 })();

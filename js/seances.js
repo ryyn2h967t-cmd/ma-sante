@@ -182,7 +182,7 @@ function remplacer(l, d, ex, avant) {
   return o;
 }
 const remplacable = (s, d, ex) => { const k = cle(s); return k && !!choisir(k, s, d, new Set([...ex, k]), []) ? k : ''; };
-const nomCle = (k, d = new Date()) => { const m = modeles(d)[k]?.[0]; return m ? m.n.replace(/,? (côté|jambe|pied|cuisse) (droite?|gauche)( devant)?/i, '') : ''; };
+const nomCle = (k, d = new Date()) => { const m = modeles(d)[k]?.[0]; return m ? m.n.replace(/ de la (jambe|cuisse) (droite|gauche)/i, ' de la $1').replace(/,? (côté|jambe|pied|cuisse) (droite?|gauche)( devant)?/i, '') : ''; };
 
 // ---------- « J'ai un moment » : une petite séance selon le temps et l'état ----------
 // dans l'ordre où les séances s'enchaînent bien
@@ -197,6 +197,6 @@ function composer(T, etat, d, f = () => 0) {
 const bouteilles = (l) => l.some((s) => s.bt);
 const preparer = (l) => bouteilles(l) ? [{ h: 'mouv', prep: 1, mv: 'materiel', n: 'Prépare ton matériel', p: 18, d: 0, c: 'Pour cette séance, il te faut deux bouteilles d\'eau pleines, une pour chaque main. Pose-les sur une table stable, à portée de main.', y: 'Deux bouteilles d\'eau et une table', bloc: l[0].bloc, sid: l[0].sid, de: l[0].de }, ...l] : l;
 const duree = (l) => l.reduce((a, s) => a + s.d + (s.p || 0), 0);
-return { T, S, ZN, ETATS, composer, cle, remplacer, remplacable, nomCle, REMP, etats: () => R, zone, met, dosable, etapes, bouteilles, preparer, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
+return { modeles, T, S, ZN, ETATS, composer, cle, remplacer, remplacable, nomCle, REMP, etats: () => R, zone, met, dosable, etapes, bouteilles, preparer, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
   regler(o) { R = { ...R, ...o }; for (const k in cache) delete cache[k]; mods = null; } };
 })();

@@ -42,6 +42,9 @@ Fauteuil : « Sheen Chair », glTF Sample Assets de Khronos, licence CC0 1.0. Co
 VOIX
 Consignes synthétisées avec Pocket TTS de Kyutai, https://huggingface.co/kyutai/pocket-tts, modèle sous licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Voix « Estelle », recueil kyutai/tts-voices, licence CC0. Enregistrements découpés et assemblés.
 
+SONS DE NATURE
+Enregistrements de Freesound (https://freesound.org), licence CC0 1.0 : ruisseau 405137, oiseaux en forêt 427085, vagues 222638, pluie en forêt 387225, nuit d'été 203597, feu de bois 87168. Repris du recueil FSD50K, puis coupés et mis au même niveau.
+
 POLICE DE CARACTÈRES
 Figtree
 
