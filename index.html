@@ -173,7 +173,7 @@ addEventListener('load',()=>{if(window.suite||document.getElementById('rate'))re
 <script src="js/acu.js"></script>
 <script src="js/seances.js"></script>
 <script src="js/voix.js"></script>
-<script>window.HORSLIGNE={total:316}</script>
+<script>window.HORSLIGNE={total:317}</script>
 <script src="js/ambiance.js"></script>
 <script src="js/plus.js"></script>
 <script src="js/lecteur.js"></script>
@@ -267,7 +267,7 @@ function follow(){
  const j=R.j[aj()]||{};$('qs').querySelectorAll('button').forEach(b=>press(b,j[b.dataset.q]===+b.dataset.v));endu();chart()}
 // endurance : minutes de marche et de cardio de la semaine, faites et prévues
 function calo(){const l=[1,2,3,4,5,6,0].map(n=>[D[n].slice(0,3),suite.kcal(iso(dd(n))),n==now.getDay()]),t=l.reduce((a,x)=>a+x[1],0),m=Math.max(50,...l.map(x=>x[1]));$('kcT').textContent=`Calories dépensées : ${t} kcal cette semaine`;$('kcG').setAttribute('aria-label',l.map(x=>x[0]+' '+x[1]).join(', '));$('kcG').innerHTML=l.map(([n,v,a])=>`<span${a?' class="a"':''}><b>${v||''}</b><i style="height:${v?Math.max(4,v/m*70):2}px"></i>${n}</span>`).join('');$('kcN').textContent=poidsA()?'Estimation pour tes séances guidées, en plus de ce que ton corps dépense au repos. Elle suit ta dernière pesée et le temps vraiment pratiqué.':'Note ton poids pour lancer le compteur : la dépense dépend de lui.'}
-function endu(){calo();const E=['lum','mar','card'],w=[1,2,3,4,5,6,0];let f=0,p=0;w.forEach(n=>{if(E.includes(JO[n]))p+=mn(JO[n],n);(done[iso(dd(n))]||[]).forEach(k=>{if(E.includes(k))f+=mn(k,n)})});$('enT').textContent=`Endurance : ${f} minutes sur ${p} cette semaine`;$('enB').style.width=Math.min(100,f/p*100)+'%'}
+function endu(){calo();const E=['lum','mar','card','ventre'],w=[1,2,3,4,5,6,0];let f=0,p=0;w.forEach(n=>{if(E.includes(JO[n]))p+=mn(JO[n],n);(done[iso(dd(n))]||[]).forEach(k=>{if(E.includes(k))f+=mn(k,n)})});$('enT').textContent=`Endurance : ${f} minutes sur ${p} cette semaine`;$('enB').style.width=Math.min(100,f/p*100)+'%'}
 // calculateur : montre l'IMC pendant la saisie, n'enregistre qu'au bouton
 function calc(plein){if(plein){const l=series('pds').at(-1);if(!$('bt').value&&R.h)$('bt').value=String(R.h).replace('.',',');if(!$('bk').value&&l)$('bk').value=kg(l[1])}
  const h=cm($('bt').value),p=num($('bk').value);$('bi').textContent=h?`Pour ${String(h).replace('.',',')} cm, un IMC de 18,5 à 25 correspond à un poids de ${kg(18.5*(h/100)**2)} à ${kg(25*(h/100)**2)} kg.`:'';if(!h||!p){$('br').textContent='';$('bz').innerHTML='';$('bn').textContent='';return}

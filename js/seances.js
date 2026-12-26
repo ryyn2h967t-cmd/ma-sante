@@ -139,6 +139,10 @@ for (const [g, t, d, av] of [['gua', 'Gua sha complet', 'Visage et cou en entier
   ['nuque', 'Gua sha, nuque raide', 'Nuque, côtés du cou et haut des épaules', 'Un petit essai a trouvé moins de douleurs de nuque une semaine après une séance faite par un praticien. Le faire soi-même n\'a pas été testé dans cet essai.'],
   ['bras', 'Gua sha, avant-bras fatigués', 'Après le clavier, la souris ou le téléphone', 'Des fourmillements ou une perte de force dans la main demandent un avis médical.'],
   ['coucher', 'Gua sha du soir', 'Gestes lents et souffle, avant de dormir', '']]) X[g === 'gua' ? 'z_gua' : 'g_' + g] = { h: 'acu', libre: 1, gs: 1, t, d, i: 'visage', av: AVG + av, f: () => acu('acu', Acu.seance(g)) };
+// objectif ventre : du mouvement qui essouffle un peu, les grands muscles, puis le ventre ; les exercices au sol viennent du programme
+N.ventre = { h: 'pds', t: 'Objectif ventre', d: 'Cardio sans impact, grands muscles et ventre', i: 'gainage', av: 'Les abdos seuls ne font pas fondre le gras du ventre : une analyse de 13 études, avec plus de 1 100 personnes, n\'a trouvé aucune perte particulière à l\'endroit travaillé. Ce qui compte est le total de mouvement de la semaine. Chez des adultes en surpoids, le tour de taille diminue nettement à partir d\'environ 150 minutes par semaine d\'effort qui essouffle un peu, et davantage vers 300 minutes. Fais donc cette séance deux ou trois fois par semaine, et ajoute de la marche active les autres jours. L\'alimentation compte au moins autant. Mesure ton tour de taille une fois par mois, au même endroit : il bouge parfois avant le poids.', e: (() => {
+  const [ec, bo, co, vi, bc, rc] = N.card.e, [po, pt, ga, , , re] = N.renf.e, a = Programme.steps({ app: 'abdos', p: { r: 'A' } }), sol = (i) => a.filter((x) => x.i === i).map((x) => ({ ...x, d: 75, p: 12, av: '' }));
+  return [{ ...ec, d: 90 }, { ...vi, d: 60 }, { ...bo, d: 60 }, { ...co, d: 60 }, { ...bc, d: 60 }, { ...po, d: 60 }, { ...vi, d: 60 }, { ...bo, d: 60 }, { ...bc, d: 60 }, { ...rc, d: 45 }, { ...pt, d: 75 }, ...sol(2), { ...ga, d: 80 }, { ...re, d: 60 }]; })() };
 const S = { ...X, ...N }, cache = {};
 // gestes que la difficulté allonge ou raccourcit ; échauffement et retour au calme ne changent pas
 const DUR = new Set(['pompes', 'pont', 'gainage', 'boxe', 'cote', 'vite', 'boxecote', 'actif', 'pointes']), dosable = (id) => ['mouv', 'ene', 'pds'].includes(S[id]?.h);
@@ -163,7 +167,7 @@ const cote = (s) => { const t = s.n + ' ' + (s.y || ''); return /gauche/i.test(t
 // modèles : chaque mouvement tel qu'il est vraiment proposé, au niveau du jour si possible, sinon à une autre semaine du programme
 let mods = null, modsD = '';
 const modeles = (d) => { const c = d.toDateString(); if (mods && modsD === c) return mods; mods = {}; modsD = c; const pose = (s) => { const k = cle(s); if (k && !s.rep2 && !/deuxième|^Même/.test(s.n + ' ' + (s.y || '') + s.c)) (mods[k] ||= []).push(s); };
-  for (const x of Object.values(N)) if (x.h !== 'dra') x.e.forEach((s) => pose({ h: x.h, ...s }));
+  for (const x of Object.values(N)) if (x.h !== 'dra' && x !== N.ventre) x.e.forEach((s) => pose({ h: x.h, ...s }));
   for (const w of [null, 1, 9, 21, 33, 45, 60]) { const j = w === null ? d : new Date(+Programme.start + ((w - 1) * 7 + 1) * 864e5 + 432e5), L = Object.values(Programme.libre(j)).map((b) => b[1]); Programme.libre(j); L.forEach((b) => Programme.steps(b).forEach(pose)); }
   return mods; };
 // premier remplaçant permis, de proche en proche ; on évite celui qui vient d'être fait ou qui arrive juste après
@@ -186,7 +190,7 @@ const nomCle = (k, d = new Date()) => { const m = modeles(d)[k]?.[0]; return m ?
 
 // ---------- « J'ai un moment » : une petite séance selon le temps et l'état ----------
 // dans l'ordre où les séances s'enchaînent bien
-const ETATS = { fatigue: ['Fatigué', ['doux', 'ecran', 'mou', 'lum', 'z_matin', 'coh']], stress: ['Stressé', ['epa', 'g_machoire', 'z_calme', 'pause', 'coh']], raide: ['Raide', ['doux', 'ecran', 'haut', 'nuque', 'm_fA', 'm_is', 'g_nuque']], forme: ['En forme', ['mou', 'card', 'renf', 'm_br', 'm_ab', 'mar', 'haut']], genoux: ['Genoux sensibles', ['ecran', 'nuque', 'haut', 'm_br', 'g_nuque', 'coh']], nuit: ['Avant de dormir', ['tete', 'g_coucher', 'z_calme', 'dodo', 'pause']], ventre: ['Ventre lourd', ['lum', 'z_b', 'pause', 'coh']] };
+const ETATS = { fatigue: ['Fatigué', ['doux', 'ecran', 'mou', 'lum', 'z_matin', 'coh']], stress: ['Stressé', ['epa', 'g_machoire', 'z_calme', 'pause', 'coh']], raide: ['Raide', ['doux', 'ecran', 'haut', 'nuque', 'm_fA', 'm_is', 'g_nuque']], forme: ['En forme', ['mou', 'card', 'ventre', 'renf', 'm_br', 'm_ab', 'mar', 'haut']], genoux: ['Genoux sensibles', ['ecran', 'nuque', 'haut', 'm_br', 'g_nuque', 'coh']], nuit: ['Avant de dormir', ['tete', 'g_coucher', 'z_calme', 'dodo', 'pause']], ventre: ['Ventre lourd', ['lum', 'z_b', 'pause', 'coh']] };
 // f(id) : 0 si la séance n'a pas été faite récemment, jusqu'à 4 si elle vient de l'être
 function composer(T, etat, d, f = () => 0) {
   let l = ETATS[etat][1]; if (etat === 'forme' && (Programme.enRepos(d) || R.doux)) l = ['m_br', 'haut', 'mou', 'ecran']; const m = l.map((k) => Math.max(1, Math.round(duree(etapes(k, d)) / 60))), o = [];

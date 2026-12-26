@@ -99,7 +99,7 @@ function peindre(dt, cut) {
   if (r !== sec) { sec = r; if (run && r % 10 === 0) noter(); $('pt').textContent = Math.floor(Math.max(0, r) / 60) + ':' + String(Math.max(0, r) % 60).padStart(2, '0'); $('pi').textContent = h < 0 ? (s.prep ? 'Avant de commencer' : 'Installe-toi') : ''; const reste = Math.max(1, Math.round((L.slice(i).reduce((a, x) => a + duree(x), 0) - el) / 60)); $('pr').textContent = `${i + 1} sur ${L.length} · ${reste} min${poids && L.some((x) => Seances.met(x) > 1) ? ' · ' + Math.round(calories()) + ' kcal' : ''}`; }
   $('ps').children[i].firstChild.style.transform = `scaleX(${cl(el / duree(s))})`;
   if (s.acu) { Acu.image(performance.now() / 1000, Math.max(0, h), run || el > 0); return; }
-  mg ||= marges(); image(s, el, dt, { cut, ...mg, halo: s.beat && s.mv && s.calm ? 1 : 0 });
+  mg ||= marges(); image(s, el, dt, { cut, ...mg, halo: cercle(s) });
 }
 function pas(now) {
   if (!ouvert) return; trame = requestAnimationFrame(pas); const ecoule = Math.max(0, Math.min(1.5, (now - last) / 1000)), dt = Math.min(.25, ecoule); last = now; if (fini) { fond(dt); return; }
@@ -108,6 +108,8 @@ function pas(now) {
   if (!L[i].acu && W) { nb++; if (dt > .034) lent++; if (nb >= 90) { if (lent > 45 && !W.alleger?.() && R > .5) R = Math.max(.5, R * .82); nb = lent = 0; } }
 }
 function suivant(auto) { if (i + 1 < L.length) { aller(i + 1); if (!auto && !run) jouer(true); } else terminer(); }
+// cercle doré du souffle : respirations, postures de repos et longues tenues au sol, quand le souffle est le guide
+const CERCLE = /^(kurma(0|14|28)|fascias(2|12|16)|abdos7|scan|repos|hausser)$/, cercle = (s) => s.mv !== 'mur' && (s.beat && s.mv && s.calm) || CERCLE.test(s.mv || s.lib + s.i) ? 1 : 0;
 let tf = 0; const fond = (dt) => { tf += dt; image({ h: L.at(-1).h, mv: 'souffle', d: 999, beat: [6, 4] }, tf, dt, { halo: .8, bas: large.matches ? 0 : hote.clientHeight * .45, gauche: large.matches ? hote.clientWidth * .45 : 0, haut: 60 }); };
 // séances pratiquées pour de vrai : au moins la moitié du temps d'exercice, sans compter l'installation ni les étapes sautées
 const PART = .5, faites = () => { const t = {}; L.forEach((s, k) => { const q = t[s.sid] ||= [0, 0]; q[0] += vecu[k] || 0; q[1] += s.d; }); return Object.keys(t).filter((k) => t[k][0] >= PART * t[k][1]); };
@@ -162,6 +164,6 @@ function anime(now) {
 }
 // mouvement à transmettre à l'app Santé : sans les marches dehors, que l'iPhone compte déjà
 const bouge = () => { let m = 0, c = 0; L.forEach((s, k) => { const x = Seances.met(s); if (x > 1 && !s.prep && !dehors(s)) { m += tout[k] || 0; c += (x - 1) * poids * (tout[k] || 0) / 3600; } }); return { minutes: Math.round(m / 60), kcal: Math.round(c) }; };
-return { vitrine, ouvrir, accueil, total, calories, bouge, etat: () => ({ i, el, run, W, R, rate, ouvert, fini }), regler: (o) => { if (o.poids !== undefined) poids = +o.poids || 0; if (o.bips !== undefined) bips = o.bips; if (o.voix !== undefined) { V.active(o.voix); $('pv').setAttribute('aria-pressed', o.voix); } },
+return { cercle, vitrine, ouvrir, accueil, total, calories, bouge, etat: () => ({ i, el, run, W, R, rate, ouvert, fini }), regler: (o) => { if (o.poids !== undefined) poids = +o.poids || 0; if (o.bips !== undefined) bips = o.bips; if (o.voix !== undefined) { V.active(o.voix); $('pv').setAttribute('aria-pressed', o.voix); } },
   aller: (n, t = 0) => { aller(n, true); el = t; run = false; peindre(0, true); } };
 })();
