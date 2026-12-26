@@ -611,6 +611,11 @@ vec3 bosse(vec3 n,float h,float s){ vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPos
       R('#include <normal_fragment_maps>', `vec3 nLisse=normal;
 #include <normal_fragment_maps>
 normal=normalize(mix(normal,nLisse,clamp(vCou.a*gPeau+(vM>1.15&&vM<1.5&&vRest.y<2.4?smoothstep(.42,.06,abs(vRest.x)):0.)+smoothstep(.004,.02,vClo)+vPf.z*step(.9,vPo.z)*smoothstep(1.,.6,length(vec2((abs(vPf.x)-.335)/.19,(vPf.y-8.31)/.12))),0.,1.)));
+#if NUM_DIR_LIGHTS > 1
+#define REFLET 1
+{float nz=smoothstep(1.02,1.16,vRest.z)*smoothstep(7.88,7.95,vRest.y)*smoothstep(8.52,8.40,vRest.y)*smoothstep(.0,.05,abs(vRest.x))*smoothstep(.36,.26,abs(vRest.x))*step(vM,.5);vec3 L=directionalLights[1].direction;normal=normalize(normal-L*max(0.,dot(normal,L)+.04)*nz);}
+#endif
+
 ${i !== 0 ? '{ float q=vRest.x>0.?uQu.x:uQu.y; if(q>0.&&vM>1.5&&vRest.y>-3.5&&vRest.y<-1.6) normal=bosse(normal,.085*q*quRelief(vRest),1.); }' : ''} ${i === 0 ? '' : 'if(gPeau<.97){ float h=(1.-gPeau)*tissu(vRest,vM<1.15?1.:0.); gPl=h; normal=bosse(normal,h,1.); }'} if(gPeau>.3&&gFin>.03) normal=bosse(normal,(bz((vRest+vec3(vPf.xy-vPo.xy,0.))*62.+90.)*.0012+bz((vRest+vec3(vPf.xy-vPo.xy,0.))*24.+30.)*.0009)*gFin*gPeau,1.);`);
       R('#include <roughnessmap_fragment>', 'float roughnessFactor=gRg;');
       R('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.55,.42,.28)*zT0*.35+vec3(.75,.34,.03)*gQu*.13; if(uGlow>0.) totalEmissiveRadiance+=vec3(.85,.20,.02)*zone(vRest)*uGlow*.13*gPeau; {float f=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.); totalEmissiveRadiance+=vec3(.055,.018,.010)*f*gPeau;}');
