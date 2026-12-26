@@ -175,8 +175,8 @@ const brasPas = (n, s, o) => { const w = (d) => -cos(2 * PI * (n - d)), e = (2 +
 const marche = (v, amp, lift, dyn, o) => (t) => { const p = t * v, ici = !amp, n = ici ? p - .79 : p - .03, cR = cos(2 * PI * n), port = sin(2 * PI * (p - .03)), haut = -cos(4 * PI * (p - (ici ? .04 : .03)));
   return { hip: [0, ici ? 9.37 + .05 * haut : 9.25 - .08 * (amp - 2.6) + .10 * haut, (ici ? .20 : .17) * port], pel: turn(.022 * port, (ici ? 2 : 5) * cR * dyn, 2), che: turn(-.012 * port, (ici ? -4 : -6) * cR * dyn, ici ? 2 : 3), hea: xt(2),
     lR: pas(p, amp, lift, 1, dyn), lL: pas(p + .5, amp, lift, -1, dyn), aR: brasPas(n, 1, o), aL: brasPas(n + .5, -1, o) }; };
-const garde = (s) => ({ a: [.42, -.86, s * .26], b: [.55, .80, -s * .20] }), punch = (s) => ({ a: [1, .04, s * .02], b: [1, .06, -s * .14] });
-const coup = (s, u) => { const g = garde(s), q = punch(s); return arm(g.a.map((x, i) => mix(x, q.a[i], u)), g.b.map((x, i) => mix(x, q.b[i], u)), { p: [0, mix(0, -1, u), -s * (1 - u)], c: 1.35, s: 0 }); };
+const garde = (s) => ({ a: [.62, -.72, s * .55], b: [.52, .82, -s * .34] }), punch = (s) => ({ a: [1, .04, s * .02], b: [1, .06, -s * .14] });
+const coup = (s, u) => { const g = garde(s), q = punch(s); return arm(g.a.map((x, i) => mix(x, q.a[i], u) + (i == 2 ? s * u * (1 - u) : 0)), g.b.map((x, i) => mix(x, q.b[i], u)), { p: [0, mix(0, -1, u), -s * (1 - u)], c: 1.35, s: 0 }); };
 const jab = (t, v) => { const p = (t * v) % 1, f = (x) => { x = ((x % 1) + 1) % 1; return x < .16 ? sm(x / .16) : x < .22 ? 1 : x < .5 ? 1 - sm((x - .22) / .28) : 0; }; return [f(p), f(p + .5)]; };
 const boxe = (t, v = .62, z = 0, legs) => { const [r, l] = jab(t, v), y = (r - l) * 20; return { hip: [0, 8.95 + .05 * sin(t * 6), z], pel: turn(0, y * .35, 4), che: turn(0, y, 7), hea: xt(2), lL: pied(.75, z - 1.2, .78, 0, -.12), lR: pied(-1.0, z + 1.2, .78, 0, .25), aR: coup(1, r), aL: coup(-1, l), ...legs }; };
 const lateral = (t, v = .42) => { // deux pas à droite, deux pas à gauche
