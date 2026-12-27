@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" href="icones/180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ma santé"><meta name="theme-color" content="#123c46">
 <meta name="robots" content="noindex"><meta name="description" content="Mouvement, acupression, drainage, sommeil, stress et énergie, avec suivi gardé sur l'appareil.">
+<link rel="preload" href="figtree.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900}
 :root{color-scheme:light dark;--bg:light-dark(#fffaf4,#14191d);--card:light-dark(#fff,#20282d);--ink:light-dark(#17282e,#f4ece3);--mute:light-dark(#5b6a6e,#b3bdbf);--line:light-dark(#e9ded1,#36424a);--deep:#12414a;--acc:#ff8a4c}
@@ -21,9 +22,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 section.w{padding-block:32px}.mute{color:var(--mute)}
 #hero{color:#fff;background:linear-gradient(var(--s1),var(--s2) 62%,var(--s3));position:relative;overflow:hidden}
 #hero.matin{--s1:#5f8fc4;--s2:#ffb98a;--s3:#8fa86b}#hero.jour{--s1:#3f9be0;--s2:#9fd8f2;--s3:#8fc45a}#hero.soir{--s1:#1c2350;--s2:#6a4a78;--s3:#3a4a68}#hero.nuit{--s1:#0b1230;--s2:#3a3568;--s3:#2c4262}
-#hc,#pc{position:absolute;inset:0}#c{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}#c.vu{opacity:1}
+#hc,#pc{position:absolute;inset:0}#c{position:absolute;inset:0;width:100%;height:100%;opacity:0}#c.vu{opacity:1;transition:opacity .6s}body:not(.la) :is(#txt,.seg,#nav>*){opacity:0}:is(#txt,.seg,#nav>*){transition:opacity .25s}
 #voile{position:absolute;inset:0;background:linear-gradient(90deg,#08182299,#08182266 34%,#08182200 62%),linear-gradient(#08182266,#08182200 90px)}
-.d3 #hi{visibility:hidden}.plat #pl:not(.acu) #pc{background:var(--im) center 26%/auto min(50%,420px) no-repeat}.plat #c{display:none}
+#hi{visibility:hidden}.plat #hi{visibility:visible}.plat #pl:not(.acu) #pc{background:var(--im) center 26%/auto min(50%,420px) no-repeat}.plat #c{display:none}
 #hero .w{position:relative;padding-block:18px 30px}
 #bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #bar h1{font-size:18px;font-weight:700}
@@ -134,7 +135,7 @@ section.w{padding-block:32px}.mute{color:var(--mute)}
 </head>
 <body>
 <div id="v0" role="tabpanel" aria-labelledby="o0">
-<div id="inst" aria-live="polite"></div><div id="hero" class="matin"><div id="hc"><canvas id="c" aria-hidden="true"></canvas></div><div id="voile"></div>
+<div id="inst" aria-live="polite"></div><div id="hero" class="matin"><script>{const h=new Date().getHours();document.getElementById('hero').className=h<4||h>=21?'nuit':h>=18?'soir':h<12?'matin':'jour'}</script><div id="hc"><canvas id="c" aria-hidden="true"></canvas></div><div id="voile"></div>
 <div class="w"><div id="bar"><h1>Ma santé</h1><button type="button" id="loupe" aria-label="Chercher une séance ou un geste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><div class="seg" id="mo" role="group" aria-label="Moment de la journée"><button data-m="matin">Matin</button><button data-m="jour">Journée</button><button data-m="soir">Soir</button><button data-m="nuit">Nuit</button></div></div>
 <div id="in"><div id="txt"><p id="hd"></p><h2 id="ht"></h2><p id="hp"></p><button class="go" id="hg"></button><button id="hv">Voir le déroulé</button></div><img id="hi" alt=""></div></div></div>
 <section class="w"><div id="ban"></div><div id="nuit" class="q" hidden><span>Comment as-tu dormi ?</span><div role="group" aria-label="Sommeil, de 1 à 5, 5 est le mieux"></div></div><div id="rel"></div><div class="head"><h2 id="dt"></h2><p class="mute" id="ds"></p></div><div id="days" role="group" aria-label="Jour de la semaine"></div><div id="rows"></div><button type="button" id="dfl"></button><form id="ask" hidden novalidate><h3 id="at"></h3><div class="f"><label>Poids actuel en kg<input id="ak" inputmode="decimal" autocomplete="off"></label><button class="btn">Enregistrer</button><button type="button" id="al">Demain</button></div><p id="ae" role="status"></p></form><div id="mom" class="fiche"></div><h3 class="st">Quand tu veux</h3><div id="envie"></div></section>
@@ -321,7 +322,7 @@ $('fg').onclick=()=>{$('fr').close();lance(pick.length>1?'Séance libre':Seances
 const ro=new ResizeObserver(chart);ro.observe($('ch'));
 const ouvrir=v=>{onglet(2);suite.voir(v)};
 const suite=window.suite=Suite({voirF:id=>voirF(Seances.nom(id,jr()),[id],now.getDay()),reprise(v){const x=reprise();if(v&&x)lance(x.t,x.ids,x.d,x);else{repris();today()}},garderFaits,G0,difH,iso,day0,fd,kg,aj,lance,marque,keep,regle,plan,T,ouvrir,refaire:today,mesures:follow,done:()=>done,R:()=>R,G:()=>G,keepG(){try{localStorage.setItem('sante-reglages',JSON.stringify(G));dispatchEvent(new Event('sante-garde'))}catch{panne()}},saineG});
-regle();tab(0);suite.compte();Confort.demarrer({G:()=>G,garde(){try{localStorage.setItem('sante-reglages',JSON.stringify(G));dispatchEvent(new Event('sante-garde'))}catch{panne()}regle();today()}});
+regle();tab(0);{const v=()=>document.body.classList.add('la');Promise.race([document.fonts?.load('700 16px Figtree').catch(()=>{}),new Promise(r=>setTimeout(r,600))]).then(v,v)}suite.compte();Confort.demarrer({G:()=>G,garde(){try{localStorage.setItem('sante-reglages',JSON.stringify(G));dispatchEvent(new Event('sante-garde'))}catch{panne()}regle();today()}});
 // hors connexion : seulement à l'adresse de l'application, jamais dans un aperçu
 if('serviceWorker'in navigator&&!window.claude&&!/claude/.test(location.host)){const l=document.createElement('link');l.rel='manifest';l.href='app.webmanifest';document.head.append(l);suite.miseAJour()}}
 </script>

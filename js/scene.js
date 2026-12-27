@@ -151,7 +151,7 @@ void main(){vec3 r=normalize(mat3(mP)*(w-cameraPosition));vec3 k=panuv(pF+atan(r
     this.sky.visible = st.floor.visible = !S;
     st.sc.traverse((o) => { if (o.isHemisphereLight) { o.intensity = S && !a.moon ? .95 : a.amb; o.color.set(S ? (a.moon ? '#d2bba8' : '#f4fbff') : a.hs); o.groundColor.set(S ? (a.moon ? '#2a2a55' : '#c9b79e') : a.g); } }); this.cine?.ambiance(a);
   }
-  tick(t, mv, path, F, dt = 0) { if (this.vise !== this.nom) this.lieu(this.vise); this.u.t.value = t; this.u.mv.value = mv; this.p.path.value = path ? 1 : 0; const k = this.p.pOk; if (this.cible && k.value < 1) k.value = dt ? Math.min(1, k.value + dt / .5) : 1; }
+  tick(t, mv, path, F, dt = 0) { if (this.vise !== this.nom) this.lieu(this.vise); this.u.t.value = t; this.u.mv.value = mv; this.p.path.value = path ? 1 : 0; const k = this.p.pOk; if (this.cible) k.value = 1; }
 }
 
 // ---------- Mouvements : une fonction du temps vers une posture complète ----------
@@ -954,6 +954,7 @@ gl_FragColor=vec4(min(c,vec3(1.35))*al,al);}` }));
     bouteilles: false, // la séance en cours utilise des bouteilles : elles attendent sur la table pendant les pompes
     st, dec, MV, AMB, lib, cam: () => cam,
     theme(n) { theme = n; dec.set(n); },
+    pret: () => !!dec.salle || !!dec.cible && dec.vise === dec.nom && dec.p.pOk.value === 1, // la photo du lieu est affichée
     // spec : {mv, side} pour un mouvement du décor, {lib, i, side} pour une posture existante
     play(spec, cut) {
       let d = MV[spec.mv] || null; if (d?.as) d = { ...MV[d.as], ...d }; if (d?.lib) { spec = { ...spec, lib: d.lib, i: d.i }; }

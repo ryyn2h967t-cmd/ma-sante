@@ -12,7 +12,7 @@ async function scene() {
 let enCours = null, essais = 0;
 async function creer() {
   cv = $('c'); cv.addEventListener('webglcontextlost', () => { perdu = true; }); cv.addEventListener('webglcontextrestored', renouer); perdu = false;
-  try { W = await Monde.create(cv, POSES, { shadow: innerWidth < 700 ? 1024 : 2048 }); cv.classList.add('vu'); document.body.classList.add('d3'); }
+  try { W = await Monde.create(cv, POSES, { shadow: innerWidth < 700 ? 1024 : 2048 }); document.body.classList.add('d3'); }
   catch (x) { rate = x; document.body.classList.add('plat'); }
   return W;
 }
@@ -43,8 +43,11 @@ function image(s, t, dt, o) { // t : temps depuis le début de l'étape
     else if (K.rep) { const k = K.rep, N = k.length - 1; let x; if (s.warm || !s.rep) x = (Math.max(0, h) / 4.4) % 1; else { const [u, v, w, z] = s.rep, C = u + v + w + z, y = Math.max(0, h) % C; x = y < u ? ez(y / u) : y < u + v ? 1 : y < u + v + w ? 1 - ez((y - u - v) / w) : 0; } x = cl(x, 0, .9999) * N; const j = Math.floor(x); a.k = [k[j], k[j + 1], x - j]; a.g = h < 0 ? .25 : 1; }
     else { const H = K.h, N = H.length - 1; if (!N) a.k = [H[0], H[0], 0]; else { const [ou, inn] = s.beat || [6, 4], C = ou + inn, y = Math.max(0, h), j = Math.floor(y / C) * 2, r = y % C, m = N % 2 ? N + 1 : N; const A = H[j % m], B = H[(j + 1) % m] || H[0], D = H[(j + 2) % m] || H[0]; const u0 = r < ou ? ez(r / ou) : 1 - ez((r - ou) / inn); a.k = r < ou ? [A, B, u0 * am] : D === A ? [A, B, u0 * am] : [B, D, 1 - u0]; } a.g = .85; }
   }
-  const [w, hh] = taille(); if (!w || !hh) return; const rg = (ouvert && !fini) || vit ? Plus.regard(o.cut ? 0 : dt) : null; if (rg) { a.yaw = rg.yaw; a.tilt = rg.tilt; a.zoom = rg.zoom; } W.frame({ ...a, w, h: hh });
+  const [w, hh] = taille(); if (!w || !hh) return; const rg = (ouvert && !fini) || vit ? Plus.regard(o.cut ? 0 : dt) : null; if (rg) { a.yaw = rg.yaw; a.tilt = rg.tilt; a.zoom = rg.zoom; } W.frame({ ...a, w, h: hh }); montrer();
 }
+// La toile reste cachée tant que la photo du lieu n'est pas là, puis trois images de plus, le temps que la lumière et l'herbe s'installent.
+let bonnes = 0, depuis = 0;
+function montrer() { const n = performance.now(); if (W.pret()) bonnes++; else { if (bonnes || !depuis) depuis = n; bonnes = 0; } const v = bonnes > 3 || !bonnes && n - depuis > 6000; if (v !== cv.classList.contains('vu')) cv.classList.toggle('vu', v); }
 
 // ---------- Séance ----------
 const duree = (s) => (s.p || 0) + s.d, total = () => L.reduce((a, s) => a + duree(s), 0);
@@ -152,7 +155,7 @@ function accueil(s) {
 function tourne(now) {
   boucle = 0; if (vit || ouvert || document.hidden || !$('hc').offsetParent) return; boucle = requestAnimationFrame(tourne); if (now - lh < 31) return; const dt = Math.min(.1, (now - lh) / 1000); lh = now;
   const r = $('hc').getBoundingClientRect(); if (r.bottom < 0) return; th += dt; const b = $('txt').getBoundingClientRect(), g = r.width > 760; const p = heros.p || 0; if (th > p + heros.d) th = p;
-  image(heros, th, dt, { cut: neuf, ...(g ? { gauche: r.width * .42, haut: 56, bas: 26, halo: heros.halo } : { haut: b.bottom - r.top + 4, bas: 8, halo: heros.halo }) }); neuf = false; if (calme.matches) { cancelAnimationFrame(boucle); boucle = 0; }
+  image(heros, th, dt, { cut: neuf, ...(g ? { gauche: r.width * .42, haut: 56, bas: 26, halo: heros.halo } : { haut: b.bottom - r.top + 4, bas: 8, halo: heros.halo }) }); neuf = false; if (calme.matches && cv.classList.contains('vu')) { cancelAnimationFrame(boucle); boucle = 0; }
 }
 // ---------- Vitrine : le personnage dans une fiche ou dans le suivi, à tourner au doigt ----------
 let vit = null, bv = 0;
