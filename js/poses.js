@@ -382,3 +382,8 @@ for (const [l, i, j, y] of [['kurma', 21, 'lL', .24], ['kurma', 21, 'lR', .24], 
 for (const k of ['E', 'M']) for (const j of ['lL', 'lR']) { const m = POSES.kurma[24][k]?.[j]; if (m) POSES.kurma[24][k][j] = { ...m, t: [m.t[0], .75, m.t[2]], f: [1, 0, 0], u: [0, 1, 0] }; }
 for (const k of ['S', 'E']) { const h = POSES.kurma[33][k].hip; POSES.kurma[33][k].hip = [h[0], h[1] - .17, h[2]]; }
 for (const k of ['E', 'M']) for (const j of ['lL', 'lR']) { const m = POSES.kurma[24][k]?.[j]; if (m) m.t = [m.t[0], .68, m.t[2]]; }
+// mains dans le dos : la main du bas quitte le dos en reculant et en descendant, elle ne traverse plus la taille au changement de côté
+Object.assign(POSES.kurma[16].I2.aL, { d: null, q: null, t: [-2.5, 10.7, -1.7], k: [-.5, -.3, -1], f: [-.1, -.35, .9], p: [-1, 0, 0], c: .3 });
+{ const P = POSES.kurma[16]; P.haut = { ...P.I1, aR: { ...P.I2.aR, t: [-2.35, 16.7, 1.75], k: [.3, 1, .7], f: [-.15, -.8, -.45], c: .3 } }; }
+// gainage de côté : tapis avancé et élargi, la main d'appui est posée dessus en entier
+POSES.abdos[5].props[0] = ["mat", .2, -.13, -.35, 14, .13, 10];
