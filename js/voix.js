@@ -3,7 +3,7 @@ window.Voix = (() => {
 const MOTS = { go: 'C\'est parti.', tiens: 'Tiens la position.', autre: 'Change de côté.', in: 'Inspire.', out: 'Expire.', ret: 'Retiens.', dix: 'Encore dix secondes.', relache: 'Relâche.', fin: 'La séance est terminée. Prends un instant pour sentir comment va ton corps.' };
 // découpe un texte en phrases dites d'un trait ; les très courtes restent avec la suivante
 const phrases = (t) => { const o = []; let a = ''; for (const p of (t || '').match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || []) { a += (a ? ' ' : '') + p.trim(); if (a.length > 24) { o.push(/[.!?…]$/.test(a) ? a : a + '.'); a = ''; } } if (a) o.push(/[.!?…]$/.test(a) ? a : a + '.'); return o; };
-let arret = false, ac = null, sortie = null, map = null, banque = {}, file = [], src = null, on = true, libreA = 0, tour = 0;
+let arret = false, ac = null, sortie = null, map = null, banque = {}, file = [], src = null, on = true, muet = false, libreA = 0, tour = 0;
 const clips = new Map();
 const ctx = () => { if (!ac) { try { navigator.audioSession.type = 'playback'; } catch {} // iPhone : on entend l'application même quand le bouton silencieux est mis
     ac = new (window.AudioContext || window.webkitAudioContext)(); sortie = ac.createGain(); sortie.connect(ac.destination); } if (ac.state !== 'running' && !arret) ac.resume(); return ac; };
@@ -15,12 +15,17 @@ const clip = async (t) => { if (clips.has(t)) return clips.get(t); const m = (aw
 const suite = async () => { if (src || !file.length || !on) return; const t = tour, x = src = {}; const b = await clip(file.shift()); if (t !== tour) return; if (!b) { src = null; return suite(); }
   const s = ac.createBufferSource(); s.buffer = b; s.connect(sortie); s.onended = () => { if (src === s) { src = null; suite(); } }; src = s; s.start(ac.currentTime + .05); if (x) libreA = performance.now() + b.duration * 1000; };
 const taire = () => { tour++; file = []; if (src && src.stop) { src.onended = null; try { src.stop(); } catch {} } src = null; };
-const note = (f, g, d, k = 0) => { if (!ac) return; const o = ac.createOscillator(), a = ac.createGain(), t = ac.currentTime + k; o.frequency.value = f; a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(g, t + .012); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d + .05); };
+const ton = (ac, f, g, d, t) => { const o = ac.createOscillator(), a = ac.createGain(); o.frequency.value = f; a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(g, t + .012); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d + .05); };
+const note = (f, g, d, k = 0) => { if (ac && !muet) ton(ac, f, g, d, ac.currentTime + k); };
 return {
   MOTS, phrases, taire, ctx,
   // dire(textes, {coupe : interrompt, fond : seulement si le silence règne})
-  dire(l, o = {}) { if (!on) return false; const p = [].concat(l).flatMap(phrases); if (!p.length) return false; if (o.fond && (src || file.length)) return false; if (o.coupe) taire(); ctx(); file.push(...p); suite(); return true; },
+  dire(l, o = {}) { if (!on) return false; if (muet) return true; const p = [].concat(l).flatMap(phrases); if (!p.length) return false; if (o.fond && (src || file.length)) return false; if (o.coupe) taire(); ctx(); file.push(...p); suite(); return true; },
   prete(l) { [].concat(l).flatMap(phrases).slice(0, 8).reduce((q, t) => q.then(() => clip(t)), Promise.resolve()); },
+  // piste de l'écran éteint : elle porte déjà la voix et les gongs, l'application se tait pendant qu'elle joue
+  muet(v) { muet = v; if (v) taire(); },
+  async hors(t, oc) { const m = (await carte())[t], b = m && await lot(m[0]); return b ? new Promise((ok) => oc.decodeAudioData(b.slice(m[1], m[1] + m[2]), ok, () => ok(null))) : null; },
+  sonner(oc, q, t) { if (q === 'bip') ton(oc, 660, .09, .14, t); else { ton(oc, 528, .1, 1.4, t); ton(oc, 396, .07, 1.9, t + .08); } },
   occupee: () => !!(src || file.length),
   pause(p) { arret = !!p; if (ac) p ? ac.suspend() : ac.resume(); },
   active(v) { if (v !== undefined) { on = v; if (!v) taire(); } return on; },
