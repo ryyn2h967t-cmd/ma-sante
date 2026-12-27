@@ -34,7 +34,7 @@ function souffle(s, h) { // souffle : b de 0 (vide) à 1 (plein) et phase
 }
 function image(s, t, dt, o) { // t : temps depuis le début de l'étape
   if (!W || perdu) return; W.bouteilles = avecB; const p = s.p || 0, h = t - p, d3 = s.mv && Monde.MV[s.mv], lib = s.lib || d3?.lib, n = s.lib ? s.i : d3?.i, c = cote(s, h), side = (s.side || 1) * (c ? -1 : 1);
-  W.theme(s.h); W.play(s.lib ? { lib, i: n, side, sansB: s.sansB } : { mv: s.mv, side }, o.cut); const f = souffle({ ...s, lib }, h), a = { t: s.two && c ? h - demi(s) : Math.max(0, h), dt, dur: s.d, b: f ? f.b : undefined, sway: calme.matches ? 0 : 1, ...o };
+  W.theme(s.h); W.play(s.lib ? { lib, i: n, side, sansB: s.sansB } : { mv: s.mv, side }, o.cut); const f = souffle({ ...s, lib }, h), a = { t: s.two && c ? h - demi(s) : Math.max(0, h), dt, dur: s.d, b: f ? f.b : undefined, sway: calme.matches ? 0 : 1, sph: s.sph, yeux: s.yeux, ...o };
   if (!f) delete a.b;
   if (lib) { const K = cles(lib, n), am = s.amp ?? 1;
     if (h < 0 && s.souffle && K.pre.length > 1) { const N = K.pre.length - 1, u = t < p - 2.8 ? 1 - ez(cl((t - .3) / 2.2, 0, 1)) : ez(cl((t - p + 2.8) / 2.4, 0, 1)), x = cl(u, 0, .9999) * N, j = Math.floor(x); a.k = [K.pre[j], K.pre[j + 1], x - j]; a.pre = 1; a.g = .3; } // même posture une deuxième fois : on redescend, on souffle, on remonte
@@ -48,7 +48,7 @@ function image(s, t, dt, o) { // t : temps depuis le début de l'étape
 // ---------- Séance ----------
 const duree = (s) => (s.p || 0) + s.d, total = () => L.reduce((a, s) => a + duree(s), 0);
 function marges() { const r = $('pan').getBoundingClientRect(), p = $('pl').getBoundingClientRect(); return large.matches ? { gauche: r.right - p.left, bas: 0, haut: innerHeight <= 520 ? 60 : 40 } : { gauche: 0, bas: p.bottom - r.top, haut: 78 }; }
-let mg = null;
+let cadre = null, mg = null;
 const tailleActe = () => { const a = $('pa'); a.style.removeProperty('--pa'); if (!large.matches) a.style.setProperty('--pa', Math.max(170, $('pan').getBoundingClientRect().top - a.getBoundingClientRect().top - 12) + 'px'); };
 // où en est la séance, pour la reprendre plus tard au début de l'étape
 // calories dépensées en plus du repos : (MET - 1) x poids x heures, installation comprise, pauses exclues
@@ -64,7 +64,7 @@ function aller(n, net) {
   if (L[i + 1]?.acu) Acu.preparer(L[i + 1].acu); if (L[i + 1]) V.prete(textes(L[i + 1]));
   $('qd').hidden = a || !!s.prep || !W?.vuC?.(s);
   $('pz1').hidden = !autre?.peut(s); choix(false); if (n) { Plus.recadrer(); } $('prc').hidden = true;
-  mg = null; if (a) tailleActe(); peindre(0, net || !n || !!L[n - 1].acu || L[n - 1].h !== s.h);
+  mg = null; if (a) tailleActe(); { const cut = net || !n || !!L[n - 1].acu || L[n - 1].h !== s.h; peindre(cut ? 0 : 1e-6, cut); } // un pas nul figerait d'un coup le cercle, la caméra, le regard et la sphère
 }
 // « Pas celui-ci » : la séance attend, puis continue avec le remplaçant ; les étapes déjà faites ne changent pas
 let marchait = false;
@@ -99,7 +99,9 @@ function peindre(dt, cut) {
   if (r !== sec) { sec = r; if (run && r % 10 === 0) noter(); $('pt').textContent = Math.floor(Math.max(0, r) / 60) + ':' + String(Math.max(0, r) % 60).padStart(2, '0'); $('pi').textContent = h < 0 ? (s.prep ? 'Avant de commencer' : 'Installe-toi') : ''; const reste = Math.max(1, Math.round((L.slice(i).reduce((a, x) => a + duree(x), 0) - el) / 60)); $('pr').textContent = `${i + 1} sur ${L.length} · ${reste} min${poids && L.some((x) => Seances.met(x) > 1) ? ' · ' + Math.round(calories()) + ' kcal' : ''}`; }
   $('ps').children[i].firstChild.style.transform = `scaleX(${cl(el / duree(s))})`;
   if (s.acu) { Acu.image(performance.now() / 1000, Math.max(0, h), run || el > 0); return; }
-  mg ||= marges(); image(s, el, dt, { cut, ...mg, halo: cercle(s) });
+  mg ||= marges(); const gl = `${innerWidth}x${innerHeight}${large.matches}`; // le panneau change de hauteur d'une étape à l'autre : l'image glisse vers son nouveau cadre au lieu de sauter
+  if (cut || !dt || !cadre || cadre.gl !== gl || calme.matches) cadre = { gl, ...mg }; else for (const k of ['gauche', 'bas', 'haut']) cadre[k] += (mg[k] - cadre[k]) * (1 - Math.exp(-Math.max(dt, .016) * 3));
+  image(s, el, dt, { cut, gauche: cadre.gauche, bas: cadre.bas, haut: cadre.haut, halo: cercle(s) });
 }
 function pas(now) {
   if (!ouvert) return; trame = requestAnimationFrame(pas); const ecoule = Math.max(0, Math.min(1.5, (now - last) / 1000)), dt = Math.min(.25, ecoule); last = now; if (fini) { fond(dt); return; }
