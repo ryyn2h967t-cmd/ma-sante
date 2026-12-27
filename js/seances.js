@@ -123,7 +123,7 @@ const N = {
     e('dehors', 'Retour au calme', 300, 'Ralentis jusqu\'à la fin.')] },
 };
 const ZN = { d: 'Détente', v: 'Visage', c: 'Cheveux', b: 'Ventre', l: 'Lifting' };
-let R = { acu: 20, doux: 0, ec: [] };
+let R = { acu: 20, doux: 0, si: 0, ec: [] };
 const zone = (d) => Acu.ZJ[d.getDay()];
 const acu = (h, l) => l.map((s) => ({ h, acu: s, n: Acu.nom(s), d: s.d, p: 0, c: Acu.consigne(s), ou: s.w, vue: Acu.info(s), dire: Acu.dire(s), autre: Acu.autre(s), sc: Acu.zonesDites(s), two: s.bi ? 1 : 0 }));
 const prog = (b) => b.flatMap((x) => x.e.map((s, i) => ({ h: 'mouv', bloc: x.t, tete: i ? '' : x.t, ...s })));
@@ -151,6 +151,11 @@ for (const [g, t, d, av] of [['gua', 'Gua sha complet', 'Visage et cou en entier
 N.ventre = { h: 'pds', t: 'Objectif ventre', d: 'Cardio sans impact, grands muscles et ventre', i: 'gainage', av: 'Les abdos seuls ne font pas fondre le gras du ventre : une analyse de 13 études, avec plus de 1 100 personnes, n\'a trouvé aucune perte particulière à l\'endroit travaillé. Ce qui compte est le total de mouvement de la semaine. Chez des adultes en surpoids, le tour de taille diminue nettement à partir d\'environ 150 minutes par semaine d\'effort qui essouffle un peu, et davantage vers 300 minutes. Fais donc cette séance deux ou trois fois par semaine, et ajoute de la marche active les autres jours. L\'alimentation compte au moins autant. Mesure ton tour de taille une fois par mois, au même endroit : il bouge parfois avant le poids.', e: (() => {
   const [ec, bo, co, vi, bc, rc] = N.card.e, [po, pt, ga, , , re] = N.renf.e, a = Programme.steps({ app: 'abdos', p: { r: 'A' } }), sol = (i) => a.filter((x) => x.i === i).map((x) => ({ ...x, d: 75, p: 12, av: '' }));
   return [{ ...ec, d: 90 }, { ...vi, d: 60 }, { ...bo, d: 60 }, { ...co, d: 60 }, { ...bc, d: 60 }, { ...po, d: 60 }, { ...vi, d: 60 }, { ...bo, d: 60 }, { ...bc, d: 60 }, { ...rc, d: 45 }, { ...pt, d: 75 }, ...sol(2), { ...ga, d: 80 }, { ...re, d: 60 }]; })() };
+// bassin stable : abdos profonds et fessiers sans charge, d'après le niveau du jour
+X.bassin = { h: 'dos', t: 'Bassin stable', d: 'Abdos profonds et fessiers, tout en douceur', i: 'pont', av: 'Rien ne doit réveiller la douleur : fais un geste plus petit, ou passe-le. Les conseils de ton kiné passent avant l\'application. Une gêne au milieu du bas du dos ne vient pas toujours de l\'articulation sacro-iliaque, plus souvent sensible d\'un seul côté : si elle dure ou revient, fais-la examiner. Demande un avis médical rapidement en cas de fièvre, de chute récente, de douleur qui descend dans une jambe ou de douleur qui réveille la nuit. Appelle les urgences si une jambe perd de la force, si l\'entrejambe s\'engourdit, ou si tu as du mal à uriner ou à te retenir.', f: (d) => {
+  const L = Programme.libre(d), ab = [...Programme.steps({ app: 'abdos', p: { r: 'A', prep: 12 } }), ...Programme.steps({ app: 'abdos', p: { r: 'B', prep: 12 } })], ge = Programme.enRepos(d) || R.doux, un = (l, i, n) => l.filter((s) => s.i === i).slice(0, n), J = Programme.steps(L.ja[1]), Q = Programme.steps(L.ps[1]);
+  const l = [...un(ab, 0, 1).map((s) => ({ ...s, d: 60 })), ...un(ab, 2, 1).map((s) => ({ ...s, d: 60 })), ...un(ab, 8, 1).map((s) => ({ ...s, d: 60 })), ...un(J, 23, 1).map((s) => ({ ...s, d: 40 })), ...un(J, 30, 2), ...(ge ? [] : [...un(ab, 1, 1).map((s) => ({ ...s, d: 45 })), ...un(ab, 3, 1).map((s) => ({ ...s, d: 60 }))]), ...un(Q, 12, 1).map((s) => ({ ...s, d: 60 }))];
+  return l.map((s) => ({ h: 'dos', ...s, av: /^Change de côté/.test(s.av || '') ? s.av : '' })); } };
 const S = { ...X, ...N }, cache = {};
 // gestes que la difficulté allonge ou raccourcit ; échauffement et retour au calme ne changent pas
 const DUR = new Set(['pompes', 'pont', 'gainage', 'boxe', 'cote', 'vite', 'boxecote', 'actif', 'pointes']), dosable = (id) => ['mouv', 'ene', 'pds'].includes(S[id]?.h);
@@ -169,6 +174,18 @@ const REMP = { 'kurma|0': ['abdos|2', 'abdos|0'], 'kurma|1': ['kurma|7'], 'kurma
   'abdos|0': ['abdos|2'], 'abdos|1': ['abdos|0'], 'abdos|2': ['abdos|8', 'abdos|0'], 'abdos|3': ['abdos|8', 'abdos|2'], 'abdos|4': ['abdos|2', 'abdos|0'], 'abdos|5': ['abdos|2', 'abdos|8'], 'abdos|6': ['abdos|2', 'abdos|8'], 'abdos|7': ['fascias|15', 'kurma|22'], 'abdos|8': ['abdos|2', 'abdos|0'], 'abdos|9': ['abdos|8', 'abdos|2'], 'abdos|10': ['abdos|8', 'abdos|2'], 'abdos|11': ['abdos|2', 'abdos|8'],
   'bras|0': ['|cercles', '|epaules'], 'bras|2': ['bras|4', '|omoplates'], 'bras|3': ['bras|2', '|cercles'], 'bras|4': ['bras|2', '|omoplates'], 'bras|5': ['bras|3', '|cercles'], '|pompes': ['|boxe', '|cercles'],
   '|menton': ['|regard', '|epaules'], '|regard': ['|menton', '|epaules'], '|omoplates': ['|epaules', '|cercles'], '|hausser': ['|epaules', '|omoplates'], '|epaules': ['|hausser', '|cercles'], '|tete': ['|epaules', '|regard'], '|marche': ['|cercles', '|etirer'], '|cercles': ['|epaules', '|etirer'], '|pointes': ['|marche', '|cercles'], '|vite': ['|marche', '|boxe'], '|etirer': ['|cercles', '|epaules'], '|tourner': ['|etirer', '|cercles'], '|boxe': ['|cercles', '|marche'], '|cote': ['|marche', '|boxe'], '|boxecote': ['|boxe', '|marche'], '|pont': ['abdos|2', 'abdos|8'], '|gainage': ['abdos|8', 'abdos|2'] };
+// ---------- Sacro-iliaque fragile ----------
+// Laissés de côté : appui sur une jambe, jambes très écartées ou croisées, fentes, torsions, grandes flexions et cambrures.
+// La liste va du remplaçant le plus proche au plus éloigné ; les abdos profonds reviennent souvent, exprès.
+const SI = { 'kurma|3': ['abdos|2', 'abdos|8'], 'kurma|4': ['kurma|7', 'kurma|22'], 'kurma|5': ['abdos|0', 'abdos|2'], 'kurma|6': ['kurma|7', 'kurma|22'], 'kurma|8': ['abdos|8', 'fascias|12'], 'kurma|9': ['abdos|2', 'kurma|22'], 'kurma|11': ['abdos|0', 'kurma|22'], 'kurma|12': ['abdos|0', 'kurma|22'], 'kurma|13': ['kurma|22', 'abdos|2'], 'kurma|15': ['kurma|7', 'abdos|2'], 'kurma|19': ['abdos|2', 'abdos|8'], 'kurma|20': ['abdos|8', 'kurma|22'], 'kurma|21': ['abdos|0', 'fascias|12'], 'kurma|24': ['kurma|23', '|omoplates'], 'kurma|27': ['|omoplates', '|etirer'], 'kurma|29': ['abdos|2', 'abdos|8'], 'kurma|32': ['abdos|8', 'abdos|2'],
+  'fascias|1': ['abdos|0', 'fascias|12'], 'fascias|2': ['kurma|14', 'kurma|22'], 'fascias|3': ['abdos|2', 'kurma|7'], 'fascias|5': ['fascias|15', 'abdos|0'], 'fascias|6': ['|etirer', 'kurma|7'], 'fascias|8': ['abdos|0', 'fascias|12'], 'fascias|9': ['|omoplates', '|etirer'], 'fascias|10': ['abdos|2', 'kurma|22'], 'fascias|14': ['abdos|2', 'fascias|12'], 'fascias|17': ['|cercles', '|etirer'], 'abdos|11': ['abdos|2', 'abdos|0'], '|tourner': ['|omoplates', '|cercles'] };
+const SI_SOL = ['abdos|0', 'abdos|2', 'abdos|8', 'kurma|22', 'fascias|12', 'kurma|14', 'kurma|7'];
+const SI_PETIT = 'Garde un étirement léger, sans rien forcer dans le bas du dos.', SI_BOUGE = 'Le bassin reste immobile. S\'il bouge, fais un geste plus petit.', SI_PONT = 'Monte seulement tant que c\'est confortable, sans cambrer le bas du dos.', SI_CHAT = 'Fais un petit mouvement, sans aller au bout.';
+const SI_DIT = { 'kurma|2': SI_PETIT, 'kurma|14': SI_PETIT, 'kurma|22': SI_PETIT, 'fascias|4': SI_PETIT, 'fascias|15': SI_PETIT, 'fascias|0': SI_PETIT, 'kurma|1': SI_PETIT, 'abdos|7': SI_PETIT, 'fascias|16': SI_PETIT, 'abdos|2': SI_BOUGE, 'abdos|8': SI_BOUGE, 'abdos|3': SI_BOUGE, 'kurma|30': SI_BOUGE, 'kurma|31': SI_BOUGE, 'kurma|23': SI_PONT, 'fascias|13': SI_PONT, 'abdos|6': SI_PONT, '|pont': SI_PONT, 'kurma|0': SI_CHAT };
+const SI_COURT = { 'kurma|2': 30, 'fascias|4': 30, 'fascias|15': 30 };
+const SI_AV = 'Ici, ton bassin est ménagé. Si la gêne augmente, passe au mouvement suivant.';
+// debout, puis à quatre pattes, puis assis, puis allongé : pas d'aller-retour au sol après les remplacements
+const ETAGE = (k) => /^bras|^\|(?!pont|gainage)|^kurma\|(4|11|12|13|33|34|39)$|^fascias\|(6|9|17)$/.test(k) ? 0 : /^kurma\|(0|1|8)$|^abdos\|(1|3|4|7|9|10)$|^fascias\|(0|1|14|16)$/.test(k) ? 1 : /^kurma\|(5|6|9|14|15|16|17|19|20|21|24)$|^fascias\|(2|3|8|10)$/.test(k) ? 2 : 3;
 const cle = (s) => { if (!s || s.acu || s.prep || s.warm && s.lib !== 'bras') return ''; const k = (s.mv ? '' : s.lib || '') + '|' + (s.mv || s.i); return REMP[k] ? k : ''; };
 const APPUIS = { kurma: [0, 8, 9], fascias: [1, 7, 8, 14, 16], abdos: [1, 3, 4, 5, 7, 9] }, appui = (k) => { const [l, i] = k.split('|'); return k === '|gainage' || !!APPUIS[l]?.includes(+i); };
 const cote = (s) => { const t = s.n + ' ' + (s.y || ''); return /gauche/i.test(t) ? 'g' : /\bdroite?\b/i.test(t) ? 'd' : ''; };
@@ -178,15 +195,37 @@ const modeles = (d) => { const c = d.toDateString(); if (mods && modsD === c) re
   for (const x of Object.values(N)) if (x.h !== 'dra' && x !== N.ventre) x.e.forEach((s) => pose({ h: x.h, ...s }));
   for (const w of [null, 1, 9, 21, 33, 45, 60]) { const j = w === null ? d : new Date(+Programme.start + ((w - 1) * 7 + 1) * 864e5 + 432e5), L = Object.values(Programme.libre(j)).map((b) => b[1]); Programme.libre(j); L.forEach((b) => Programme.steps(b).forEach(pose)); }
   return mods; };
+// étapes d'une séance, bassin ménagé : un mouvement déconseillé cède sa place à un voisin absent de la séance, ou disparaît
+function menager(l, d, ex) {
+  if (l.some((s) => s.sib)) return l; const pris = new Set(l.map(cle)), o = [], rem = {}, repos = Programme.enRepos(d) || R.doux, us = (z, s) => { z.us = [...(z.us || [z.u]), ...(s.us || [s.u])]; }; let att = null, change = false;
+  const bon = (q, k) => !SI[q] && !ex.has(q) && !(appui(q) && (repos || !appui(k))) && modeles(d)[q];
+  l.forEach((s, j) => { const k = cle(s);
+    if (s.lib === 'kurma' && s.i === 28 && j && SI[cle(l[j - 1])]) { if (o.length) us(o.at(-1), s); else (att ||= []).push(s); return; } // la pause suit l'effort qu'elle repose
+    if (!SI[k]) { const z = { ...s, u: s.u }; if (SI_DIT[k]) z.x = SI_DIT[k]; if (SI_COURT[k]) z.d = Math.min(z.d, SI_COURT[k]); if (att) { att.forEach((a) => us(z, a)); att = null; } o.push(z); return; }
+    change = true; const c = cote(s), b = s.bloc || '', deja = rem[b + k];
+    if (deja) { deja.d = Math.min(90, deja.d + s.d); us(deja, s); return; } // l'autre côté, ou la deuxième série
+    const q = [...SI[k], ...(ETAGE(k) ? SI_SOL : ['|omoplates', '|etirer', '|cercles'])].find((x) => bon(x, k) && !pris.has(x));
+    if (!q) { if (o.length) us(o.at(-1), s); else (att ||= []).push(s); return; }
+    pris.add(q); const m = modele(q, s, d), z = { ...m, h: s.h, bloc: s.bloc, tete: s.tete, sid: s.sid, de: s.de, u: s.u, src: k, rem: s.rem || s.n, sir: 1, av: '', d: Math.max(30, Math.min(75, s.d)), p: Math.max(m.p || 0, 8), rep2: 0, bis: 0 };
+    if (cote(m)) { z.two = 1; z.n = m.n.replace(/,? (côté|jambe|pied|cuisse) (droite?|gauche)( devant)?/i, ''); z.y = ''; } else if (m.lib !== 'bras') z.y = '';
+    if (SI_DIT[q]) z.x = SI_DIT[q]; if (SI_COURT[q]) z.d = cote(m) ? 60 : SI_COURT[q]; rem[b + k] = z; o.push(z); });
+  if (att && o.length) att.forEach((a) => us(o[0], a));
+  if (change) { const B = []; for (const s of o) { const z = B.at(-1); if (z && z.b === (s.bloc || '')) z.l.push(s); else B.push({ b: s.bloc || '', l: [s] }); }
+    for (const b of B) { if (!b.l.some((s) => s.sir)) continue; let e = 0; const t = b.l.find((s) => s.tete)?.tete; let n = 0; while (n < b.l.length && (b.l[n].warm || ['kurma|0', 'kurma|1'].includes(cle(b.l[n])))) n++; b.l = [...b.l.slice(0, n), ...b.l.slice(n).map((s, i) => [s, i, e = cle(s) ? ETAGE(cle(s)) : e]).sort((a, c) => a[2] - c[2] || a[1] - c[1]).map((x) => x[0])]; b.l.forEach((s, i) => { s.tete = i ? '' : t || ''; }); }
+    const f = B.flatMap((b) => b.l); f.forEach((s, i) => { const v = f[i - 1], w = l.findIndex((x) => x.u === s.u); if (v && (v.sir || l[w - 1]?.u !== v.u)) s.av = (s.av || '').match(/Change de côté\.|Récupère quelques secondes, puis deuxième série\./)?.[0] || '';
+      const e = cle(s) ? ETAGE(cle(s)) : -1, h = v && cle(v) ? ETAGE(cle(v)) : 9; if ((s.sir || v?.sir) && h < 2 && e > 1) s.p = Math.max(s.p || 0, h ? 13 : 15); }); o.splice(0, o.length, ...f); }
+  if (o.length && /mouv|dos|ene|pds/.test(o[0].h)) o[0] = { ...o[0], av: SI_AV, y: o[0].y || '' };
+  return o.map((s) => ({ ...s, sib: 1 }));
+}
 // premier remplaçant permis, de proche en proche ; on évite celui qui vient d'être fait ou qui arrive juste après
 function choisir(k, s, d, ex, pres) {
-  const repos = Programme.enRepos(d) || R.doux, vu = new Set([k]), file = [...REMP[k]], ok = []; for (let q; (q = file.shift());) { if (vu.has(q)) continue; vu.add(q); file.push(...(REMP[q] || [])); if (!ex.has(q) && !(appui(q) && (repos || !appui(k))) && modeles(d)[q]) ok.push(q); }
+  const repos = Programme.enRepos(d) || R.doux, vu = new Set([k]), file = [...REMP[k]], ok = []; for (let q; (q = file.shift());) { if (vu.has(q)) continue; vu.add(q); file.push(...(REMP[q] || [])); if (!ex.has(q) && !(R.si && SI[q]) && !(appui(q) && (repos || !appui(k))) && modeles(d)[q]) ok.push(q); }
   return ok.slice(0, 5).find((q) => !pres.includes(q)) || ok[0] || '';
 }
 const modele = (q, s, d) => { const c = cote(s), l = modeles(d)[q], n = (x) => (cote(x) === (c || 'd') ? 4 : 0) + (s.y && x.y === s.y ? 2 : 0) + (x.h === s.h ? 1 : 0); return l.reduce((a, x) => n(x) > n(a) ? x : a, l[0]); };
 // l : étapes ; ex : clés écartées. Deux côtés remplacés par un geste sans côté deviennent une seule étape.
 function remplacer(l, d, ex, avant) {
-  if (!ex.size) return l; const o = []; let pk = cle(avant);
+  if (R.si) l = menager(l, d, ex); if (!ex.size) return l; const o = []; let pk = cle(avant);
   l.forEach((s, j) => { const k = cle(s), q = k && ex.has(k) ? choisir(k, s, d, ex, [pk, cle(l[j + 1])]) : ''; if (!q) { o.push(s); pk = k; return; }
     const m = modele(q, s, d), c = cote(s), z = o.at(-1); if (c === 'g' && !cote(m) && z?.rem && z.src === k && cle(z) === q && z.d + s.d <= 150) { z.d += s.d; z.us = [...(z.us || [z.u]), s.u]; return; }
     const deux = cote(m) && !c, nu = (t) => t && t.replace(/,? (côté|jambe|pied|cuisse) (droite?|gauche)( devant)?/i, '');
@@ -209,6 +248,6 @@ function composer(T, etat, d, f = () => 0) {
 const bouteilles = (l) => l.some((s) => s.bt);
 const preparer = (l) => bouteilles(l) ? [{ h: 'mouv', prep: 1, mv: 'materiel', n: 'Prépare ton matériel', p: 18, d: 0, c: 'Pour cette séance, il te faut deux bouteilles d\'eau pleines, une pour chaque main. Pose-les sur une table stable, à portée de main.', y: 'Deux bouteilles d\'eau et une table', bloc: l[0].bloc, sid: l[0].sid, de: l[0].de }, ...l] : l;
 const duree = (l) => l.reduce((a, s) => a + s.d + (s.p || 0), 0);
-return { modeles, T, S, ZN, ETATS, composer, cle, remplacer, remplacable, nomCle, REMP, etats: () => R, zone, met, dosable, etapes, bouteilles, preparer, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
+return { modeles, SI, SI_DITS: [SI_PETIT, SI_BOUGE, SI_PONT, SI_CHAT, SI_AV], T, S, ZN, ETATS, composer, cle, remplacer, remplacable, nomCle, REMP, etats: () => R, zone, met, dosable, etapes, bouteilles, preparer, duree, min: (id, d) => Math.max(1, Math.round(duree(etapes(id, d)) / 60)), nom: (id, d = new Date()) => S[id].nom ? S[id].nom(d) : S[id].t,
   regler(o) { R = { ...R, ...o }; for (const k in cache) delete cache[k]; mods = null; } };
 })();
