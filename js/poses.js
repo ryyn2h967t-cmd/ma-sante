@@ -387,3 +387,13 @@ Object.assign(POSES.kurma[16].I2.aL, { d: null, q: null, t: [-2.5, 10.7, -1.7], 
 { const P = POSES.kurma[16]; P.haut = { ...P.I1, aR: { ...P.I2.aR, t: [-2.35, 16.7, 1.75], k: [.3, 1, .7], f: [-.15, -.8, -.45], c: .3 } }; }
 // gainage de côté : tapis avancé et élargi, la main d'appui est posée dessus en entier
 POSES.abdos[5].props[0] = ["mat", .2, -.13, -.35, 14, .13, 10];
+// figure 4 : bras qui passe entre les jambes et cheville croisée décalés de 2 à 4 cm, le bras ne s'enfonce plus dans le buste (réglé peau contre peau par ctl/opt_haut.js)
+for (const k of ['I', 'U', 'E', 'M']) { const q = POSES.fascias[4][k]; for (const [j, d] of [['aR', [-.13, -.2, .34, -.58, .24, -.63]], ['lR', [-.17, .1, .26, -.01, .48, .08]]]) { const m = q[j]; if (!m || (k === 'U' && j === 'lR')) continue; q[j] = { ...m, t: m.t.map((x, n) => x + d[n]), k: m.k.map((x, n) => x + d[n + 3]) }; } }
+// couché sur le côté : la joue se pose sur le bras sans s'y enfoncer, le bras du dessus s'écarte un peu du buste
+for (const i of [30, 31]) for (const k of ['S', 'E', 'M']) { const q = POSES.kurma[i][k]; q.hea = [[-.95, -.3, .05], [0, .05, 1]]; q.aL = { ...q.aL, t: [q.aL.t[0], q.aL.t[1], q.aL.t[2] + .28], k: [.3, .75, 1.05] }; }
+// figure 4 : la cheville arrive au-dessus de la cuisse puis se pose
+POSES.fascias[4].I.lR = { ...POSES.fascias[4].I.lR, t: [-3.5, 4.5, -1.0] };
+for (const i of [30, 31]) for (const k of ['S', 'E', 'M']) { const a = POSES.kurma[i][k].aL; POSES.kurma[i][k].aL = { ...a, k: [-.13, .74, 1.01] }; }
+// se retourner d'un côté à l'autre : la main du dessus se lève devant la poitrine avant de rouler, les tibias ne se pressent plus
+for (const i of [30, 31]) { const R = POSES.kurma[i].tour.R; R.aL = { ...R.aL, t: [-2.6, 3.4, 2.5], k: [-.13, .74, 1] }; R.lL = { ...R.lL, t: [R.lL.t[0], 1.88, R.lL.t[2]] }; }
+for (const i of [30, 31]) for (const k of ['S', 'E', 'M']) { const a = POSES.kurma[i][k].aL; POSES.kurma[i][k].aL = { ...a, t: [a.t[0], a.t[1], 2.45], f: [-1, 0, .15] }; }
