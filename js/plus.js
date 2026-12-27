@@ -6,13 +6,13 @@ const temps = (s) => { s = Math.round(s); const m = Math.floor(s / 60), r = s % 
 const dlg = (id, html) => { const d = document.createElement('dialog'); d.id = id; d.className = 'feuille'; d.innerHTML = html; document.body.append(d); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); return d; };
 
 // ---------- Avant de commencer ----------
-const F = dlg('fd', '<div class="fi-h"><img alt=""><button class="fi-x" aria-label="Fermer la fiche">✕</button></div><div class="fi-c"></div><footer><button class="btn">Commencer</button></footer>');
+const F = dlg('fd', '<div class="fi-h"><img alt=""><span class="fi-e"></span><button class="fi-x" aria-label="Fermer la fiche">✕</button></div><div class="fi-c"></div><footer><button class="btn">Commencer</button></footer>');
 F.setAttribute('aria-labelledby', 'fdt'); F.querySelector('.fi-x').onclick = () => F.close(); let parti = false; F.addEventListener('close', () => { if (!parti) Ambiance.stop(.6); });
 // étapes identiques qui se suivent (droite, gauche) : une seule ligne
 function lignes(l) { const o = []; l.forEach((s) => { const n = s.n.replace(/,? (côté|jambe|pied|cuisse) (droite?|gauche)( devant)?$/i, ''), d = (s.p || 0) + s.d, a = o.at(-1); if (a && a.n === n && a.b === (s.de || s.bloc || '')) { a.d += d; a.x++; } else o.push({ n, d, x: 1, y: s.y || '', b: s.de || s.bloc || '' }); }); return o; }
 function fiche({ titre, ids, l, kg, go }) {
   const s = S[ids[0]], tot = l.reduce((a, x) => a + (x.p || 0) + x.d, 0), kc = kg ? Math.round(l.reduce((a, x) => a + (Seances.met(x) - 1) * kg * ((x.p || 0) + x.d) / 3600, 0)) : 0, av = [...new Set(ids.map((k) => S[k].av).filter(Boolean))], q = lignes(l.filter((x) => !x.prep)); let b = null;
-  F.querySelector('.fi-h').style.background = T[s.h].c; F.querySelector('img').src = `img/s/${ids[0]}.webp`;
+  F.querySelector('.fi-h').style.background = T[s.h].c; F.querySelector('img').src = `img/s/${ids[0]}.webp`; F.querySelector('.fi-e').innerHTML = ids.length === 1 && window.Choix ? Choix.etoile(ids[0]) : '';
   F.querySelector('.fi-c').innerHTML = `<h2 id="fdt">${ec(titre)}</h2><p class="mute">${ids.length > 1 ? ids.map((k) => ec(Seances.nom(k))).join(', puis ') : ec(s.d)}</p>
 <dl class="chif"><div><dd>${Math.max(1, Math.round(tot / 60))}</dd><dt>minutes</dt></div><div><dd>${l.filter((x) => !x.prep).length}</dd><dt>étapes</dt></div>${kc ? `<div><dd>${kc}</dd><dt>kcal environ</dt></div>` : ''}</dl>
 ${Seances.bouteilles(l) ? '<p class="mat">À préparer : deux bouteilles d\'eau et une table</p>' : ''}${av.map((x) => `<details class="avis"><summary>À lire avant</summary><p>${x}</p></details>`).join('')}
