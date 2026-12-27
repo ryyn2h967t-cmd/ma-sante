@@ -376,3 +376,9 @@ for (const [k, v] of Object.entries({"kurma.17.I1.aL":{"d":[1,0,-0.12],"k":[0,-1
   "aL":{"d":[0.1,-1,-0.13],"k":[-1,0,-0.4],"f":[0.12,-1,-0.05],"p":[-0.15,0,1],"c":0.3,"s":0},
   "lL":{"t":[-0.45,0.78,-0.9],"k":[1,0,-0.15],"f":[1,0,-0.1],"u":[0,1,0]},
   "lR":{"t":[-0.45,0.78,0.9],"k":[1,0,0.15],"f":[1,0,0.1],"u":[0,1,0]}}}}})) { const c = k.split('.'), l = c.pop(); let o = POSES; for (const x of c) o = o[x] ??= {}; o[l] = v; }
+// pieds debout à plat (les orteils restaient à 3 cm du sol) et talons posés sur le tapis dans les postures assises ou allongées, jambes tendues
+for (const l of ['kurma', 'fascias']) for (const P of POSES[l]) for (const k in P) for (const j of ['lL', 'lR']) { const m = P[k]?.[j]; if (m?.f && m.t?.[1] < .86 && m.f[0] > .96 && m.f[1] > .15 && m.f[1] < .25) P[k][j] = { ...m, t: [m.t[0], .78, m.t[2]], f: [.9945, 0, m.f[2]], u: [0, 1, 0] }; }
+for (const [l, i, j, y] of [['kurma', 21, 'lL', .24], ['kurma', 21, 'lR', .24], ['kurma', 36, 'lR', .2], ['kurma', 15, 'lL', .15], ['kurma', 15, 'lR', .15], ['fascias', 3, 'lL', .15], ['fascias', 3, 'lR', .15], ['fascias', 10, 'lL', .17]]) for (const k in POSES[l][i]) { const m = POSES[l][i][k]?.[j]; if (m?.t && m.f?.[1] > .9) POSES[l][i][k][j] = { ...m, t: [m.t[0], +(m.t[1] - y).toFixed(3), m.t[2]] }; }
+for (const k of ['E', 'M']) for (const j of ['lL', 'lR']) { const m = POSES.kurma[24][k]?.[j]; if (m) POSES.kurma[24][k][j] = { ...m, t: [m.t[0], .75, m.t[2]], f: [1, 0, 0], u: [0, 1, 0] }; }
+for (const k of ['S', 'E']) { const h = POSES.kurma[33][k].hip; POSES.kurma[33][k].hip = [h[0], h[1] - .17, h[2]]; }
+for (const k of ['E', 'M']) for (const j of ['lL', 'lR']) { const m = POSES.kurma[24][k]?.[j]; if (m) m.t = [m.t[0], .68, m.t[2]]; }
