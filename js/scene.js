@@ -246,17 +246,17 @@ Object.assign(MV, {
 // ---------- Acupression du bas du dos ----------
 // a : main droite posée ; n : sortie de la peau ; l : décollement ; d : glissement
 const poser = (a, n, c, l = 0, d = [0, 0, 0]) => { const m = (v) => [v[0], v[1], v[2] * c]; return { ...a, t: m(a.t.map((v, i) => v + n[i] * l + d[i])), k: m(a.k), f: m(a.f), p: m(a.p) }; };
-const SAC = { reins: [{"t":[-1.115,11.822,2.04],"k":[-0.693,-0.378,0.786],"f":[-0.133,-0.411,-0.902],"p":[0.941,-0.124,0.315],"c":0.002,"s":0.1},[-0.993,0.062,0.096]], sacrum: [{"t":[-1.726,11.201,0.996],"k":[-1.021,0.298,0.703],"f":[0.021,-0.931,-0.363],"p":[0.971,-0.232,-0.061],"c":0.123,"s":0.1},[-0.974,0.203,0.106]], fesse: [{"t":[-1.463,10.508,1.684],"k":[-1.002,-0.012,0.974],"f":[0.135,-0.956,-0.262],"p":[0.653,-0.538,-0.533],"c":-0.05,"s":0.1},[-0.871,-0.05,0.488]], creux: [{"t":[1.261,3.112,2.672],"k":[-0.504,-0.179,0.852],"f":[0.462,0.233,-0.855],"p":[0.261,0.75,0.608],"c":0.289,"s":0.1},[-0.537,-0.785,0.309]], jambe: [{"t":[1.125,4.306,2.442],"k":[-0.659,-0.583,1.194],"f":[0.854,-0.48,-0.199],"p":[-0.042,0.067,-0.997],"c":-0.05,"s":0.1},[0.021,-0.015,1]] };
-const appui = (k, b) => .13 * b - .02, dosCam = { az: -78, el: 5, at: [-.2, 10.9, 0], w: 9.2, h: 11.4 };
-const plie = (z) => ({ t: [4.4, .78, z * 1.15], k: [.2, 1, z * .05], f: [1, 0, 0], u: [0, 1, 0] }), assisGenoux = { hip: [-.6, 1.08, 0], pel: xt(4), che: xt(14), hea: xt(16), lL: plie(-1), lR: plie(1) };
+const SAC = { reins: [{"t":[-1.382,12.38,1.735],"k":[-0.845,0.272,0.461],"f":[0.111,-0.351,-0.93],"p":[0.842,0.038,0.539],"c":0.072,"s":0.1},[-0.997,0.042,0.067]], sacrum: [{"t":[-1.751,11.153,0.989],"k":[-1.287,-0.089,1.053],"f":[0.108,-0.985,-0.133],"p":[0.938,0.066,-0.341],"c":0.05,"s":0.1},[-0.968,0.229,0.098]], fesse: [{"t":[-1.851,9.954,2.323],"k":[-1.408,0.041,0.613],"f":[0.282,-0.628,-0.725],"p":[0.66,-0.304,-0.687],"c":0.029,"s":0.1},[-0.861,-0.015,0.509]], creux: [{"t":[2.274,3.171,2.922],"k":[-0.419,-0.47,1.17],"f":[-0.12,-0.148,-0.982],"p":[-0.02,0.999,-0.029],"c":0.178,"s":0.1},[0.277,-0.96,0.037]], jambe: [{"t":[1.827,3.902,2.377],"k":[-0.362,-1.016,0.588],"f":[0.729,-0.67,-0.139],"p":[-0.133,0.145,-0.981],"c":0.103,"s":0.1},[0.086,0.029,0.996]] };
+const appui = (k, b) => .13 * b - .02, dosCam = { az: -78, el: 5, at: [-.2, 11.4, 0], w: 9.2, h: 11.4 };
+const plie = (z) => ({ t: [5.3, .78, z * 1.15], k: [.2, 1, z * .05], f: [1, 0, 0], u: [0, 1, 0] }), assisGenoux = { hip: [-.6, 1.08, 0], pel: xt(4), che: xt(14), hea: xt(16), lL: plie(-1), lR: plie(1) };
 const deuxMains = (k, l, d) => ({ aL: poser(...SAC[k], -1, l, d), aR: poser(...SAC[k], 1, l, d) });
 const ZP = (x, y, z, r = .42) => [[x, y, z, r, x, y - .02, z, r], [-x, y, z, r, -x, y - .02, z, r]];
 Object.assign(MV, {
   sac_reins: { cam: dosCam, z: ZP(.45, 2.65, -.95), f: (t, b) => deb({ hea: xt(4), ...deuxMains('reins', appui('reins', b)) }) },
-  sac_os: { cam: { ...dosCam, at: [-.2, 10.4, 0] }, z: [[0, 1.75, -1, .55, 0, .95, -1, .55]], f: (t) => { const y = .17 * cos(t * 2 * PI / 4) + .05; return deb({ hea: xt(4), ...deuxMains('sacrum', 0, [-.2 * y, y, 0]) }); } },
-  sac_fesse: { cam: { ...dosCam, at: [-.2, 10.0, 0] }, two: 1, z: ZP(1.05, .55, -.85, .5), f: (t, b, o, sd) => { const m = poser(...SAC.fesse, sd < 0 ? -1 : 1, appui('fesse', b)); return deb({ hea: xt(4), ...(sd < 0 ? { aL: m } : { aR: m }) }); } },
-  sac_creux: { cam: { az: 60, el: 7, at: [1.3, 4.1, 0], w: 9.4, h: 9.6 }, props: [pn(1, 11, 9)], z: [], f: (t, b) => ({ ...assisGenoux, ...deuxMains('creux', .06 * b) }) },
-  sac_jambe: { cam: { az: 60, el: 7, at: [1.3, 4.1, 0], w: 9.4, h: 9.6 }, props: [pn(1, 11, 9)], z: [], f: (t, b) => ({ ...assisGenoux, ...deuxMains('jambe', appui('jambe', b)) }) },
+  sac_os: { cam: { ...dosCam, at: [-.2, 11.3, 0] }, z: [[0, 1.75, -1, .55, 0, .95, -1, .55]], f: (t) => { const y = .17 * cos(t * 2 * PI / 4) + .05; return deb({ hea: xt(4), ...deuxMains('sacrum', 0, [-.2 * y, y, 0]) }); } },
+  sac_fesse: { cam: { ...dosCam, at: [-.2, 11.2, 0] }, two: 1, z: ZP(1.05, .55, -.85, .5), f: (t, b, o, sd) => { const m = poser(...SAC.fesse, sd < 0 ? -1 : 1, appui('fesse', b)); return deb({ hea: xt(4), ...(sd < 0 ? { aL: m } : { aR: m }) }); } },
+  sac_creux: { cam: { az: 38, el: 7, at: [1.7, 4.0, 0], w: 9.6, h: 9.6 }, props: [pn(1, 11, 9)], z: [], f: (t, b) => ({ ...assisGenoux, ...deuxMains('creux', .06 * b) }) },
+  sac_jambe: { cam: { az: 38, el: 7, at: [1.7, 4.0, 0], w: 9.6, h: 9.6 }, props: [pn(1, 11, 9)], z: [], f: (t, b) => ({ ...assisGenoux, ...deuxMains('jambe', appui('jambe', b)) }) },
 });
 // mouvements repris des postures existantes : jambes contre le mur, pont, gainage
 Object.assign(MV, { pont: { lib: 'kurma', i: 23, eff: 1 }, gainage: { lib: 'abdos', i: 5, two: 1 } });
