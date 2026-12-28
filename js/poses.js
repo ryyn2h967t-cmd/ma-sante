@@ -419,4 +419,6 @@ K[40]={...J,cam:{az:40,el:14,at:[3.4,2.9,0],w:17,h:11},props:J.props,q:'S V E M 
 S:P(4,2,4,{aL:J.S.aL,aR:{t:[2.9,2.56,1.38],k:[-.6,0,1],f:[1,-.1,0],p:[-.05,-1,0],c:.05}}),
 V:{...J.V},
 E:P(32,60,92,{aL:m(-1),aR:m(1)}),M:P(32.7,60.7,90.7,{aL:m(-1),aR:m(1)})};
+// tête au genou et maha mudra : bassin incliné vers la jambe pliée, genou descendu, pour que les deux fesses et la cuisse pliée touchent le tapis (mesure : prof.js)
+for(const n of [5,40])for(const f of Object.keys(K[n])){const X=K[n][f];if(!X||!X.pel||!X.lL||!X.lL.t||X.lL.t[0]>2.6)continue;const u=[...X.pel[0]];u[2]=-Math.tan(8*Math.PI/180);const l=Math.hypot(...u);X.pel=[u.map(v=>v/l),X.pel[1]];X.hip=[X.hip[0],.99,X.hip[2]];X.lL={...X.lL,k:[X.lL.k[0],-.02,X.lL.k[2]]}}
 }
