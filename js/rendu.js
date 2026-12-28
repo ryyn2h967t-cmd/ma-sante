@@ -5,7 +5,7 @@ window.Rendu = (() => {
 const LOOK = {
   collines: { t: [.96, 1.0, 1.05], l: [1.05, .995, .93], c: 0.12, s: 1.12, e: 1.16, h: 0.36, k: 0.97, v: [.30, .42, .10, 1], b: .95, g: 1.12, f: 1 },
   couchant: { t: [.98, .98, 1.04], l: [1.05, 1.0, .94], c: 0.10, s: .92, e: 1.16, h: 0.50, k: 1.10, n: .85, v: [.17, .20, .085, .9], b: .8, g: 1.7, f: 1 },
-  nuit: { t: [.90, .98, 1.12], l: [1.06, 1.0, .92], c: .10, s: .92, e: 1.9, h: 1.0, k: 2.1, n: .5, v: [.12, .19, .17, .85], b: .75, g: 1.35, f: .9 },
+  nuit: { t: [.92, .98, 1.12], l: [1.03, 1.0, .96], c: .12, s: .86, e: 1.45, h: .95, k: 2.0, n: .2, m: 2.0, v: [.10, .165, .16, .85], b: .75, g: 1.35, f: .9 },
   plage: { t: [.97, 1.0, 1.05], l: [1.05, 1.0, .95], c: 0.11, s: 1.08, e: 1.16, h: 0.38, k: 0.88, b: 0, g: 1, f: 1 },
   prairie: { t: [.97, 1.01, 1.03], l: [1.05, 1.0, .93], c: 0.11, s: 1.12, e: 0.76, h: 0.31, k: 0.81, v: [.32, .44, .11, 1], b: 1, g: 1.0, f: 1 },
   champ: { t: [.98, .98, 1.06], l: [1.05, 1.0, .93], c: 0.11, s: 1.06, e: 1.22, h: 0.38, k: 0.88, v: [.36, .42, .13, .95], b: 1.05, g: 1.15, f: 1 },
@@ -92,7 +92,7 @@ c+=(fract(sin(dot(gl_FragCoord.xy+fract(uT)*61.,vec2(12.9898,78.233)))*43758.545
   }
   return Object.assign(A, {
     // réglages de lumière propres au lieu, après ceux du thème
-    ambiance(a) { const L = LOOK[a.lieu]; if (dec.salle || !L) return; st.sc.environmentIntensity = L.e; st.key.intensity = a.ki * L.k; if (L.n) for (const o of [st.key, st.rim]) o.color.lerp(BLANC, L.n); st.sc.traverse((o) => { if (o.isHemisphereLight) { o.intensity = a.amb * L.h; if (L.n) o.color.lerp(BLANC, L.n); } }); },
+    ambiance(a) { const L = LOOK[a.lieu]; if (dec.salle || !L) return; st.sc.environmentIntensity = L.e; st.key.intensity = a.ki * L.k; if (L.m) st.rim.intensity = a.ri * L.m; if (L.n) for (const o of [st.key, st.rim]) o.color.lerp(BLANC, L.n); st.sc.traverse((o) => { if (o.isHemisphereLight) { o.intensity = a.amb * L.h; if (L.n) o.color.lerp(BLANC, L.n); } }); },
     // appareil trop lent : moins d'herbe, puis rendu simple. Le choix tient jusqu'à la fermeture
     moins() { if (!A.on || A.q < 1) return false; A.q--; if (A.q === 2) { const m = st.key.shadow; m.mapSize.copy(TO); m.map?.dispose(); m.map = null; S0.dispose(); S0.samples = 4; } try { sessionStorage['sante-rendu'] = A.q; } catch {} if (herbe && A.q < 1) herbe.visible = false; return true; },
     // une image ; D : distance du personnage. Renvoie faux si la scène doit se dessiner simplement
