@@ -30,7 +30,7 @@ const demi = (s) => s.mi ?? s.d / 2, cote = (s, h) => s.two && h >= demi(s) ? 1 
 function souffle(s, h) { // souffle : b de 0 (vide) à 1 (plein) et phase
   if (!s.beat) return null; let [o, n] = s.beat, c = o + n, t = Math.max(0, h) % c, tour = Math.floor(Math.max(0, h) / c);
   if (s.vers) { // le souffle s'allonge d'un cycle à l'autre, de « beat » jusqu'à « vers », atteint aux trois quarts de l'étape
-    let z = 0; for (tour = 0; ; tour++) { const u = Math.min(1, z / (s.d * .75)); [o, n] = s.beat.map((x, k) => Math.round((x + (s.vers[k] - x) * u) * 2) / 2); c = o + n; if (Math.max(0, h) < z + c) break; z += c; } t = Math.max(0, h) - z; }
+    let z = 0; for (tour = 0; ; tour++) { const u = Math.min(1, z / ((s.d0 || s.d) * .75)); [o, n] = s.beat.map((x, k) => Math.round((x + (s.vers[k] - x) * u) * 2) / 2); c = o + n; if (Math.max(0, h) < z + c) break; z += c; } t = Math.max(0, h) - z; }
   if (s.lib) return t < o ? { b: 1 - ez(t / o), p: 'out', tour, r: Math.ceil(o - t) } : { b: ez((t - o) / n), p: 'in', tour, r: Math.ceil(c - t) };
   return t < n ? { b: ez(t / n), p: 'in', tour, r: Math.ceil(n - t) } : { b: 1 - ez((t - n) / o), p: 'out', tour, r: Math.ceil(c - t) };
 }
@@ -128,7 +128,7 @@ function commandes() { const m = navigator.mediaSession; if (!m) return; try { m
 // la séance a continué sans l'écran : on la remet où en est le son
 function avancer(q, garder = () => true) { while (q > 0) { const s = L[i], x = Math.min(q, duree(s) - el); el += x; tps += x; q -= x; tout[i] = Math.min(duree(s), (tout[i] || 0) + x); vecu[i] = Math.min(s.d, (vecu[i] || 0) + Math.max(0, Math.min(x, el - (s.p || 0)))); if (el < duree(s) - .01) break; if (i + 1 >= L.length) { terminer(); return; } A.suit = true; aller(i + 1, true); A.suit = false; if (!garder(L[i])) break; } dits.debut = 1; last = performance.now(); }
 // « + 30 s » : l'étape dure plus longtemps ; si elle a deux côtés, le premier allongé allonge aussi le second
-const plus30 = () => { const s = L[i], h = el - (s?.p || 0); if (!s || s.acu || s.prep || h < 0 || s.d >= 1200) return; const m = demi(s), un = s.two && h < m; L[i] = { ...s, d: s.d + (un ? 60 : 30), ...(s.two ? { mi: un ? m + 30 : m } : {}) }; dits.dix = 0; bipN = -1; sec = -1; $('ps').children[i].style.flex = duree(L[i]); if (A.el && Veille.possible(L)) refaireVeille(); peindre(1e-6); };
+const plus30 = () => { const s = L[i], h = el - (s?.p || 0); if (!s || s.acu || s.prep || h < 0 || s.d >= 1200) return; const m = demi(s), un = s.two && h < m, c = s.calm && s.beat ? (s.vers || s.beat).reduce((x, y) => x + y) : 30, k = Math.max(1, Math.round(30 / c)) * c; /* des souffles entiers, autour de 30 s */ L[i] = { ...s, d0: s.d0 || s.d, d: s.d + (un ? 2 * k : k), ...(s.two ? { mi: un ? m + k : m } : {}) }; dits.dix = 0; bipN = -1; sec = -1; $('ps').children[i].style.flex = duree(L[i]); if (A.el && Veille.possible(L)) refaireVeille(); peindre(1e-6); };
 $('p30').onclick = plus30; $('pz1').onclick = () => { marchait = run; jouer(false); choix(true); };
 $('pz2').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const x = b.dataset.x; choix(false); mg = null; if (x) { L = [...L.slice(0, i), ...autre.faire(L.slice(i), L[i - 1], x === 't')]; vecu.length = tout.length = Math.min(vecu.length, i); avecB = bouteilles(L); refaireVeille(); aller(i); } if (marchait || x) jouer(true); $('pp').focus({ focusVisible: false, preventScroll: true }); };
 const bouteilles = (l) => l.some((s) => s.lib === 'bras' && POSES.bras[s.i].w && !s.sansB);
