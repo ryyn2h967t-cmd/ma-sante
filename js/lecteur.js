@@ -28,7 +28,9 @@ const clef = {};
 function cles(lib, n) { return clef[lib + n] ||= (() => { const p = POSES[lib][n]; if (p.k0) { const k = Object.keys(p).filter((x) => /^k\d+$/.test(x)).sort((a, b) => a.slice(1) - b.slice(1)); return { rep: k, pre: ['k0'] }; } const q = p.q.split(' '), a = q.indexOf('E'), b = q.lastIndexOf('E'); return { h: q.slice(a, b + 1), pre: q.slice(0, a + 1) }; })(); }
 const demi = (s) => s.mi ?? s.d / 2, cote = (s, h) => s.two && h >= demi(s) ? 1 : 0;
 function souffle(s, h) { // souffle : b de 0 (vide) à 1 (plein) et phase
-  if (!s.beat) return null; const [o, n] = s.beat, c = o + n, t = Math.max(0, h) % c, tour = Math.floor(Math.max(0, h) / c);
+  if (!s.beat) return null; let [o, n] = s.beat, c = o + n, t = Math.max(0, h) % c, tour = Math.floor(Math.max(0, h) / c);
+  if (s.vers) { // le souffle s'allonge d'un cycle à l'autre, de « beat » jusqu'à « vers », atteint aux trois quarts de l'étape
+    let z = 0; for (tour = 0; ; tour++) { const u = Math.min(1, z / (s.d * .75)); [o, n] = s.beat.map((x, k) => Math.round((x + (s.vers[k] - x) * u) * 2) / 2); c = o + n; if (Math.max(0, h) < z + c) break; z += c; } t = Math.max(0, h) - z; }
   if (s.lib) return t < o ? { b: 1 - ez(t / o), p: 'out', tour, r: Math.ceil(o - t) } : { b: ez((t - o) / n), p: 'in', tour, r: Math.ceil(c - t) };
   return t < n ? { b: ez(t / n), p: 'in', tour, r: Math.ceil(n - t) } : { b: 1 - ez((t - n) / o), p: 'out', tour, r: Math.ceil(c - t) };
 }
@@ -86,7 +88,7 @@ function partition() {
   const ev = [], fin = L.length - 1; let a = 0; const de = [];
   L.forEach((s, k) => { de.push(a); const p = s.p || 0, z = a + p, d = s.d, q = s.acu, dit = (t, dire, f) => { if (dire && dire.length) ev.push({ t, dire, ...(f ? { fin: f } : {}) }); }, son = (t, q) => { if (bips) ev.push({ t, son: q }); };
     dit(a + .1, textes(s).join(' ')); if (s.pas) { let q = -1; for (let t = 0; t < p; t += .25) { const j = pasA(s, t)[0]; if (j !== q) { q = j; dit(a + t + .2, s.pas[j]); } } }
-    if (!s.prep) { if (p) { son(z, 'gong'); dit(z + .1, s.dk || s.k || (s.calm || p < 7 ? '' : M.go)); }
+    if (!s.prep) { if (p) { if (!s.sg) son(z, 'gong'); dit(z + .1, s.dk || s.k || (s.calm || p < 7 ? '' : M.go)); }
       if (s.two) { son(z + demi(s), 'gong'); dit(z + demi(s) + .1, s.autre?.length ? s.autre.join(' ') : M.autre); }
       if (s.x) dit(z + d * .2, s.x, z + d * .42); if (s.t) dit(z + d * .46, s.t, z + d * .7);
       if (q) { // acupression : zones et étapes à voix haute, puis le souffle avec sa retenue
@@ -139,7 +141,7 @@ function voix(s, h) {
   if (s.pas && h < 0) { const n = s.pas, j = pasA(s, el)[0]; if (!dits['p' + j]) { dits['p' + j] = 1; $('pd').textContent = n[j]; $('py').textContent = `Installation, ${j + 1} sur ${n.length}`; V.dire(n[j]); } }
   if (s.pas && h >= 0 && !dits.pose) { dits.pose = 1; $('pd').textContent = s.c; $('py').textContent = s.y || ''; $('p1').textContent = 'Suivant'; }
   if (h < 0 || s.prep) return; const u = h / s.d, a = !!s.acu;
-  if (s.p && !dits.go) { dits.go = 1; if (bips) V.gong(); V.dire(s.dk || s.k || (s.calm || s.p < 7 ? '' : M.go)); if (s.k) $('pk').textContent = s.k; }
+  if (s.p && !dits.go) { dits.go = 1; if (bips && !s.sg) V.gong(); V.dire(s.dk || s.k || (s.calm || s.p < 7 ? '' : M.go)); if (s.k) $('pk').textContent = s.k; }
   if (cote(s, h) && !coteDit) { coteDit = 1; if (bips) V.gong(); V.dire(s.autre?.length ? s.autre : M.autre, { coupe: 1 }); if (a) $('pk').textContent = s.autre?.[0] || ''; }
   if (!a) {
     if (s.x && u > .2 && u < .42) { $('pk').textContent = s.x; dire('x', s.x, { fond: 1 }); }
@@ -151,7 +153,7 @@ function voix(s, h) {
   const f = a ? null : souffle(s.mv && Monde.MV[s.mv]?.lib ? { ...s, lib: 1 } : s, h); let mot = f && f.p, tour = f ? f.tour : tours;
   if (a && s.acu.m === 'breath') { const c = $('cue').textContent; mot = /^Inspire/.test(c) ? 'in' : /^Expire/.test(c) ? 'out' : /^Retiens/.test(c) ? 'ret' : ''; if (mot === 'in' && phase !== 'in') tours++; }
   if (mot !== phase) { phase = mot; if (mot === 'in' || mot === 'out') Ambiance.souffle(mot === 'in', f ? f.r : (s.acu.br || [4, 0, 6])[mot === 'in' ? 0 : 2]); else Ambiance.souffle(); if (mot && (a || redit(s, mot, tour)) && s.d - h > 2) V.dire(a ? M[mot] : motDe(s, mot, tour), { fond: 1 }); }
-  $('pb').textContent = f && h >= 0 && s.mots !== 0 ? motDe(s, f.p, f.tour).replace(/\.$/, '') + ' ' + f.r : '';
+  $('pb').textContent = f && h >= 0 && s.mots !== 0 ? motDe(s, f.p, f.tour).replace(/,.*|\.$/, '') + ' ' + f.r : '';
 }
 function peindre(dt, cut) {
   const s = L[i], p = s.p || 0, h = el - p, r = Math.ceil(h < 0 ? -h : s.d - h);
