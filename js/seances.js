@@ -214,6 +214,8 @@ const modeles = (d) => { const c = d.toDateString(); if (mods && modsD === c) re
   for (const w of [null, 1, 9, 21, 33, 45, 60]) { const j = w === null ? d : new Date(+Programme.start + ((w - 1) * 7 + 1) * 864e5 + 432e5), L = Object.values(Programme.libre(j)).map((b) => b[1]); Programme.libre(j); L.forEach((b) => Programme.steps(b).forEach(pose)); }
   return mods; };
 // étapes d'une séance, bassin ménagé : un mouvement déconseillé cède sa place à un voisin absent de la séance, ou disparaît
+// 1 : réglage permanent ; une date : option prise pour ce jour-là seulement
+const siLe = (d) => R.si === 1 || (!!R.si && R.si === Programme.iso(d));
 function menager(l, d, ex) {
   if (l.some((s) => s.sib)) return l; const pris = new Set(l.map(cle)), o = [], rem = {}, repos = Programme.enRepos(d) || R.doux, us = (z, s) => { z.us = [...(z.us || [z.u]), ...(s.us || [s.u])]; }; let att = null, change = false;
   const bon = (q, k) => !SI[q] && !ex.has(q) && !(appui(q) && (repos || !appui(k))) && modeles(d)[q];
@@ -237,13 +239,13 @@ function menager(l, d, ex) {
 }
 // premier remplaçant permis, de proche en proche ; on évite celui qui vient d'être fait ou qui arrive juste après
 function choisir(k, s, d, ex, pres) {
-  const repos = Programme.enRepos(d) || R.doux, vu = new Set([k]), file = [...REMP[k]], ok = []; for (let q; (q = file.shift());) { if (vu.has(q)) continue; vu.add(q); file.push(...(REMP[q] || [])); if (!ex.has(q) && !(R.si && SI[q]) && !(appui(q) && (repos || !appui(k))) && modeles(d)[q]) ok.push(q); }
+  const repos = Programme.enRepos(d) || R.doux, vu = new Set([k]), file = [...REMP[k]], ok = []; for (let q; (q = file.shift());) { if (vu.has(q)) continue; vu.add(q); file.push(...(REMP[q] || [])); if (!ex.has(q) && !(siLe(d) && SI[q]) && !(appui(q) && (repos || !appui(k))) && modeles(d)[q]) ok.push(q); }
   return ok.slice(0, 5).find((q) => !pres.includes(q)) || ok[0] || '';
 }
 const modele = (q, s, d) => { const c = cote(s), l = modeles(d)[q], n = (x) => (cote(x) === (c || 'd') ? 4 : 0) + (s.y && x.y === s.y ? 2 : 0) + (x.h === s.h ? 1 : 0); return l.reduce((a, x) => n(x) > n(a) ? x : a, l[0]); };
 // l : étapes ; ex : clés écartées. Deux côtés remplacés par un geste sans côté deviennent une seule étape.
 function remplacer(l, d, ex, avant) {
-  if (R.si) l = menager(l, d, ex); if (!ex.size) return l; const o = []; let pk = cle(avant);
+  if (siLe(d)) l = menager(l, d, ex); if (!ex.size) return l; const o = []; let pk = cle(avant);
   l.forEach((s, j) => { const k = cle(s), q = k && ex.has(k) ? choisir(k, s, d, ex, [pk, cle(l[j + 1])]) : ''; if (!q) { o.push(s); pk = k; return; }
     const m = modele(q, s, d), c = cote(s), z = o.at(-1); if (c === 'g' && !cote(m) && z?.rem && z.src === k && cle(z) === q && z.d + s.d <= 150) { z.d += s.d; z.us = [...(z.us || [z.u]), s.u]; return; }
     const deux = cote(m) && !c, nu = (t) => t && t.replace(/,? (côté|jambe|pied|cuisse) (droite?|gauche)( devant)?/i, '');
