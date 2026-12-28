@@ -123,7 +123,7 @@ const N = {
     e('dehors', 'Retour au calme', 300, 'Ralentis jusqu\'à la fin.')] },
 };
 const ZN = { d: 'Détente', v: 'Visage', c: 'Cheveux', b: 'Ventre', l: 'Lifting' };
-let R = { acu: 20, doux: 0, si: 0, ec: [] };
+let R = { acu: 20, doux: 0, si: 0, ec: [], cote: '' };
 const zone = (d) => Acu.ZJ[d.getDay()];
 const acu = (h, l) => l.map((s) => ({ h, acu: s, n: Acu.nom(s), d: s.d, p: 0, c: Acu.consigne(s), ou: s.w, vue: Acu.info(s), dire: Acu.dire(s), autre: Acu.autre(s), sc: Acu.zonesDites(s), two: s.bi ? 1 : 0 }));
 const prog = (b) => b.flatMap((x) => x.e.map((s, i) => ({ h: 'mouv', bloc: x.t, tete: i ? '' : x.t, ...s })));
@@ -154,17 +154,22 @@ N.ventre = { h: 'pds', t: 'Objectif ventre', d: 'Cardio sans impact, grands musc
 // bassin stable : abdos profonds et fessiers sans charge, d'après le niveau du jour
 X.bassin = { h: 'dos', t: 'Bassin stable', d: 'Abdos profonds et fessiers, tout en douceur', i: 'pont', av: 'Rien ne doit réveiller la douleur : fais un geste plus petit, ou passe-le. Les conseils de ton kiné passent avant l\'application. Une gêne au milieu du bas du dos ne vient pas toujours de l\'articulation sacro-iliaque, plus souvent sensible d\'un seul côté : si elle dure ou revient, fais-la examiner. Demande un avis médical rapidement en cas de fièvre, de chute récente, de douleur qui descend dans une jambe ou de douleur qui réveille la nuit. Appelle les urgences si une jambe perd de la force, si l\'entrejambe s\'engourdit, ou si tu as du mal à uriner ou à te retenir.', f: (d) => {
   const L = Programme.libre(d), ab = [...Programme.steps({ app: 'abdos', p: { r: 'A', prep: 12 } }), ...Programme.steps({ app: 'abdos', p: { r: 'B', prep: 12 } })], ge = Programme.enRepos(d) || R.doux, un = (l, i, n) => l.filter((s) => s.i === i).slice(0, n), J = Programme.steps(L.ja[1]), Q = Programme.steps(L.ps[1]);
-  const l = [...un(ab, 0, 1).map((s) => ({ ...s, d: 60 })), ...un(ab, 2, 1).map((s) => ({ ...s, d: 60 })), ...un(ab, 8, 1).map((s) => ({ ...s, d: 60 })), ...un(J, 23, 1).map((s) => ({ ...s, d: 40 })), ...un(J, 30, 2), ...(ge ? [] : [...un(ab, 1, 1).map((s) => ({ ...s, d: 45 })), ...un(ab, 3, 1).map((s) => ({ ...s, d: 60 }))]), ...un(Q, 12, 1).map((s) => ({ ...s, d: 60 }))];
+  const l = [...un(ab, 0, 1).map((s) => ({ ...s, d: 60 })), ...un(ab, 2, 1).map((s) => ({ ...s, d: 60 })), ...un(ab, 8, 1).map((s) => ({ ...s, d: 60 })), ...un(J, 23, 1).map((s) => ({ ...s, d: 40 })), ...un(J, 30, 2).map((s) => ({ ...s, d: s.d + (R.cote && cote(s) !== R.cote ? 15 : 0) })), ...(ge ? [] : [...un(ab, 1, 1).map((s) => ({ ...s, d: 45 })), ...un(ab, 3, 1).map((s) => ({ ...s, d: 60 }))]), ...un(Q, 12, 1).map((s) => ({ ...s, d: 60 }))];
   return l.map((s) => ({ h: 'dos', ...s, av: /^Change de côté/.test(s.av || '') ? s.av : '' })); } };
 // la même en cinq minutes : respiration, pont, coquillages et repos
 X.bassin_c = { ...X.bassin, t: 'Bassin stable, version courte', d: 'Respiration, pont et fessiers, couché', f: (d) => X.bassin.f(d).filter((s) => /^(Respiration du transverse|Pont$|Coquillage|Repos du psoas)/.test(s.n)) };
+// le creux de la fesse : moitié-moitié, ou plus long du côté sensible, gardé pour la fin
+const fesse = (g, beat) => {
+  const o = { beat, x: 'Garde le poids sur les deux pieds, et les genoux souples.', t: 'Si une sensation descend dans la jambe, déplace les doigts.' }, un = (side, d, p, c) => g('sac_fesse', 'Le creux de la fesse', d, c, { ...o, side, p, y: 'Point VB30, Huantiao, côté ' + (side > 0 ? 'droit' : 'gauche') }), c = 'Pose les doigts dans le creux de la fesse, juste derrière l\'os de la hanche.', s = { g: -1, d: 1 }[R.cote];
+  return s ? [un(-s, 40, 9, c), un(s, 64, 8, s < 0 ? 'Même chose sur le côté gauche.' : 'Change de côté. Côté droit.')] : [g('sac_fesse', 'Le creux de la fesse', 80, c, { ...o, y: 'Point VB30, Huantiao', p: 9, two: 1 })];
+};
 // acupression du bas du dos : gestes montrés sur le personnage, puis points de la jambe déjà dans l'application
 X.z_sacro = { h: 'acu', libre: 1, t: 'Acupression sacro-iliaque', d: 'Reins, sacrum, fesse et jambe, sans forcer', i: 'sacro', av: 'Ces points viennent des essais sur le mal de dos en général, pas sur l\'articulation sacro-iliaque. Dans un petit essai de 67 adultes, la douleur a baissé d\'environ 35 % après six semaines d\'acupression faite soi-même. La pression soulage, mais elle ne remplace pas le renforcement des abdos profonds et des fessiers : garde aussi la séance « Bassin stable ». Appuie dans les muscles, jamais sur la colonne. À éviter pendant une grossesse, sur une peau lésée, en cas de phlébite ou de caillot, d\'os fragiles ou de fracture récente ; demande d\'abord un avis si tu prends un anticoagulant. Demande un avis médical rapidement en cas de fièvre, de chute récente, de douleur qui descend dans une jambe ou qui réveille la nuit. Appelle les urgences si une jambe perd de la force, si la peau s\'endort entre les cuisses, ou si uriner devient difficile.', f: () => {
   const pt = (n) => acu('acu', [Acu.toutes().find((s) => s.n.startsWith(n))]), g = (...x) => ({ h: 'acu', ...e(...x) }), PR = 'Souffle en appuyant, puis inspire en relâchant.', B = [3, 5];
   return [...pt('Respiration'),
     g('sac_reins', 'Le creux des reins', 56, 'Mets-toi debout, genoux souples. Pose les mains à plat sur les reins, le bout des doigts à deux doigts de chaque côté de la colonne.', { y: 'Point V23, Shenshu', p: 13, beat: B, x: PR, t: 'Appuie dans le muscle, jamais sur la colonne.' }),
     g('sac_os', 'Le sacrum', 56, 'Descends les mains sur l\'os plat, tout en bas du dos. Frotte lentement de haut en bas, avec le plat des doigts.', { y: 'Points V31 à V34, Baliao', p: 9, x: 'Reste léger : l\'os est juste sous la peau.', t: 'Cherche une chaleur douce, sans douleur.' }),
-    g('sac_fesse', 'Le creux de la fesse', 80, 'Pose les doigts dans le creux de la fesse, juste derrière l\'os de la hanche.', { y: 'Point VB30, Huantiao', p: 9, two: 1, beat: B, x: 'Garde le poids sur les deux pieds, et les genoux souples.', t: 'Si une sensation descend dans la jambe, déplace les doigts.' }),
+    ...fesse(g, B),
     g('sac_creux', 'Derrière les genoux', 40, 'Assieds-toi, genoux pliés, pieds au sol. Glisse le bout des doigts dans le pli, derrière chaque genou.', { y: 'Point V40, Weizhong', p: 16, beat: B, x: 'Appuie à peine : des vaisseaux et un nerf passent ici.', t: 'Les genoux restent pliés et relâchés.' }),
     g('sac_jambe', 'Le côté de la jambe', 48, 'Pose les doigts sur le côté extérieur de la jambe, dans le creux sous la petite bosse de l\'os, juste en dessous du genou.', { y: 'Point VB34, Yanglingquan', p: 9, beat: B, x: PR }),
     ...pt('RP6'), ...pt('R3'), ...pt('Respiration finale')]; } };

@@ -29,3 +29,5 @@
 @media(max-height:620px) and (min-width:900px){#pt{font-size:48px}#pe{font-size:26px}#pd{font-size:19px}#pk{font-size:17px}}
 @media(min-aspect-ratio:1/1) and (max-height:520px){#pan{width:44vw}#pt{font-size:34px}#pe{font-size:20px}#pd,#pk{font-size:15px}.acu #pa{left:calc(44vw + 10px + (56vw - 10px)/2);width:min(100dvh - 72px,50vw)}}
 @media(max-height:760px) and (max-width:899px) and (max-aspect-ratio:1/1){#pd{font-size:17px}#pk{font-size:16px}}
+
+.sic{margin:12px 0 14px;max-width:62ch}.sic p{margin:0 0 6px}.sic .pil{margin:0;padding:2px 0 8px}.sic .pil button{min-height:44px}
