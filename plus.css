@@ -53,3 +53,11 @@ button,.btn{-webkit-tap-highlight-color:transparent}@media(prefers-reduced-motio
 #list .s .sb,#envie .s .sb{margin-top:auto;padding-top:10px}@media(hover:hover) and (prefers-reduced-motion:no-preference){.sp img{transition:scale .5s cubic-bezier(.2,.7,.2,1)}.s:hover .sp img{scale:1.04}}
 #envie{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}#themes button{height:290px}@media(max-width:760px){#themes button{height:236px}}
 @media(min-width:375px) and (max-width:899px){.pl1{flex-wrap:nowrap;gap:10px}.pl1 button{white-space:nowrap;padding-left:13px;padding-right:13px}}
+
+/* fiche à montrer à un professionnel de santé */
+#ks{border:0;border-radius:26px;padding:0 22px;width:min(720px,100vw);max-width:none;max-height:min(900px,94dvh);background:var(--bg);color:var(--ink);overscroll-behavior:contain}#ks::backdrop{background:#0a1c22a0}#ks header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 12px;background:var(--bg)}#ks header h2{margin:0;font-size:24px}
+#ks .kl{display:block;margin:14px 0 6px;font-weight:600}#kq{width:100%;box-sizing:border-box;font:inherit;font-size:17px;color:inherit;background:var(--card,transparent);border:1px solid var(--line);border-radius:14px;padding:11px 13px;resize:vertical;field-sizing:content;min-height:76px;max-height:40dvh}
+#kc{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}#kc h3{font-size:23px;margin:14px 0 4px}#kc h4{font-size:18px;margin:24px 0 6px}#kc h5{font-size:15px;margin:14px 0 4px}#kc p{margin:6px 0;max-width:none;white-space:pre-line}#kc .tab{max-width:none}#kc .tab div{grid-template-columns:1fr auto;padding:8px 0}#kc .tab b{text-align:right}
+.kc{display:block;width:100%;height:auto;margin:10px 0 2px}.kc path{stroke:var(--line);fill:none}.kc polyline{fill:none;stroke-width:2.2;stroke-linejoin:round}.kc text{font-size:11px;fill:var(--mute)}
+#ks footer{position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:12px 0 calc(16px + env(safe-area-inset-bottom));background:var(--bg)}#km{margin:0;flex:1;font-size:15px;color:var(--mute)}
+@media(max-width:760px){#ks{border-radius:0;width:100vw;height:100dvh;max-height:none;padding-top:env(safe-area-inset-top)}#kb{gap:6px}#kb button{padding-inline:11px;font-size:15px}}
