@@ -410,3 +410,13 @@ Object.assign(POSES.abdos[5], {"S":{"pin":[-2.904,4.611,0.012],"pel":[[-0.807403
 { const T = {"E":{"pel":[[-0.9982,-0.0599,0],[-0.0317,0.5284,0.8484]],"che":[[-0.9917,-0.1289,0],[-0.1238,0.9526,0.2777]],"hea":[[-0.9917,-0.1289,0],[-0.1176,0.9046,-0.4096]]},"M":{"pel":[[-0.9982,-0.0599,0],[-0.0281,0.468,0.8833]],"che":[[-0.9917,-0.1289,0],[-0.1238,0.9526,0.2777]],"hea":[[-0.9917,-0.1289,0],[-0.1136,0.8742,-0.4722]]}}; for (const k in T) Object.assign(POSES.fascias[5][k], T[k]); }
 // gainage de côté vu de trois quarts : l'avant-bras posé au sol se voit, de face il se cachait derrière la main
 for (const i of [5, 11]) Object.assign(POSES.abdos[i].cam, { az: 40, el: 14 }); POSES.abdos[5].cam.at = [.35, 3.2, -1]; POSES.abdos[5].cam.w = 16; Object.assign(POSES.abdos[11].cam, { at: [1.78, 5.6, -1.19], w: 22, h: 19.4 });
+{ // Maha mudra, forme classique : talon contre le périnée, buste penché depuis les hanches, les deux mains tiennent le pied, menton rentré (mains : pra/opt3.js)
+const K=POSES.kurma,J=JSON.parse(JSON.stringify(K[5])),xt=(a)=>{a*=Math.PI/180;return[[Math.sin(a),Math.cos(a),0],[Math.cos(a),-Math.sin(a),0]]};
+const lL={t:[1.95,.55,-.42],k:[.259,.179,-1.01],f:[1,0,.2],u:[0,.35,-1]},lR={t:[8.6,.72,1.1],k:[0,1,.04],f:[.3,1,.12],u:[-1,.3,0]};
+const m=(z)=>z>0?{t:[8.674, 1.896, 2.113],k:[0.293, -0.802, 0.277],f:[0.928, -0.024, -0.04],p:[-0.159, 0.064, -0.869],c:.3,s:.3,q:[-0.015, 0.508, 0.508, 0.508, 0.508, 1.11, 0.471]}:{t:[8.904, 2.206, 0.347],k:[-0.52, -0.544, -1.463],f:[0.46, -0.141, 0.125],p:[-0.242, 0.053, 2.224],c:.3,s:.3,q:[-0.067, 0.1, 0.377, 0.103, 0.101, 1.018, 0.776]};
+const P=(p,c,h,x)=>({hip:[0,1.08,0],pel:xt(p),che:xt(c),hea:xt(h),lL,lR,...x});
+K[40]={...J,cam:{az:40,el:14,at:[3.4,2.9,0],w:17,h:11},props:J.props,q:'S V E M E M E V S',
+S:P(4,2,4,{aL:J.S.aL,aR:{t:[2.9,2.56,1.38],k:[-.6,0,1],f:[1,-.1,0],p:[-.05,-1,0],c:.05}}),
+V:{...J.V},
+E:P(32,60,92,{aL:m(-1),aR:m(1)}),M:P(30,56,88,{aL:m(-1),aR:m(1)})};
+}

@@ -26,7 +26,7 @@ const taille = () => { const w = hote.clientWidth, h = hote.clientHeight, d = Ma
 // posture d'une étape à l'instant h (négatif pendant l'installation)
 const clef = {};
 function cles(lib, n) { return clef[lib + n] ||= (() => { const p = POSES[lib][n]; if (p.k0) { const k = Object.keys(p).filter((x) => /^k\d+$/.test(x)).sort((a, b) => a.slice(1) - b.slice(1)); return { rep: k, pre: ['k0'] }; } const q = p.q.split(' '), a = q.indexOf('E'), b = q.lastIndexOf('E'); return { h: q.slice(a, b + 1), pre: q.slice(0, a + 1) }; })(); }
-const demi = (s) => s.d / 2, cote = (s, h) => s.two && h >= demi(s) ? 1 : 0;
+const demi = (s) => s.mi ?? s.d / 2, cote = (s, h) => s.two && h >= demi(s) ? 1 : 0;
 function souffle(s, h) { // souffle : b de 0 (vide) à 1 (plein) et phase
   if (!s.beat) return null; const [o, n] = s.beat, c = o + n, t = Math.max(0, h) % c, tour = Math.floor(Math.max(0, h) / c);
   if (s.lib) return t < o ? { b: 1 - ez(t / o), p: 'out', tour, r: Math.ceil(o - t) } : { b: ez((t - o) / n), p: 'in', tour, r: Math.ceil(c - t) };
@@ -67,7 +67,7 @@ function aller(n, net) {
   if (a) { Acu.montrer(s.acu); const v = s.vue; $('fi').innerHTML = [['Où', v.l], ['Pression', v.p], ['Effet recherché', v.e], ['Outil', v.o]].filter((x) => x[1]).map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join(''); }
   if (L[i + 1]?.acu) Acu.preparer(L[i + 1].acu); if (L[i + 1]) V.prete(textes(L[i + 1]));
   $('qd').hidden = a || !!s.prep || !W?.vuC?.(s);
-  $('pz1').hidden = !autre?.peut(s); choix(false); if (n) { Plus.recadrer(); } $('prc').hidden = true;
+  $('p30').hidden = true; $('pz1').hidden = !autre?.peut(s); choix(false); if (n) { Plus.recadrer(); } $('prc').hidden = true;
   recaler(); mg = null; if (a) tailleActe(); { const cut = net || !n || !!L[n - 1].acu || L[n - 1].h !== s.h; peindre(cut ? 0 : 1e-6, cut); } // un pas nul figerait d'un coup le cercle, la caméra, le regard et la sphère
 }
 // « Pas celui-ci » : la séance attend, puis continue avec le remplaçant ; les étapes déjà faites ne changent pas
@@ -87,7 +87,7 @@ function partition() {
   L.forEach((s, k) => { de.push(a); const p = s.p || 0, z = a + p, d = s.d, q = s.acu, dit = (t, dire, f) => { if (dire && dire.length) ev.push({ t, dire, ...(f ? { fin: f } : {}) }); }, son = (t, q) => { if (bips) ev.push({ t, son: q }); };
     dit(a + .1, textes(s).join(' ')); if (s.pas) { let q = -1; for (let t = 0; t < p; t += .25) { const j = pasA(s, t)[0]; if (j !== q) { q = j; dit(a + t + .2, s.pas[j]); } } }
     if (!s.prep) { if (p) { son(z, 'gong'); dit(z + .1, s.dk || s.k || (s.calm || p < 7 ? '' : M.go)); }
-      if (s.two) { son(z + d / 2, 'gong'); dit(z + d / 2 + .1, s.autre?.length ? s.autre.join(' ') : M.autre); }
+      if (s.two) { son(z + demi(s), 'gong'); dit(z + demi(s) + .1, s.autre?.length ? s.autre.join(' ') : M.autre); }
       if (s.x) dit(z + d * .2, s.x, z + d * .42); if (s.t) dit(z + d * .46, s.t, z + d * .7);
       if (q) { // acupression : zones et étapes à voix haute, puis le souffle avec sa retenue
         if (q.sc) q.sc.forEach((x, j) => dit(z + (j ? j / q.sc.length * d : 8), x)); else if (q.m === 'mass' && q.L) s.sc.slice(1).forEach((x, j) => dit(z + (j + 1) * d / 3, x));
@@ -95,8 +95,8 @@ function partition() {
       if (s.sc && s.mv) s.sc.forEach((x, j) => dit(z + Math.max(j ? 0 : 6, j / s.sc.length * d), x, z + (j + 1) / s.sc.length * d));
       if (!q && !s.calm && d >= 25) dit(z + d - 10.4, M.dix, z + d - 8);
       const s2 = s.mv && Monde.MV[s.mv]?.lib ? { ...s, lib: 1 } : s, c = s.beat && s.beat[0] + s.beat[1]; let ph = '';
-      if (c) for (let h = 0; h < d; h += .1) { const f = souffle(s2, h + .001); if (f.p === ph) continue; ph = f.p; ev.push({ t: z + h, up: ph === 'in', r: f.r }); if ((f.tour < 3 || f.tour % 4 === 0) && d - h > 2) dit(z + h + .02, M[ph], z + h + 1); }
-      for (const f of s.two ? [d / 2, d] : [d]) for (const x of [3, 2, 1]) son(z + f - x, 'bip'); }
+      if (c) for (let h = 0; h < d; h += .1) { const f = souffle(s2, h + .001); if (f.p === ph) continue; ph = f.p; ev.push({ t: z + h, up: ph === 'in', r: f.r }); if (redit(s, ph, f.tour) && d - h > 2) dit(z + h + .02, motDe(s, ph, f.tour), z + h + 1); }
+      for (const f of s.two ? [demi(s), d] : [d]) for (const x of [3, 2, 1]) son(z + f - x, 'bip'); }
     a += duree(s); if (k === fin) { son(a, 'gong'); dit(a + .2, M.fin); } });
   return { ev: ev.map((e) => Array.isArray(e.dire) ? { ...e, dire: e.dire.join(' ') } : e), de, T: a + 9 };
 }
@@ -125,9 +125,13 @@ function ouvrirVeille() {
 function commandes() { const m = navigator.mediaSession; if (!m) return; try { m.metadata = new MediaMetadata({ title: titre, artist: 'Ma santé', artwork: [{ src: 'icones/512.png', sizes: '512x512', type: 'image/png' }] }); for (const [k, f] of [['play', () => jouer(true)], ['pause', () => jouer(false)], ['nexttrack', () => { suivant(); }], ['previoustrack', () => $('p0').click()]]) m.setActionHandler(k, () => { if (ouvert && !fini) f(); }); } catch {} }
 // la séance a continué sans l'écran : on la remet où en est le son
 function avancer(q, garder = () => true) { while (q > 0) { const s = L[i], x = Math.min(q, duree(s) - el); el += x; tps += x; q -= x; tout[i] = Math.min(duree(s), (tout[i] || 0) + x); vecu[i] = Math.min(s.d, (vecu[i] || 0) + Math.max(0, Math.min(x, el - (s.p || 0)))); if (el < duree(s) - .01) break; if (i + 1 >= L.length) { terminer(); return; } A.suit = true; aller(i + 1, true); A.suit = false; if (!garder(L[i])) break; } dits.debut = 1; last = performance.now(); }
-$('pz1').onclick = () => { marchait = run; jouer(false); choix(true); };
+// « + 30 s » : l'étape dure plus longtemps ; si elle a deux côtés, le premier allongé allonge aussi le second
+const plus30 = () => { const s = L[i], h = el - (s?.p || 0); if (!s || s.acu || s.prep || h < 0 || s.d >= 1200) return; const m = demi(s), un = s.two && h < m; L[i] = { ...s, d: s.d + (un ? 60 : 30), ...(s.two ? { mi: un ? m + 30 : m } : {}) }; dits.dix = 0; bipN = -1; sec = -1; $('ps').children[i].style.flex = duree(L[i]); if (A.el && Veille.possible(L)) refaireVeille(); peindre(1e-6); };
+$('p30').onclick = plus30; $('pz1').onclick = () => { marchait = run; jouer(false); choix(true); };
 $('pz2').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const x = b.dataset.x; choix(false); mg = null; if (x) { L = [...L.slice(0, i), ...autre.faire(L.slice(i), L[i - 1], x === 't')]; vecu.length = tout.length = Math.min(vecu.length, i); avecB = bouteilles(L); refaireVeille(); aller(i); } if (marchait || x) jouer(true); $('pp').focus({ focusVisible: false, preventScroll: true }); };
 const bouteilles = (l) => l.some((s) => s.lib === 'bras' && POSES.bras[s.i].w && !s.sansB);
+// le mot du souffle : « Inspire » et « Expire », ou ceux de l'étape (narines alternées, bourdon) ; dit aux premiers souffles, puis de temps en temps
+const motDe = (s, p, n) => s.mots?.[p] ? s.mots[p][n % s.mots[p].length] : M[p], redit = (s, p, n) => s.mots !== 0 && (n < (s.tj ? 6 : 3) || n % 4 === 0 || s.tj && p === 'in');
 const textes = (s) => s.dire || [s.tete, s.av, s.n, /^Tour/.test(s.y || '') ? s.y : '', s.pas ? '' : s.p ? s.c : [s.c, s.k].filter(Boolean).join(' ')].filter(Boolean);
 const dire = (k, l, o) => { if (dits[k] || !l || !l.length) return; if (V.dire(l, o) || !o?.fond || !V.active()) dits[k] = 1; };
 function voix(s, h) {
@@ -146,12 +150,12 @@ function voix(s, h) {
   }
   const f = a ? null : souffle(s.mv && Monde.MV[s.mv]?.lib ? { ...s, lib: 1 } : s, h); let mot = f && f.p, tour = f ? f.tour : tours;
   if (a && s.acu.m === 'breath') { const c = $('cue').textContent; mot = /^Inspire/.test(c) ? 'in' : /^Expire/.test(c) ? 'out' : /^Retiens/.test(c) ? 'ret' : ''; if (mot === 'in' && phase !== 'in') tours++; }
-  if (mot !== phase) { phase = mot; if (mot === 'in' || mot === 'out') Ambiance.souffle(mot === 'in', f ? f.r : (s.acu.br || [4, 0, 6])[mot === 'in' ? 0 : 2]); else Ambiance.souffle(); if (mot && (tour < 3 || tour % 4 === 0 || a) && s.d - h > 2) V.dire(M[mot], { fond: 1 }); }
-  $('pb').textContent = f && h >= 0 ? (f.p === 'in' ? 'Inspire ' : 'Expire ') + f.r : '';
+  if (mot !== phase) { phase = mot; if (mot === 'in' || mot === 'out') Ambiance.souffle(mot === 'in', f ? f.r : (s.acu.br || [4, 0, 6])[mot === 'in' ? 0 : 2]); else Ambiance.souffle(); if (mot && (a || redit(s, mot, tour)) && s.d - h > 2) V.dire(a ? M[mot] : motDe(s, mot, tour), { fond: 1 }); }
+  $('pb').textContent = f && h >= 0 && s.mots !== 0 ? motDe(s, f.p, f.tour).replace(/\.$/, '') + ' ' + f.r : '';
 }
 function peindre(dt, cut) {
   const s = L[i], p = s.p || 0, h = el - p, r = Math.ceil(h < 0 ? -h : s.d - h);
-  if (r !== sec) { sec = r; if (run && r % 10 === 0) noter(); $('pt').textContent = Math.floor(Math.max(0, r) / 60) + ':' + String(Math.max(0, r) % 60).padStart(2, '0'); $('pi').textContent = h < 0 ? (s.prep ? 'Avant de commencer' : 'Installe-toi') : ''; const reste = Math.max(1, Math.round((L.slice(i).reduce((a, x) => a + duree(x), 0) - el) / 60)); $('pr').textContent = `${i + 1} sur ${L.length} · ${reste} min${poids && L.some((x) => Seances.met(x) > 1) ? ' · ' + Math.round(calories()) + ' kcal' : ''}`; }
+  if (r !== sec) { sec = r; if (run && r % 10 === 0) noter(); $('pt').textContent = Math.floor(Math.max(0, r) / 60) + ':' + String(Math.max(0, r) % 60).padStart(2, '0'); { const v = h < 0 || !!s.acu || !!s.prep || s.d >= 1200; if ($('p30').hidden !== v) $('p30').hidden = v; } $('pi').textContent = h < 0 ? (s.prep ? 'Avant de commencer' : 'Installe-toi') : ''; const reste = Math.max(1, Math.round((L.slice(i).reduce((a, x) => a + duree(x), 0) - el) / 60)); $('pr').textContent = `${i + 1} sur ${L.length} · ${reste} min${poids && L.some((x) => Seances.met(x) > 1) ? ' · ' + Math.round(calories()) + ' kcal' : ''}`; }
   $('ps').children[i].firstChild.style.transform = `scaleX(${cl(el / duree(s))})`;
   if (s.acu) { Acu.image(performance.now() / 1000, Math.max(0, h), run || el > 0); return; }
   mg ||= marges(); const gl = `${innerWidth}x${innerHeight}${large.matches}`; // le panneau change de hauteur d'une étape à l'autre : l'image glisse vers son nouveau cadre au lieu de sauter
@@ -166,11 +170,12 @@ function pas(now) {
 }
 function suivant(auto) { if (i + 1 < L.length) { A.suit = !!auto; aller(i + 1); A.suit = false; if (!auto && !run) jouer(true); } else terminer(); }
 // cercle doré du souffle : respirations, postures de repos et longues tenues au sol, quand le souffle est le guide
-const CERCLE = /^(kurma(0|14|28)|fascias(2|12|16)|abdos7|scan|repos|hausser)$/, cercle = (s) => s.mv !== 'mur' && (s.beat && s.mv && s.calm) || CERCLE.test(s.mv || s.lib + s.i) ? 1 : 0;
+const CERCLE = /^(kurma(0|14|28)|fascias(2|12|16)|abdos7|scan|repos|hausser|arbre|tailleur)$/, cercle = (s) => s.mv !== 'mur' && s.mv !== 'paumes' && (s.beat && s.mv && s.calm) || CERCLE.test(s.mv || s.lib + s.i) ? 1 : 0;
 let tf = 0; const fond = (dt) => { tf += dt; image({ h: L.at(-1).h, mv: 'souffle', d: 999, beat: [6, 4] }, tf, dt, { halo: .8, bas: large.matches ? 0 : hote.clientHeight * .45, gauche: large.matches ? hote.clientWidth * .45 : 0, haut: 60 }); };
 // séances pratiquées pour de vrai : au moins la moitié du temps d'exercice, sans compter l'installation ni les étapes sautées
 const PART = .5, faites = () => { const t = {}; L.forEach((s, k) => { const q = t[s.sid] ||= [0, 0]; q[0] += vecu[k] || 0; q[1] += s.d; }); return Object.keys(t).filter((k) => t[k][0] >= PART * t[k][1]); };
-function terminer() { if (fini) return; fini = true; surNote(null); run = false; if (!A.actif) finVeille(); V.taire(); V.pause(false); Ambiance.stop(4); V.gong(); V.dire(M.fin); eveil(false); tf = 0; $('pl').classList.remove('acu'); $('pl').classList.add('fini'); surFin({ faites: faites(), min: Math.round(tps / 60), etapes: L.length, genoux: L.some((s) => /mouv|pds|ene/.test(s.h)), dos: L.some((s) => /mouv|pds|ene|dos/.test(s.h)) }); $('px2').focus(); }
+function terminer() { if (fini) return; fini = true; surNote(null); run = false; if (!A.actif) finVeille(); V.taire(); V.pause(false); Ambiance.stop(4); V.gong(); V.dire(M.fin); eveil(false); tf = 0; $('pl').classList.remove('acu'); $('pl').classList.add('fini'); surFin({ faites: faites(), min: Math.round(tps / 60), etapes: L.length, genoux: L.some((s) => /mouv|pds|ene/.test(s.h)), dos: L.some((s) => /mouv|pds|ene|dos/.test(s.h)) }); $('px2').focus({ preventScroll: true }); $('pz').scrollTop = 0; longue(); }
+const longue = () => $('pz').classList.toggle('long', $('pz').scrollHeight > $('pz').clientHeight + 2); { const o = new ResizeObserver(longue); o.observe($('pz')); for (const x of $('pz').children) o.observe(x); }
 async function eveil(v) { try { if (v && !verrou) { verrou = await navigator.wakeLock?.request('screen'); verrou?.addEventListener('release', () => { verrou = null; }); } else if (!v && verrou) { verrou.release(); verrou = null; } } catch { verrou = null; } }
 function jouer(v) { run = v; if (!v) noter(); $('pl').classList.toggle('stop', !v); $('pp').textContent = v ? 'Pause' : 'Reprendre'; V.pause(!v); if (A.actif) { if (v) { recaler(); A.el.play().catch(() => direct()); } else A.el.pause(); } else if (v && Veille.mobile && A.url) relayer(); if (navigator.mediaSession && A.el) navigator.mediaSession.playbackState = v ? 'playing' : 'paused'; eveil(v); last = performance.now(); }
 function ouvrir(t, l, o) { vit = null; V.ctx(); titre = t; L = l; avecB = bouteilles(l); l.forEach((s, i) => { const a = l[i - 1]; if (a && s.lib && a.lib === s.lib && a.i === s.i && (a.side || 1) === (s.side || 1) && !s.two && !s.pas && s.p >= 7) s.souffle = 1; }); // la même posture deux fois de suite : on redescend, on souffle, on remonte
