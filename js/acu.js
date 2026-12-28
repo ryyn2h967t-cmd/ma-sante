@@ -310,5 +310,7 @@ return {
   preparer: (s) => preStep(s),
   image(t, e, r) { el = e; run = r; if (key != '0-' + side(S[0])) draw(); anim(t); },
   cote: () => side(S[0]),
+  // inspirations, retenues et expirations d'une étape de respiration : [{ t, m, r }], pour la piste de l'écran éteint
+  souffles(s) { const B = s.br || [4, 0, 6], C = B[0] + B[1] + B[2], o = []; for (let c = s.nb ? s.ld : 0; c < s.d - .05 && !(s.nb && bOut(s, c)); c += C) for (const [t, m, r] of [[0, 'in', B[0]], [B[0], 'ret', B[1]], [B[0] + B[1], 'out', B[2]]]) if (r && c + t < s.d) o.push({ t: c + t, m, r: Math.min(r, s.d - c - t) }); return o; },
 };
 })();

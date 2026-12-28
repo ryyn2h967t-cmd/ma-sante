@@ -75,7 +75,7 @@ let marchait = false;
 function choix(v) { $('pan').classList.toggle('choix', v); $('pz2').hidden = !v; if (!v) return;
   const q = L.slice(i), n = autre.voir(q, L[i - 1]); $('pz2').innerHTML = `<p>À la place : ${n}</p><div><button data-x="j">Aujourd'hui seulement</button><button data-x="t">À chaque séance</button><button data-x="">Garder celui-ci</button></div>`; $('pz2').querySelector('button').focus({ preventScroll: true }); mg = null; }
 // ---------- Écran éteint ----------
-// Les séances de souffle, de méditation et de nuit ont une piste sonore complète, fabriquée au début de la séance.
+// Les séances de souffle, de méditation, de nuit, d'acupression et de drainage ont une piste sonore complète, fabriquée au début de la séance.
 // Sur l'iPhone, elle remplace le son en direct dès qu'elle est prête : le téléphone n'accepte pas de lancer un son une fois verrouillé.
 // Sur le Mac, elle prend le relais seulement quand la fenêtre est cachée. La séance suit alors l'horloge de la piste.
 const A = { el: null, url: '', de: null, p0: null, actif: false, tour: 0, att: 0, fond: true };
@@ -84,13 +84,16 @@ function recaler(force) { if (A.actif && !A.suit && (force || Math.abs(A.el.curr
 // paroles, gongs et souffles de toute la séance, aux mêmes instants que pendant la séance à l'écran
 function partition() {
   const ev = [], fin = L.length - 1; let a = 0; const de = [];
-  L.forEach((s, k) => { de.push(a); const p = s.p || 0, z = a + p, d = s.d, dit = (t, dire, f) => { if (dire && dire.length) ev.push({ t, dire, ...(f ? { fin: f } : {}) }); }, son = (t, q) => { if (bips) ev.push({ t, son: q }); };
+  L.forEach((s, k) => { de.push(a); const p = s.p || 0, z = a + p, d = s.d, q = s.acu, dit = (t, dire, f) => { if (dire && dire.length) ev.push({ t, dire, ...(f ? { fin: f } : {}) }); }, son = (t, q) => { if (bips) ev.push({ t, son: q }); };
     dit(a + .1, textes(s).join(' ')); if (s.pas) { let q = -1; for (let t = 0; t < p; t += .25) { const j = pasA(s, t)[0]; if (j !== q) { q = j; dit(a + t + .2, s.pas[j]); } } }
     if (!s.prep) { if (p) { son(z, 'gong'); dit(z + .1, s.dk || s.k || (s.calm || p < 7 ? '' : M.go)); }
       if (s.two) { son(z + d / 2, 'gong'); dit(z + d / 2 + .1, s.autre?.length ? s.autre.join(' ') : M.autre); }
       if (s.x) dit(z + d * .2, s.x, z + d * .42); if (s.t) dit(z + d * .46, s.t, z + d * .7);
+      if (q) { // acupression : zones et étapes à voix haute, puis le souffle avec sa retenue
+        if (q.sc) q.sc.forEach((x, j) => dit(z + (j ? j / q.sc.length * d : 8), x)); else if (q.m === 'mass' && q.L) s.sc.slice(1).forEach((x, j) => dit(z + (j + 1) * d / 3, x));
+        if (q.m === 'breath' && !q.free) for (const e of Acu.souffles(q)) { if (e.m !== 'ret') ev.push({ t: z + e.t, up: e.m === 'in', r: e.r }); if (d - e.t > 2) dit(z + e.t + .02, M[e.m], z + e.t + 1); } }
       if (s.sc && s.mv) s.sc.forEach((x, j) => dit(z + Math.max(j ? 0 : 6, j / s.sc.length * d), x, z + (j + 1) / s.sc.length * d));
-      if (!s.calm && d >= 25) dit(z + d - 10.4, M.dix, z + d - 8);
+      if (!q && !s.calm && d >= 25) dit(z + d - 10.4, M.dix, z + d - 8);
       const s2 = s.mv && Monde.MV[s.mv]?.lib ? { ...s, lib: 1 } : s, c = s.beat && s.beat[0] + s.beat[1]; let ph = '';
       if (c) for (let h = 0; h < d; h += .1) { const f = souffle(s2, h + .001); if (f.p === ph) continue; ph = f.p; ev.push({ t: z + h, up: ph === 'in', r: f.r }); if ((f.tour < 3 || f.tour % 4 === 0) && d - h > 2) dit(z + h + .02, M[ph], z + h + 1); }
       for (const f of s.two ? [d / 2, d] : [d]) for (const x of [3, 2, 1]) son(z + f - x, 'bip'); }
