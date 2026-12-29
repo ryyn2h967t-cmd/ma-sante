@@ -32,3 +32,8 @@
 
 .sic{margin:12px 0 14px;max-width:62ch}.sic p{margin:0 0 6px}.sic .pil{margin:0;padding:2px 0 8px}.sic .pil button{min-height:44px}
 @media(max-width:340px){.lgo img{width:58px;height:50px}.lgo{gap:10px}}
+
+/* mudra du jour et fiche d'un mudra */
+#mudj{grid-template-columns:minmax(150px,240px) 1fr;gap:6px 22px;align-items:center;justify-items:stretch}#mudj img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#f3c3d3}#mudj>div{display:grid;gap:8px;justify-items:start}#mudj .muj{color:var(--mute);font-weight:700}#mudj .lien{padding:0 6px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--mute)}#mudj .rpr{align-items:center}
+@media(max-width:560px){#mudj{grid-template-columns:1fr}#mudj img{aspect-ratio:16/10}}
+.muf{display:grid;gap:10px}.mus{font-weight:700;font-size:18px}.muv{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.muv li{border-radius:20px;padding:7px 14px;font-weight:600;background:#f3c3d3;color:#3a1220}.muf a{color:inherit}

@@ -1,7 +1,7 @@
 // Fiche d'une séance avant de la lancer, liste des étapes, vue à tourner au doigt et fin de séance.
 window.Plus = (() => {
 const $ = (i) => document.getElementById(i), T = Seances.T, S = Seances.S, calme = matchMedia('(prefers-reduced-motion:reduce)');
-const lieu = (k) => ({ dra: 'acu', dos: 'str', pra: 'mouv' })[k] || k, ec = (t) => String(t).replace(/[&<]/g, (c) => c === '&' ? '&amp;' : '&lt;');
+const lieu = (k) => ({ dra: 'acu', dos: 'str', pra: 'mouv', mud: 'str' })[k] || k, ec = (t) => String(t).replace(/[&<]/g, (c) => c === '&' ? '&amp;' : '&lt;');
 const temps = (s) => { s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return m ? r ? `${m} min ${String(r).padStart(2, '0')}` : m + ' min' : r + ' s'; };
 const dlg = (id, html) => { const d = document.createElement('dialog'); d.id = id; d.className = 'feuille'; d.innerHTML = html; document.body.append(d); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); return d; };
 
@@ -16,7 +16,7 @@ function fiche({ titre, ids, l, kg, go }) {
   F.querySelector('.fi-c').innerHTML = `<h2 id="fdt">${ec(titre)}</h2><p class="mute">${ids.length > 1 ? ids.map((k) => ec(Seances.nom(k))).join(', puis ') : ec(s.d)}</p>
 <dl class="chif"><div><dd>${Math.max(1, Math.round(tot / 60))}</dd><dt>minutes</dt></div><div><dd>${l.filter((x) => !x.prep).length}</dd><dt>étapes</dt></div>${kc ? `<div><dd>${kc}</dd><dt>kcal environ</dt></div>` : ''}</dl>
 ${Seances.bouteilles(l) ? '<p class="mat">À préparer : deux bouteilles d\'eau et une table</p>' : ''}${av.map((x) => `<details class="avis"><summary>À lire avant</summary><p>${x}</p></details>`).join('')}
-${ids.some((k) => /^bassin|^z_sacro/.test(k)) && window.sicH ? sicH() : ''}<label class="fds"><span>Fond sonore</span><select>${Object.entries(Ambiance.SONS).map(([k, n]) => `<option value="${k}"${k === Ambiance.get().son ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+${ids.length === 1 && s.mu ? Mudras.fiche(ids[0]) : ''}${ids.some((k) => /^bassin|^z_sacro/.test(k)) && window.sicH ? sicH() : ''}<label class="fds"><span>Fond sonore</span><select>${Object.entries(Ambiance.SONS).map(([k, n]) => `<option value="${k}"${k === Ambiance.get().son ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
 <h3>Déroulé</h3><ol class="der">${q.map((x) => { const t = x.b && x.b !== b && q.some((y) => y.b !== x.b) ? `<li class="blo">${ec(x.b)}</li>` : ''; b = x.b; return `${t}<li><span>${ec(x.n)}${x.x > 1 ? `<small>en ${x.x} fois</small>` : ''}</span><em>${temps(x.d)}</em></li>`; }).join('')}</ol>`;
   F.querySelector('.fds select').onchange = (e) => { const son = e.target.value; Voix.ctx(); window.suite ? suite.son({ son }) : Ambiance.regler({ son }); Ambiance.essai(); };
   parti = false; F.querySelector('.btn').onclick = () => { parti = true; Ambiance.stop(.2); F.close(); go(); }; F.querySelector('.fi-c').scrollTop = 0; if (!F.open) F.showModal(); F.scrollTop = 0; F.querySelector('.btn').focus({ focusVisible: false, preventScroll: true });

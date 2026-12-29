@@ -36,7 +36,7 @@ const PAL = [['mains', 'Mains à plat au sol en flexion debout, genoux longs san
 const PHN = Programme.noms;
 let nbPhotos = 0;
 const BAD = [['prem', 'Première séance', 'Le plus dur est fait', (x) => x.n >= 1], ['s7', '7 jours d\'affilée', 'Une semaine entière', (x) => x.b >= 7], ['s30', '30 jours d\'affilée', 'Un mois entier', (x) => x.b >= 30], ['s100', '100 jours d\'affilée', 'L\'habitude est prise', (x) => x.b >= 100],
-  ['n50', '50 séances', 'Toutes thématiques', (x) => x.n >= 50], ['n150', '150 séances', 'Toutes thématiques', (x) => x.n >= 150], ['n300', '300 séances', 'Toutes thématiques', (x) => x.n >= 300], ['tour', 'Tour complet', 'Une séance dans chaque thématique', (x) => Object.keys(T).every((h) => /dos|pra/.test(h) || x.h[h])],
+  ['n50', '50 séances', 'Toutes thématiques', (x) => x.n >= 50], ['n150', '150 séances', 'Toutes thématiques', (x) => x.n >= 150], ['n300', '300 séances', 'Toutes thématiques', (x) => x.n >= 300], ['tour', 'Tour complet', 'Une séance dans chaque thématique', (x) => Object.keys(T).every((h) => /dos|pra|mud/.test(h) || x.h[h])],
   ['nuit', 'Nuits préparées', '10 séances de sommeil', (x) => x.h.som >= 10], ['calme', 'Souffle posé', '10 séances contre le stress', (x) => x.h.str >= 10], ['a30', 'Mains expertes', '30 séances d\'acupression', (x) => x.h.acu >= 30], ['bilan', 'Point de départ', 'Tes premières mesures', () => Object.values(P.t).some((t) => Object.keys(t).length)], ['photo', 'Première photo', 'Ton repère en image', () => nbPhotos > 0],
   ...PHN.map((n, i) => ['ph' + (i + 1), 'Phase ' + (i + 1) + ' terminée', n[0].toUpperCase() + n.slice(1) + ', 24 séances ou plus', () => { const a = plus(START, i * 84), z = plus(a, 83); return aj() > z && jours().filter((d) => d >= a && d <= z && faites(d).includes('kurma')).length >= 24; }]),
   ...PAL.map(([k, t, d]) => ['c-' + k, 'Palier : ' + d, t, () => !!P.paliers[k]])];
@@ -69,7 +69,7 @@ function periode(p) {
   r.pm = pd.length ? pd.at(-1)[1] : null; return r;
 }
 const NOTES = [['som', 'Sommeil', 5, 1], ['str', 'Calme', 5, 1], ['ene', 'Énergie', 5, 1], ['dig', 'Digestion', 5, 1], ['gen', 'Genoux', 10, -1], ['sac', 'Bas du dos', 10, -1]];
-const COURTE = { mouv: 'm_kA', acu: 'z_calme', dra: 'drain', som: 'dodo', str: 'pause', pra: 'p_nadi', dos: 'ecran', ene: 'mou', pds: 'card' };
+const COURTE = { mouv: 'm_kA', acu: 'z_calme', dra: 'drain', som: 'dodo', str: 'pause', pra: 'p_nadi', mud: 'mu_gyan', dos: 'ecran', ene: 'mou', pds: 'card' };
 // ce qu'il faut rattraper : au plus quatre pistes, les genoux d'abord
 function rattraper(r, p) {
   const o = [], g = moy(r.n.gen), dur = g != null && g >= 4, vu = new Set(), add = (t, x, id) => { if (id && vu.has(id)) return; if (id) vu.add(id); o.push([t, x, id]); };

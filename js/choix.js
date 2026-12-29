@@ -7,7 +7,8 @@ const RANGS = {
   acu: [['Chaque jour', ['acup', 'z_matin']], ['Visage et cheveux', ['z_v', 'z_l', 'z_c']], ['Ventre et digestion', ['z_b', 'z_transit']], ['Dos', ['z_sacro']], ['Détente', ['z_d', 'z_calme']], ['Gua sha', ['g_express', 'z_gua', 'g_gonfle', 'g_machoire', 'g_bajoues', 'g_yeux', 'g_nuque', 'g_bras', 'g_coucher']]],
   mouv: [['Ton programme', ['kurma', 'm_kA', 'm_kB']], ['Souplesse et fascias', ['m_fA', 'm_fB', 'm_ps', 'm_is']], ['Force', ['m_ab', 'm_po', 'm_ja', 'm_br']], ['Genoux', ['genoux']], ['Automassage', ['m_ba']]],
   str: [['Souffle', ['pause', 'coh']], ['Méditations de qi gong', ['os', 'sourire', 'arbre']], ['Visualisation', ['sphere']], ['Relâcher', ['epa']]],
-  pra: [['Pour se poser', ['p_ventre', 'p_nadi', 'p_ujj', 'p_bhra']], ['Pour se réveiller', ['p_kapa']], ['Posture et souffle', ['p_maha']], ['Séance longue', ['p_tour']]]
+  pra: [['Pour se poser', ['p_ventre', 'p_nadi', 'p_ujj', 'p_bhra']], ['Pour se réveiller', ['p_kapa']], ['Posture et souffle', ['p_maha']], ['Séance longue', ['p_tour']]],
+  mud: [['Calme et méditation', ['mu_gyan', 'mu_dhyana', 'mu_vayu']], ['Énergie et stabilité', ['mu_prana', 'mu_surya', 'mu_prithvi', 'mu_ganesha']], ['Cœur et clarté', ['mu_anjali', 'mu_padma', 'mu_hakini']], ['Équilibre du corps', ['mu_varun', 'mu_apana', 'mu_shunya']], ['Enchaînements', ['mu_matin', 'mu_soir']]]
 };
 // les mots que l'on tape sans qu'ils soient dans le nom de la séance
 const MOTS = {
@@ -20,7 +21,7 @@ const MOTS = {
 const DETAIL = { m_kA: 'Vers la posture de la tortue, assis et penché', m_kB: 'Vers la posture de la tortue, hanches ouvertes', m_fA: 'Étirements longs des grandes lignes du corps', m_fB: 'Étirements longs, suite des grandes lignes', m_ps: 'Avant des hanches, après être resté assis', m_ab: 'Transverse, gainage et dos stable', m_br: 'Biceps, épaules et dos, avec deux bouteilles', m_ja: 'Fessiers, côté des hanches et mollets', m_po: 'Fessiers et arrière des cuisses', m_is: 'Avec une sangle, sans tirer sur le genou', m_ba: 'Dos, fessiers et pieds, avec une balle' }, dit = (id) => id === 'kurma' ? api.blocs() : DETAIL[id] || S[id].d;
 const VIDES = new Set('de du des d la le les l un une au aux a en et pour mon ma mes mal avoir j ai seance seances'.split(' ')), racine = (w) => w.length > 4 ? w.replace(/(s|x|es)$/, '') : w;
 let index = null, lieuJ = '';
-function table() { const j = new Date().toDateString(); if (index && lieuJ === j) return index; lieuJ = j; index = Object.keys(S).map((id) => ({ id, n: ' ' + plat(Seances.nom(id)), m: ' ' + plat(MOTS[id] || '') + ' ' + plat((DETAIL[id] || '') + ' ' + S[id].d) + ' ' + plat(T[S[id].h].t) + (S[id].gs ? ' gua sha' : ''), e: ' ' + plat([...new Set(Seances.etapes(id).filter((x) => !x.prep).map((x) => x.n))].join(' ')) })); return index; }
+function table() { const j = new Date().toDateString(); if (index && lieuJ === j) return index; lieuJ = j; index = Object.keys(S).map((id) => ({ id, n: ' ' + plat(Seances.nom(id)), m: ' ' + plat(MOTS[id] || S[id].mots || '') + ' ' + plat((DETAIL[id] || '') + ' ' + S[id].d) + ' ' + plat(T[S[id].h].t) + (S[id].gs ? ' gua sha' : ''), e: ' ' + plat([...new Set(Seances.etapes(id).filter((x) => !x.prep).map((x) => x.n))].join(' ')) })); return index; }
 const mots = (q) => { const l = plat(q).split(' ').filter(Boolean), u = l.filter((w) => !VIDES.has(w)); return (u.length ? u : l.length > 1 ? l : l.filter((w) => w.length > 1)).map(racine); };
 // séances qui répondent à tous les mots : par le nom d'abord, puis par le besoin ; les étapes seulement si rien d'autre ne convient
 function chercher(q) { const w = mots(q); if (!w.length) return [];

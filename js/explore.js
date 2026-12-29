@@ -14,7 +14,7 @@ const noms = (l) => l.map((k) => Z[k][0]);
 
 // ---------- Suivi : ton corps ----------
 let jours = 7, choix = ''; const boite = document.createElement('div'); boite.className = 'vit'; boite.id = 'vcorps';
-function temps(api, n) { const t = Object.fromEntries(Object.keys(Z).map((k) => [k, 0])), d0 = api.day0(api.aj()); for (let k = 0; k < n; k++) { const d = new Date(d0); d.setDate(d.getDate() - k); for (const id of new Set(api.done()[api.iso(d)] || [])) if (S[id] && !/acu|dra|som|pra/.test(S[id].h)) for (const e of Seances.etapes(id, d)) for (const z of zonesDe(e)) t[z] += e.d; } return t; }
+function temps(api, n) { const t = Object.fromEntries(Object.keys(Z).map((k) => [k, 0])), d0 = api.day0(api.aj()); for (let k = 0; k < n; k++) { const d = new Date(d0); d.setDate(d.getDate() - k); for (const id of new Set(api.done()[api.iso(d)] || [])) if (S[id] && !/acu|dra|som|pra|mud/.test(S[id].h)) for (const e of Seances.etapes(id, d)) for (const z of zonesDe(e)) t[z] += e.d; } return t; }
 function corps(api, hote) {
   const t = temps(api, jours), l = Object.entries(t).sort((a, b) => b[1] - a[1]), max = l[0][1], bas = l.filter((x) => x[1] < max * .25).at(-1), m = (s) => s ? s < 60 ? 'moins d\'1 min' : Math.round(s / 60) + ' min' : 'rien'; if (choix && !t[choix] && !Z[choix]) choix = '';
   // séance qui travaille le plus la zone oubliée

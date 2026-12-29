@@ -4,7 +4,7 @@ window.Veille = (() => {
 const HZ = 24000, MAX = 1320, mobile = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const duree = (s) => (s.p || 0) + s.d;
 // la séance se prête-t-elle à l'écoute seule ?
-const possible = (L) => L.length > 0 && L.every((s) => /^(som|str|acu|dra|pra)$/.test(s.h) && !s.lib) && L.reduce((a, s) => a + duree(s), 0) <= MAX && !!window.OfflineAudioContext;
+const possible = (L) => L.length > 0 && L.every((s) => /^(som|str|acu|dra|pra|mud)$/.test(s.h) && !s.lib) && L.reduce((a, s) => a + duree(s), 0) <= MAX && !!window.OfflineAudioContext;
 // en-tête et échantillons d'un fichier WAV mono 16 bits
 function wav(x, hz) {
   const b = new DataView(new ArrayBuffer(44)), t = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))), n = x.length * 2, y = new Int16Array(x.length);
