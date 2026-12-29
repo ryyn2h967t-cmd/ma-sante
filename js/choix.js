@@ -8,7 +8,7 @@ const RANGS = {
   mouv: [['Ton programme', ['kurma', 'm_kA', 'm_kB']], ['Souplesse et fascias', ['m_fA', 'm_fB', 'm_ps', 'm_is']], ['Force', ['m_ab', 'm_po', 'm_ja', 'm_br']], ['Genoux', ['genoux']], ['Automassage', ['m_ba']]],
   str: [['Souffle', ['pause', 'coh']], ['Méditations de qi gong', ['os', 'sourire', 'arbre']], ['Visualisation', ['sphere']], ['Relâcher', ['epa']]],
   pra: [['Pour se poser', ['p_ventre', 'p_nadi', 'p_ujj', 'p_bhra']], ['Pour se réveiller', ['p_kapa']], ['Posture et souffle', ['p_maha']], ['Séance longue', ['p_tour']]],
-  mud: [['Calme et méditation', ['mu_gyan', 'mu_dhyana', 'mu_vayu']], ['Énergie et stabilité', ['mu_prana', 'mu_surya', 'mu_prithvi', 'mu_ganesha']], ['Cœur et clarté', ['mu_anjali', 'mu_padma', 'mu_hakini']], ['Équilibre du corps', ['mu_varun', 'mu_apana', 'mu_shunya']], ['Enchaînements', ['mu_matin', 'mu_soir']]]
+  mud: [['Calme et méditation', ['mu_gyan', 'mu_dhyana', 'mu_vayu', 'mu_kalesvara', 'mu_yoni']], ['Énergie et stabilité', ['mu_prana', 'mu_surya', 'mu_prithvi', 'mu_ganesha', 'mu_ushas', 'mu_rudra', 'mu_linga']], ['Cœur et clarté', ['mu_anjali', 'mu_padma', 'mu_hakini']], ['Équilibre du corps', ['mu_varun', 'mu_apana', 'mu_shunya', 'mu_shankh', 'mu_garuda']], ['Le corps entier', ['mu_viparita', 'mu_yogamudra', 'mu_tadagi', 'mu_ashwini', 'mu_shambhavi', 'mu_khechari', 'mu_mahabandha', 'mu_mahavedha']], ['Enchaînements', ['mu_matin', 'mu_soir']]]
 };
 // les mots que l'on tape sans qu'ils soient dans le nom de la séance
 const MOTS = {
