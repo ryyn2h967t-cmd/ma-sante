@@ -94,7 +94,7 @@ function partition() {
       if (q) { // acupression : zones et étapes à voix haute, puis le souffle avec sa retenue
         if (q.sc) q.sc.forEach((x, j) => dit(z + (j ? j / q.sc.length * d : 8), x)); else if (q.m === 'mass' && q.L) s.sc.slice(1).forEach((x, j) => dit(z + (j + 1) * d / 3, x));
         if (q.m === 'breath' && !q.free) for (const e of Acu.souffles(q)) { if (e.m !== 'ret') ev.push({ t: z + e.t, up: e.m === 'in', r: e.r }); if (d - e.t > 2) dit(z + e.t + .02, M[e.m], z + e.t + 1); } }
-      if (s.sc && s.mv) s.sc.forEach((x, j) => dit(z + Math.max(j ? 0 : 6, j / s.sc.length * d), x, z + (j + 1) / s.sc.length * d));
+      if (s.sc && s.mv) s.sc.forEach((x, j) => dit(z + Math.max(j ? 0 : s.vite ? .3 : 6, j / s.sc.length * d), x, z + (j + 1) / s.sc.length * d));
       if (!q && !s.calm && d >= 25) dit(z + d - 10.4, M.dix, z + d - 8);
       const s2 = s.mv && Monde.MV[s.mv]?.lib ? { ...s, lib: 1 } : s, c = s.beat && s.beat[0] + s.beat[1]; let ph = '';
       if (c) for (let h = 0; h < d; h += .1) { const f = souffle(s2, h + .001); if (f.p === ph) continue; ph = f.p; ev.push({ t: z + h, up: ph === 'in', r: f.r }); if (redit(s, ph, f.tour) && d - h > 2) dit(z + h + .02, motDe(s, ph, f.tour), z + h + 1); }
@@ -146,7 +146,7 @@ function voix(s, h) {
   if (!a) {
     if (s.x && u > .2 && u < .42) { $('pk').textContent = s.x; dire('x', s.x, { fond: 1 }); }
     if (s.t && u > .46 && u < .7) { $('pk').textContent = s.t; dire('t', s.t, { fond: 1 }); }
-    if (s.sc && s.mv) { const k = Math.min(s.sc.length - 1, Math.floor(u * s.sc.length)); if (h > 6 || k) { if (!dits['s' + k]) $('pk').textContent = s.sc[k]; dire('s' + k, s.sc[k], { fond: 1 }); } }
+    if (s.sc && s.mv) { const k = Math.min(s.sc.length - 1, Math.floor(u * s.sc.length)); if (h > (s.vite ? .3 : 6) || k) { if (!dits['s' + k]) $('pk').textContent = s.sc[k]; dire('s' + k, s.sc[k], { fond: 1 }); } }
     if (s.lib && !s.calm && s.d >= 45 && u > .76 && u < .9) { const l = Programme.D[s.eff || s.rep ? 'effort' : 'hold']; dire('h', l[i % l.length], { fond: 1 }); }
     if (!s.calm && s.d >= 25 && s.d - h < 10.5 && s.d - h > 8) dire('dix', M.dix, { fond: 1 });
   }
@@ -162,7 +162,7 @@ function peindre(dt, cut) {
   if (s.acu) { Acu.image(performance.now() / 1000, Math.max(0, h), run || el > 0); return; }
   mg ||= marges(); const gl = `${innerWidth}x${innerHeight}${large.matches}`; // le panneau change de hauteur d'une étape à l'autre : l'image glisse vers son nouveau cadre au lieu de sauter
   if (cut || !dt || !cadre || cadre.gl !== gl || calme.matches) cadre = { gl, ...mg }; else for (const k of ['gauche', 'bas', 'haut']) cadre[k] += (mg[k] - cadre[k]) * (1 - Math.exp(-Math.max(dt, .016) * 3));
-  image(s, el, dt, { cut, gauche: cadre.gauche, bas: cadre.bas, haut: cadre.haut, halo: cercle(s) });
+  image(s, el, dt, { cut, gauche: cadre.gauche, bas: cadre.bas, haut: cadre.haut, halo: cercle(s), ti: s.ti });
 }
 function pas(now) {
   if (!ouvert) return; trame = requestAnimationFrame(pas); const reel = Math.max(0, Math.min(1.5, (now - last) / 1000)), ecoule = A.actif && run && !fini ? (A.el.seeking ? 0 : Math.min(1.5, retard())) : reel, dt = Math.min(.25, reel); last = now; if (fini) { fond(dt); return; }

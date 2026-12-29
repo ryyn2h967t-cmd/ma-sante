@@ -6,7 +6,8 @@ let api = null;
 const RANGS = {
   acu: [['Chaque jour', ['acup', 'z_matin']], ['Visage et cheveux', ['z_v', 'z_l', 'z_c']], ['Ventre et digestion', ['z_b', 'z_transit']], ['Dos', ['z_sacro']], ['Détente', ['z_d', 'z_calme']], ['Gua sha', ['g_express', 'z_gua', 'g_gonfle', 'g_machoire', 'g_bajoues', 'g_yeux', 'g_nuque', 'g_bras', 'g_coucher']]],
   mouv: [['Ton programme', ['kurma', 'm_kA', 'm_kB']], ['Souplesse et fascias', ['m_fA', 'm_fB', 'm_ps', 'm_is']], ['Force', ['m_ab', 'm_po', 'm_ja', 'm_br']], ['Genoux', ['genoux']], ['Automassage', ['m_ba']]],
-  str: [['Souffle', ['pause', 'coh']], ['Méditations de qi gong', ['os', 'sourire', 'arbre']], ['Visualisation', ['sphere']], ['Relâcher', ['epa']]],
+  str: [['Souffle', ['pause', 'coh']], ['Qi gong debout', ['arbre']], ['Relâcher', ['epa']]],
+  med: [['Le souffle dans le corps', ['os', 'me_peau', 'me_portes', 'me_orbite']], ['Les organes', ['me_foie', 'me_organes', 'me_sons', 'sourire']], ['Visualisation', ['sphere', 'me_lumiere', 'me_elements']], ['Allongé, pour se déposer', ['me_terre', 'me_points']]],
   pra: [['Pour se poser', ['p_ventre', 'p_nadi', 'p_ujj', 'p_bhra']], ['Pour se réveiller', ['p_kapa']], ['Posture et souffle', ['p_maha']], ['Séance longue', ['p_tour']]],
   mud: [['Calme et méditation', ['mu_gyan', 'mu_dhyana', 'mu_vayu', 'mu_kalesvara', 'mu_yoni']], ['Énergie et stabilité', ['mu_prana', 'mu_surya', 'mu_prithvi', 'mu_ganesha', 'mu_ushas', 'mu_rudra', 'mu_linga']], ['Cœur et clarté', ['mu_anjali', 'mu_padma', 'mu_hakini']], ['Équilibre du corps', ['mu_varun', 'mu_apana', 'mu_shunya', 'mu_shankh', 'mu_garuda']], ['Le corps entier', ['mu_viparita', 'mu_yogamudra', 'mu_tadagi', 'mu_ashwini', 'mu_shambhavi', 'mu_khechari', 'mu_mahabandha', 'mu_mahavedha']], ['Enchaînements', ['mu_matin', 'mu_soir']]]
 };
