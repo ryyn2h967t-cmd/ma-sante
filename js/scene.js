@@ -972,6 +972,11 @@ gl_FragColor=vec4(min(c,vec3(1.35))*al,al);}` }));
     MV.kapala = { ...dep(48), f: (t, b) => ({ ...assis(b), aR: av(VEN, VD, b) }) };
     MV.bourdon = { ...dep(48), f: (t, b) => ({ ...assis(b), aR: OR, aL: mir(OR) }) };
     MV.nadi = { ...dep(42), f: (t, b) => { const c = ((t % 20) + 20) % 20, u = c < 9 ? sm((c - 3.8) / .8) : 1 - sm((c - 13.8) / .8); return { ...assis(b), aR: { ...PN, q: mi(PA, PB, u) } }; } }; // vingt secondes : gauche 4, droite 6, droite 4, gauche 6
+    // nez pincé entre le pouce et l'annulaire ; hoche : la tête dit oui, la main la suit ; pincem : en marchant
+    const PC = [.139, .079, .048, .443, -.084, .066, .663], cou = [.35, 7.35], hoch = (a, d) => { const c = cos(a), s = sin(a), r = ([x, y, z]) => [x * c + y * s, -x * s + y * c, z], q = r([PN.t[0] - cou[0], PN.t[1] - cou[1], PN.t[2]]); return { ...PN, t: [cou[0] + q[0] + d[0], cou[1] + q[1] + d[1], q[2] + d[2]], f: r(PN.f), p: r(PN.p), q: PC }; };
+    MV.pince = { ...dep(42), f: (t, b) => ({ ...assis(0), aR: hoch(0, [0, 0, 0]) }) };
+    MV.hoche = { ...dep(42), f: (t) => { const a = 9 * sin(2 * PI * t / 3.2) ** 2; return { ...assis(0), hea: xt(3 + a), aR: hoch(a * PI / 180, [0, 0, 0]) }; } };
+    MV.pincem = { ...MV.marche, f: (t, b) => { const m = MV.marche.f(t, b), h = m.hip; return { ...m, pel: xt(3), che: xt(1), hea: xt(3), aR: hoch(0, [h[0] + .1, h[1] - 1.95, h[2]]) }; } };
     MV.mahamudra = { lib: 'kurma', i: 40, two: 1 };
     // qi gong debout, genoux souples ; rotule : rouleau sous le genou ; derive : un genou s'ouvre, le bassin reste immobile
     const DO = [.02, .1, .12, .14, .16, .12, .25], de = (o) => deb({ hip: [-.35, 9.02, 0], pel: xt(1), che: xt(2), hea: xt(3), lL: pied(0, -1.25), lR: pied(0, 1.25), ...o }), sd = (az, h, w) => ({ cam: { az, el: 4, at: [0, h, 0], w, h: w === 12 ? 19 : 14.5 }, z: [], calm: 1 });

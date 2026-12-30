@@ -69,3 +69,4 @@ button,.btn{-webkit-tap-highlight-color:transparent}@media(prefers-reduced-motio
 
 .fq p{margin:6px 0 8px}.fq .avis p,.fql+*~.avis p{margin:0 0 8px}.fql{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:8px}.fql li{display:flex;gap:12px;align-items:center}.fql button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#143f49;color:#fff;display:grid;place-items:center;cursor:pointer}.fql svg{width:20px;fill:currentColor}.fql span{display:grid;gap:2px}.fql small{font-size:.9em}
 @media(max-width:600px){.pl1:has(#pin:not([hidden])) #pb{display:none}}
+@media(max-width:420px){#pl #pb{font-size:.92rem;letter-spacing:-.01em}}
