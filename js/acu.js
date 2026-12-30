@@ -89,7 +89,7 @@ const meas={arm:`<path d="M162 112H212M162 104V120M212 104V120" stroke="#173a37"
 const bOut=(s,e)=>s.nb&&(e<s.ld||e>=s.ld+s.nb*10),bE=(s,e)=>s.nb?Math.max(0,e-s.ld):e;
 const side=s=>s.bi&&el>=s.d/2?1:0,fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 let MZ=-1,AT=0;const MZZ=[['Les tempes',74,122],['Le dessus',50,160],['Le sommet',46,235]],MH=[[['h6c',126,122,37],['h6d',274,122,-37]],[['h6b',150,160,80],['h6a',250,160,-80]]];
-const mzOf=()=>run||el?Math.min(2,Math.floor(el/S[i].d*3)):Math.floor(AT/5)%3;
+const mzOf=()=>run||el?Math.max(0,Math.min(2,Math.floor(el/S[i].d*3))):Math.floor(AT/5)%3;
 const massG=()=>{const z=MZ=mzOf(),Z=MZZ[z];return`<image href="img/lieux/fond-point.webp" width="400" height="400"/><g transform="translate(0 20)">${lay(z?'top':'front')}${[0,1].map(()=>`<circle class="mzone" cx="200" cy="${Z[2]}" r="${z?34:21}" fill="#e0462a" opacity=".5"/>`).join('')}${MH[z?1:0].map(([n,x,y,a],j)=>`<g class="mhand" data-x="${200+(j?Z[1]:-Z[1])}" data-y="${Z[2]}" transform="translate(${200+(j?Z[1]:-Z[1])} ${Z[2]})">${lay(n+'s',x,y,'opacity=".6" transform="translate(2 3)"')}${lay(n,x,y)}</g>`).join('')}</g>`};
 const EZ=v=>{v=Math.min(1,Math.max(0,v));return(1-Math.cos(Math.PI*v))/2};
 const fit=(s,e,o)=>{const H=hold(),K=5+H,g=s.bi?s.d/2:s.d,n=Math.max(1,Math.round((g-o)/K)),C=(g-o)/n,x=Math.max(0,((e%g)+g)%g-o)/C,r=x%1*K;return{t:x*K,c:r<4?r:4+(r-4)/(H+1)*6,r,K,C}};

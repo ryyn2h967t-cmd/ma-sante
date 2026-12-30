@@ -51,7 +51,9 @@ function nature(son) {
   });
   garde = { son, p }; p.catch(() => { if (garde?.p === p) garde = null; }); return p;
 }
+const mourants = new Set();
 function lancer(son, secours, de) {
+  mourants.forEach((n) => eteindre(n, .8)); // une nouvelle séance n'attend pas la fin du fondu de la précédente
   const ac = ctx(), out = gain(de === undefined ? 0 : vol()), fin = gain(1), src = [], timers = []; out.connect(fin); fin.connect(ac.destination);
   if (son === 'freq') { const s = ac.createBufferSource(); s.buffer = accord(but, reg.bat, 2); s.loop = true; s.connect(out); s.start(); src.push(s);
   } else if (estCanon(son)) { canon(son).then((b) => { if (!out.fini) src.push(tourner(ac, b, out, de)); }).catch(() => {});
@@ -66,7 +68,8 @@ function lancer(son, secours, de) {
   let bas = false; timers.push(setInterval(() => { const v = Voix.occupee(); if (v !== bas) { bas = v; out.gain.setTargetAtTime(vol() * (v ? .38 : 1), ac.currentTime, v ? .12 : .7); } }, 120));
   out.gain.setTargetAtTime(vol(), ac.currentTime, 1.2); return { son, out, fin, src, timers, k: 1 };
 }
-function stop(t = 1) { clearTimeout(tEssai); if (!N) return; const n = N, ac = ctx(); N = null; n.out.fini = true; n.timers.forEach(clearInterval); { const v = n.fin.gain.value, q = ac.currentTime + .01; n.fin.gain.cancelScheduledValues(ac.currentTime); descente(n.fin.gain, v, q, t); } setTimeout(() => { n.src.forEach((s) => { try { s.stop(); } catch {} }); n.fin.disconnect(); }, t * 1000 + 400); }
+function stop(t = 1) { clearTimeout(tEssai); if (!N) return; const n = N; N = null; n.out.fini = true; n.timers.forEach(clearInterval); mourants.add(n); eteindre(n, t); }
+function eteindre(n, t) { const ac = ctx(); clearTimeout(n.mort); { const v = n.fin.gain.value, q = ac.currentTime + .01; n.fin.gain.cancelScheduledValues(ac.currentTime); descente(n.fin.gain, v, q, t); } n.mort = setTimeout(() => { mourants.delete(n); n.src.forEach((s) => { try { s.stop(); } catch {} }); n.fin.disconnect(); }, t * 1000 + 400); }
 const couper = (s) => { if (!air) return; const a = air, t = ctx().currentTime; air = null; try { a.fin.gain.setValueAtTime(1, t); a.fin.gain.linearRampToValueAtTime(0, t + s); a.src.stop(t + s + .05); } catch {} };
 return {
   SONS, BUTS, butDe, viser(k) { if (BUTS[k]) but = k; return but; }, get: () => reg, regler(o) { reg = { ...reg, ...o }; if (N) N.out.gain.setTargetAtTime(vol(), ctx().currentTime, .1); },

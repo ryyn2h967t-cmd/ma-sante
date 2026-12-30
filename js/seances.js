@@ -307,7 +307,7 @@ const SI_COURT = { 'kurma|2': 30, 'fascias|4': 30, 'fascias|15': 30 };
 const SI_AV = 'Ici, ton bassin est ménagé. Si la gêne augmente, passe au mouvement suivant.';
 // debout, puis à quatre pattes, puis assis, puis allongé : pas d'aller-retour au sol après les remplacements
 const ETAGE = (k) => /^bras|^\|(?!pont|gainage)|^kurma\|(4|11|12|13|33|34|39)$|^fascias\|(6|9|17)$/.test(k) ? 0 : /^kurma\|(0|1|8)$|^abdos\|(1|3|4|7|9|10)$|^fascias\|(0|1|14|16)$/.test(k) ? 1 : /^kurma\|(5|6|9|14|15|16|17|19|20|21|24)$|^fascias\|(2|3|8|10)$/.test(k) ? 2 : 3;
-const cle = (s) => { if (!s || s.acu || s.prep || s.warm && s.lib !== 'bras') return ''; const k = (s.mv ? '' : s.lib || '') + '|' + (s.mv || s.i); return REMP[k] ? k : ''; };
+const cle = (s) => { if (!s || s.acu || s.prep || s.mes || s.warm && s.lib !== 'bras') return ''; const k = (s.mv ? '' : s.lib || '') + '|' + (s.mv || s.i); return REMP[k] ? k : ''; };
 const APPUIS = { kurma: [0, 8, 9], fascias: [1, 7, 8, 14, 16], abdos: [1, 3, 4, 5, 7, 9] }, appui = (k) => { const [l, i] = k.split('|'); return k === '|gainage' || !!APPUIS[l]?.includes(+i); };
 const cote = (s) => { const t = s.n + ' ' + (s.y || ''); return /gauche/i.test(t) ? 'g' : /\bdroite?\b/i.test(t) ? 'd' : ''; };
 // modèles : chaque mouvement tel qu'il est vraiment proposé, au niveau du jour si possible, sinon à une autre semaine du programme
