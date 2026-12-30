@@ -45,6 +45,10 @@ Consignes synthétisées avec Pocket TTS de Kyutai, https://huggingface.co/kyuta
 SONS DE NATURE
 Enregistrements de Freesound (https://freesound.org), licence CC0 1.0 : ruisseau 405137, oiseaux en forêt 427085, vagues 222638, pluie en forêt 387225, nuit d'été 203597, feu de bois 87168. Repris du recueil FSD50K, puis coupés et mis au même niveau.
 
+CANON DE PACHELBEL (sons/canon-*.mp3)
+Partition : Canon per 3 Violini e Basso de Johann Pachelbel, gravée par Michael Fischer v. Mollard pour le Mutopia Project (https://www.mutopiaproject.org), licence Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Modifié : jouée par un programme, tempo ralenti, mise en boucle.
+Notes enregistrées : VSCO 2 Community Edition, Versilian Studios (https://github.com/sgossner/VSCO-2-CE), licence CC0 1.0.
+
 POLICE DE CARACTÈRES
 Figtree
 

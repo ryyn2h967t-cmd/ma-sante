@@ -16,9 +16,10 @@ function fiche({ titre, ids, l, kg, go }) {
   F.querySelector('.fi-c').innerHTML = `<h2 id="fdt">${ec(titre)}</h2><p class="mute">${ids.length > 1 ? ids.map((k) => ec(Seances.nom(k))).join(', puis ') : ec(s.d)}</p>
 <dl class="chif"><div><dd>${Math.max(1, Math.round(tot / 60))}</dd><dt>minutes</dt></div><div><dd>${l.filter((x) => !x.prep).length}</dd><dt>étapes</dt></div>${kc ? `<div><dd>${kc}</dd><dt>kcal environ</dt></div>` : ''}</dl>
 ${Seances.bouteilles(l) ? '<p class="mat">À préparer : deux bouteilles d\'eau et une table</p>' : ''}${av.map((x) => `<details class="avis"><summary>À lire avant</summary><p>${x}</p></details>`).join('')}
-${ids.length === 1 && s.mu ? Mudras.fiche(ids[0]) : ''}${ids.some((k) => /^bassin|^z_sacro/.test(k)) && window.sicH ? sicH() : ''}<label class="fds"><span>Fond sonore</span><select>${Object.entries(Ambiance.SONS).map(([k, n]) => `<option value="${k}"${k === Ambiance.get().son ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+${ids.length === 1 && s.mu ? Mudras.fiche(ids[0]) : ''}${ids.some((k) => /^bassin|^z_sacro/.test(k)) && window.sicH ? sicH() : ''}<label class="fds"><span>Fond sonore</span><select>${Object.entries(Ambiance.SONS).map(([k, n]) => `<option value="${k}"${k === Ambiance.get().son ? ' selected' : ''}>${n}</option>`).join('')}</select></label><div class="fq"></div>
 <h3>Déroulé</h3><ol class="der">${q.map((x) => { const t = x.b && x.b !== b && q.some((y) => y.b !== x.b) ? `<li class="blo">${ec(x.b)}</li>` : ''; b = x.b; return `${t}<li><span>${ec(x.n)}${x.x > 1 ? `<small>en ${x.x} fois</small>` : ''}</span><em>${temps(x.d)}</em></li>`; }).join('')}</ol>`;
-  F.querySelector('.fds select').onchange = (e) => { const son = e.target.value; Voix.ctx(); window.suite ? suite.son({ son }) : Ambiance.regler({ son }); Ambiance.essai(); };
+  const but = Ambiance.viser(Ambiance.butDe(l, ids)), fq = () => { F.querySelector('.fq').innerHTML = Ambiance.get().son === 'freq' ? Frequences.fiche(but) : ''; }; fq();
+  F.querySelector('.fds select').onchange = (e) => { const son = e.target.value; Voix.ctx(); window.suite ? suite.son({ son }) : Ambiance.regler({ son }); Ambiance.essai(); fq(); };
   parti = false; F.querySelector('.btn').onclick = () => { parti = true; Ambiance.stop(.2); F.close(); go(); }; F.querySelector('.fi-c').scrollTop = 0; if (!F.open) F.showModal(); F.scrollTop = 0; F.querySelector('.btn').focus({ focusVisible: false, preventScroll: true });
 }
 
