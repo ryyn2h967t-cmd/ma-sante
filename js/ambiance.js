@@ -36,7 +36,9 @@ function accord(k, bat, voies) {
 }
 // Le Canon : 280 secondes qui s'enchaînent d'elles-mêmes, avec une demi-seconde de marge de chaque côté. Lu à 24 kHz pour ménager la mémoire.
 const estCanon = (son) => /^canon-/.test(son), canon = (son) => { if (garde?.son === son) return garde.p; const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, p = fetch(`sons/${son}.mp3`).then((r) => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then((a) => new Promise((ok, non) => new OC(1, 1, HZF).decodeAudioData(a, ok, non))); garde = { son, p }; p.catch(() => { if (garde?.p === p) garde = null; }); return p; };
-const tourner = (ac, b, vers) => { const s = ac.createBufferSource(), g = gain(.62); s.buffer = b; s.loop = true; s.loopStart = .5; s.loopEnd = 280.5; s.connect(g); g.connect(vers); s.start(0, .5); return s; };
+const tourner = (ac, b, vers, de = 0) => { const s = ac.createBufferSource(), g = gain(.62); s.buffer = b; s.loop = true; s.loopStart = .5; s.loopEnd = 280.5; s.connect(g); g.connect(vers); s.start(0, .5 + de % 280); return s; };
+// fin en douceur : le fond baisse de moitié pendant les vingt dernières secondes, puis s'éteint sans marche en QUEUE secondes
+const AVANT = 20, QUEUE = 14, MI = .5, descente = (p, v, t, d) => { const c = new Float32Array(65); for (let i = 0; i < 65; i++) c[i] = v * Math.pow((1 + Math.cos(Math.PI * i / 64)) / 2, 1.4); p.setValueCurveAtTime(c, t, d); };
 // Un enregistrement devient une boucle sans couture : sa fin est fondue dans son début. Un seul reste en mémoire à la fois.
 let garde = null, muet = false;
 function nature(son) {
@@ -49,32 +51,36 @@ function nature(son) {
   });
   garde = { son, p }; p.catch(() => { if (garde?.p === p) garde = null; }); return p;
 }
-function lancer(son, secours) {
-  const ac = ctx(), out = gain(0), src = [], timers = []; out.connect(ac.destination);
+function lancer(son, secours, de) {
+  const ac = ctx(), out = gain(de === undefined ? 0 : vol()), fin = gain(1), src = [], timers = []; out.connect(fin); fin.connect(ac.destination);
   if (son === 'freq') { const s = ac.createBufferSource(); s.buffer = accord(but, reg.bat, 2); s.loop = true; s.connect(out); s.start(); src.push(s);
-  } else if (estCanon(son)) { canon(son).then((b) => { if (!out.fini) src.push(tourner(ac, b, out)); }).catch(() => {});
+  } else if (estCanon(son)) { canon(son).then((b) => { if (!out.fini) src.push(tourner(ac, b, out, de)); }).catch(() => {});
   } else if (NATURE.includes(son) && !secours) {
     // deux lectures décalées, à peine plus lente à droite : l'espace s'ouvre et la boucle ne se répète jamais à l'identique
-    nature(son).then((b) => { if (out.fini) return; for (const [cote, vite, de] of [[-.65, 1, 0], [.65, .97, .47]]) { const s = ac.createBufferSource(), g = gain(1.7); s.buffer = b; s.loop = true; s.playbackRate.value = vite; s.connect(g); if (ac.createStereoPanner) { const c = ac.createStereoPanner(); c.pan.value = cote; g.connect(c); c.connect(out); } else g.connect(out); s.start(0, b.duration * de); src.push(s); } })
+    nature(son).then((b) => { if (out.fini) return; for (const [cote, vite, k] of [[-.65, 1, 0], [.65, .97, .47]]) { const s = ac.createBufferSource(), g = gain(1.7); s.buffer = b; s.loop = true; s.playbackRate.value = vite; s.connect(g); if (ac.createStereoPanner) { const c = ac.createStereoPanner(); c.pan.value = cote; g.connect(c); c.connect(out); } else g.connect(out); s.start(0, (b.duration * k + (de || 0) * vite) % b.duration); src.push(s); } })
       .catch(() => { if (!out.fini && N?.out === out && /vagues|pluie/.test(son)) { stop(.1); N = lancer(son, true); } });
   } else if (son === 'vagues') {
     for (const [lent, dec, f] of [[.085, 0, 900], [.061, 2, 520]]) { const s = boucle('brun'), lp = filtre('lowpass', f), g = gain(.5), l = ac.createOscillator(), lg = gain(.42), lf = gain(f * .45); l.frequency.value = lent; l.connect(lg); lg.connect(g.gain); l.connect(lf); lf.connect(lp.frequency); s.connect(lp); lp.connect(g); g.connect(out); l.start(ac.currentTime + dec); src.push(s, l); }
   } else { const s = boucle(son === 'pluie' ? 'blanc' : 'brun'), lp = filtre('lowpass', son === 'pluie' ? 2600 : 600); s.connect(lp); if (son === 'pluie') { const hp = filtre('highpass', 400); lp.connect(hp); hp.connect(out); } else lp.connect(out); src.push(s); }
   // la voix passe devant : le fond baisse tant qu'elle parle
   let bas = false; timers.push(setInterval(() => { const v = Voix.occupee(); if (v !== bas) { bas = v; out.gain.setTargetAtTime(vol() * (v ? .38 : 1), ac.currentTime, v ? .12 : .7); } }, 120));
-  out.gain.setTargetAtTime(vol(), ac.currentTime, 1.2); return { son, out, src, timers };
+  out.gain.setTargetAtTime(vol(), ac.currentTime, 1.2); return { son, out, fin, src, timers, k: 1 };
 }
-function stop(t = 1) { clearTimeout(tEssai); if (!N) return; const n = N, ac = ctx(); N = null; n.out.fini = true; n.timers.forEach(clearInterval); n.out.gain.cancelScheduledValues(ac.currentTime); n.out.gain.setTargetAtTime(0, ac.currentTime, t / 4); setTimeout(() => { n.src.forEach((s) => { try { s.stop(); } catch {} }); n.out.disconnect(); }, t * 1000 + 400); }
+function stop(t = 1) { clearTimeout(tEssai); if (!N) return; const n = N, ac = ctx(); N = null; n.out.fini = true; n.timers.forEach(clearInterval); { const v = n.fin.gain.value, q = ac.currentTime + .01; n.fin.gain.cancelScheduledValues(ac.currentTime); descente(n.fin.gain, v, q, t); } setTimeout(() => { n.src.forEach((s) => { try { s.stop(); } catch {} }); n.fin.disconnect(); }, t * 1000 + 400); }
 const couper = (s) => { if (!air) return; const a = air, t = ctx().currentTime; air = null; try { a.fin.gain.setValueAtTime(1, t); a.fin.gain.linearRampToValueAtTime(0, t + s); a.src.stop(t + s + .05); } catch {} };
 return {
   SONS, BUTS, butDe, viser(k) { if (BUTS[k]) but = k; return but; }, get: () => reg, regler(o) { reg = { ...reg, ...o }; if (N) N.out.gain.setTargetAtTime(vol(), ctx().currentTime, .1); },
-  jouer() { stop(.4); if (reg.son) N = lancer(reg.son); }, stop, active: () => !!N,
+  jouer() { stop(.4); if (reg.son) N = lancer(reg.son); }, stop, active: () => !!N, AVANT, QUEUE,
+  // approche(secondes restantes) : le fond commence à descendre ; il remonte si la séance s'allonge ou revient en arrière
+  approche(q) { if (!N) return; const k = q >= AVANT ? 1 : MI + (1 - MI) * Math.max(0, q) / AVANT; if (Math.abs(k - N.k) < .02) return; N.k = k; N.fin.gain.setTargetAtTime(k, ctx().currentTime, .5); },
+  // la piste s'arrête net quand on ferme : le même fond reprend au même endroit, et s'éteint en t secondes
+  relais(de, t, passe) { stop(.2); if (!reg.son) return; const n = N = lancer(reg.son, false, Math.max(0, de)); if (passe >= 0) n.fin.gain.value = MI * Math.pow((1 + Math.cos(Math.PI * Math.min(1, passe / QUEUE))) / 2, 1.4); setTimeout(() => { if (N === n) stop(t); }, 80); },
   essai(k) { stop(.3); if (k) but = k; if (!k && !reg.son) return; N = lancer(k ? 'freq' : reg.son); tEssai = setTimeout(() => stop(2), 9000); },
   // Même fond et même souffle, écrits d'avance dans la piste de l'écran éteint
   async graver(oc, T, souffles, paroles, fond) {
     const son = fond ? reg.son : '', nat = NATURE.includes(son) ? await nature(son).catch(() => null) : estCanon(son) ? await canon(son).catch(() => null) : null; hors = oc;
     try {
-      const out = gain(0), v = vol(); out.connect(oc.destination); out.gain.setTargetAtTime(v, 0, 1.2); for (const [a, b] of paroles) { out.gain.setTargetAtTime(v * .38, a, .12); out.gain.setTargetAtTime(v, b, .7); } out.gain.setTargetAtTime(0, Math.max(0, T - 6), 1.2);
+      const out = gain(0), bas = gain(1), v = vol(), bout = Math.max(0, T - QUEUE); out.connect(bas); bas.connect(oc.destination); { const q = Math.max(0, bout - AVANT); bas.gain.setValueAtTime(1, q); if (bout > q) bas.gain.linearRampToValueAtTime(MI, bout); descente(bas.gain, bout > q ? MI : 1, bout + .001, Math.min(T, QUEUE) - .01); } out.gain.setTargetAtTime(v, 0, 1.2); for (const [a, b] of paroles) { out.gain.setTargetAtTime(v * .38, a, .12); out.gain.setTargetAtTime(v, b, .7); }
       if (estCanon(son)) { if (nat) tourner(oc, nat, out); }
       else if (nat) for (const [vite, de] of [[1, 0], [.97, .47]]) { const s = oc.createBufferSource(), g = gain(1.2); s.buffer = nat; s.loop = true; s.playbackRate.value = vite; s.connect(g); g.connect(out); s.start(0, nat.duration * de); }
       else if (son === 'freq') { const s = oc.createBufferSource(); s.buffer = accord(but, reg.bat, 1); s.loop = true; s.connect(out); s.start(0); }

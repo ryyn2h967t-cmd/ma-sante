@@ -74,6 +74,46 @@ ajoute('me_terre', 'Le souffle vers la terre', 'Allongé, l\'attention descend d
   v('Remonter', 60, 'Reviens doucement vers la surface, souffle après souffle.', ['Retrouve ton dos, tes jambes et tes mains.', 'Garde sous toi cette profondeur tranquille.'], { mv: 'scan' }),
   v('Revenir', 45, 'Sens à nouveau le sol sous toi, et les sons autour.', ['Bouge doucement les doigts, puis les orteils.', 'Étire-toi si tu en as envie, puis ouvre les yeux.'], { mv: 'scan' })]);
 
+// Fascias : trois façons de sentir le même tissu, par sa continuité, par ses couches, par son mouvement
+const FASCIA = 'Les fascias enveloppent les muscles, les os et les organes, et ils sont riches en terminaisons nerveuses. Ces images servent à sentir ton corps et à te relâcher : il n\'est pas démontré qu\'une méditation assouplisse ou « libère » les fascias. Si une douleur dure, parles-en à un professionnel de santé.';
+ajoute('me_toile', 'La toile des fascias', 'Un seul tissu, de la tête aux pieds, qui s\'assouplit avec le souffle', 'fascias fascia toile tissu conjonctif souplesse raideur corps chaines croisees bassin sacro dos hamac', [
+  debut(),
+  v('Un tissu sous la peau', 80, 'Juste sous la peau, un tissu très fin enveloppe tout le corps.', ['Il entoure chaque muscle, chaque os et chaque organe.', 'Imagine une toile souple, blanche et brillante.', 'Elle est tissée d\'un seul tenant, sans début ni fin.', 'Quand un fil bouge, la toile entière le ressent un peu.']),
+  a('Le souffle étire la toile', 88, 'Observe la toile autour du ventre et des côtes.', 'Inspire, la toile s\'étire de tous les côtés.', 'Expire, elle revient, plus souple.', [6, 5]),
+  v('La toile du dos', 80, 'Suis maintenant la toile dans ton dos.', ['Elle part des sourcils, et passe par-dessus le crâne.', 'Elle descend sur la nuque, puis de chaque côté de la colonne.', 'Elle continue derrière les jambes, et jusque sous les pieds.', 'Sens tout l\'arrière du corps comme une seule longue bande.']),
+  a('Le souffle dans cette bande', 66, 'Fais glisser ton souffle le long de cette bande.', 'Inspire, la bande s\'allonge, des pieds à la tête.', 'Expire, elle se dépose dans le dos.', [6, 5]),
+  v('La toile de devant', 66, 'Passe maintenant sur le devant du corps.', ['Elle part du dessus des pieds, et remonte le long des jambes.', 'Elle couvre le ventre et la poitrine, puis les côtés du cou.', 'Laisse le devant du corps s\'adoucir, en restant grand.']),
+  v('Les lignes qui se croisent', 84, 'Deux grandes lignes se croisent au milieu du corps.', ['La première va de l\'épaule droite à la hanche gauche.', 'La seconde va de l\'épaule gauche à la hanche droite.', 'Elles se croisent devant le ventre, et aussi dans le bas du dos.', 'Le bassin est posé au milieu, comme dans un hamac.']),
+  a('Au milieu du croisement', 110, 'Pose ton attention là où les lignes se croisent.', 'Inspire, les lignes s\'allongent ensemble.', 'Expire, le bassin se repose dans la toile.', [6, 5]),
+  v('Un endroit plus serré', 95, 'Cherche un endroit où la toile te semble plus serrée.', ['Choisis un seul endroit, sans le juger.', 'À chaque expiration, imagine que la toile se desserre un peu.', 'Ne tire pas dessus. Laisse-lui du temps.', 'Si rien ne change, c\'est très bien aussi.']),
+  a('Toute la toile respire', 132, 'Sens maintenant toute la toile, de la tête aux pieds.', 'Inspire, toute la toile s\'ouvre en même temps.', 'Expire, toute la toile se détend.', [7, 5]),
+  fin()], FASCIA);
+
+ajoute('me_couches', 'Les couches qui glissent', 'Allongé, l\'attention descend de la peau jusqu\'aux os', 'fascias fascia toile tissu conjonctif souplesse raideur corps eau eponge allonge dormir gaine muscles', [
+  couche(),
+  v('Comme une grande éponge tiède', 75, 'Entre les couches du corps, un peu de liquide aide les tissus à glisser.', ['Imagine une grande éponge, pleine d\'eau tiède.', 'Là où elle est serrée, l\'eau passe mal.', 'Là où elle se relâche, l\'eau revient toute seule.'], { mv: 'scan' }),
+  a('L\'éponge et le souffle', 88, 'Laisse le souffle faire bouger cette eau.', 'Inspire, l\'éponge se remplit d\'eau tiède.', 'Expire, l\'eau s\'étale dans tout le dos.', [6, 5], { mv: 'scan' }),
+  v('La couche sous la peau', 75, 'Commence juste sous la peau, dans une couche moelleuse.', ['Elle ressemble à une doublure épaisse et tendre.', 'Sens-la sous les mains, sur le ventre, puis sur les cuisses.', 'Laisse-la se déposer de chaque côté du corps.'], { mv: 'scan' }),
+  v('L\'enveloppe des muscles', 85, 'Descends vers l\'enveloppe des muscles.', ['Chaque muscle a sa gaine, lisse et brillante.', 'Les mollets reposent dans leur gaine, puis les cuisses.', 'Les muscles du dos aussi, de chaque côté de la colonne.', 'Quand tu expires, les gaines glissent doucement.'], { mv: 'scan' }),
+  a('De l\'espace entre les couches', 88, 'Laisse le souffle passer entre les couches.', 'Inspire, un peu d\'espace se crée.', 'Expire, tout glisse et se dépose.', [6, 5], { mv: 'scan' }),
+  v('La couche la plus profonde', 85, 'Descends encore, tout près des os et des organes.', ['Une enveloppe très fine entoure chaque os.', 'D\'autres portent les poumons, le cœur et le ventre.', 'Ton souffle les berce, sans jamais s\'arrêter.', 'Tu n\'as rien à faire. Laisse-toi bercer.'], { mv: 'scan' }),
+  v('La mâchoire et la gorge', 75, 'Remonte vers la mâchoire et la gorge.', ['Les dents se desserrent, et la langue se pose.', 'La gorge devient large et douce.', 'Le front s\'étale, comme un drap que l\'on défroisse.'], { mv: 'scan' }),
+  a('Toutes les couches ensemble', 132, 'Sens maintenant toutes les couches, de la peau jusqu\'aux os.', 'Inspire, l\'eau tiède monte à travers les couches.', 'Expire, tout le corps s\'étale et s\'alourdit.', [7, 5], { mv: 'scan' }),
+  v('Le repos dans une eau calme', 80, 'Laisse maintenant partir les images.', ['Sens le poids du corps, et le contact du sol.', 'Le corps devient large, tiède et calme.', 'Reste ici, tranquille, sans rien chercher.'], { mv: 'scan' }),
+  v('Revenir', 45, 'Sens à nouveau le sol sous toi, et les sons autour.', ['Bouge doucement les doigts, puis les orteils.', 'Étire-toi si tu en as envie, puis ouvre les yeux.'], { mv: 'scan' })], FASCIA);
+
+ajoute('me_vague', 'La vague lente', 'Des mouvements minuscules, très lents, qui gagnent tout le corps', 'fascias fascia toile tissu conjonctif souplesse raideur corps mouvement lenteur ondulation colonne balancement', [
+  debut(),
+  v('Écouter sans bouger', 75, 'Reste d\'abord tout à fait immobile.', ['Ton corps bouge un peu, même sans rien faire.', 'Le souffle le soulève, et le cœur le fait vibrer.', 'Sens ces petits mouvements, sans les agrandir.']),
+  a('La vague dans le dos', 88, 'Sens la colonne qui suit le souffle.', 'Inspire, la colonne s\'allonge à peine.', 'Expire, elle s\'arrondit à peine.', [6, 5]),
+  v('Se balancer très lentement', 95, 'Laisse le buste se balancer, de quelques centimètres à peine.', ['Va si lentement que personne ne pourrait le voir.', 'Va vers l\'avant, puis vers l\'arrière, sans forcer.', 'Cherche la direction la plus facile, et la plus agréable.', 'Reviens au centre si tu sens une douleur.']),
+  v('Attendre au bout du mouvement', 80, 'Au bout du mouvement, attends un peu.', ['Reste là où le tissu commence juste à se tendre.', 'Respire tranquillement, pendant trois ou quatre souffles.', 'Puis laisse le mouvement repartir tout seul.']),
+  v('Les épaules et les bras', 75, 'Laisse la vague gagner les épaules et les bras.', ['Les épaules roulent à peine, l\'une après l\'autre.', 'Les coudes suivent, comme des algues dans l\'eau.', 'Tes mains peuvent rester posées.']),
+  v('La nuque et la tête', 75, 'La vague arrive maintenant dans la nuque.', ['La tête flotte, et fait un tout petit oui.', 'Puis elle fait un tout petit non, très lent.', 'Laisse la mâchoire se desserrer.']),
+  a('Tout le corps ondule', 132, 'Sens tout le corps, du bassin jusqu\'au sommet de la tête.', 'Inspire, la vague monte depuis le bassin.', 'Expire, elle redescend jusqu\'au sol.', [7, 5]),
+  v('La vague devient plus petite', 80, 'Laisse le mouvement devenir de plus en plus petit.', ['Il devient si petit que tu le devines à peine.', 'Puis il s\'arrête de lui-même.', 'Sens ce qui bouge encore à l\'intérieur.']),
+  fin()], FASCIA + ' Garde des gestes minuscules, et reviens au centre à la première gêne.');
+
 const pt = (n, c, sc, o = {}) => e('scan', n, sc.length * 5, c, { sc, vite: 1, ...o });
 const bras = (x) => ['L\'épaule ' + x + '.', 'Le coude.', 'Le poignet.', 'Le pouce.', 'L\'index.', 'Le majeur.', 'L\'annulaire.', 'Le petit doigt.', 'Le poignet.', 'Le coude.', 'De nouveau l\'épaule.', 'Le creux de la gorge.'], jambe = (x) => ['La hanche ' + x + '.', 'Le genou.', 'La cheville.', 'Le gros orteil.', 'Le deuxième orteil.', 'Le troisième.', 'Le quatrième.', 'Le petit orteil.', 'La cheville.', 'Le genou.', 'La hanche.', 'Le bas du ventre.'];
 ajoute('me_points', 'Les 61 points', 'Yoga, allongé : l\'attention passe d\'un point du corps au suivant, idéal le soir', 'yoga nidra shavayatra soixante et un dormir sommeil nuit insomnie corps balayage', [couche(),
