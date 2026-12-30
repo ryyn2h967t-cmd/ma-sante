@@ -1,7 +1,7 @@
 // Fiche d'une séance avant de la lancer, liste des étapes, vue à tourner au doigt et fin de séance.
 window.Plus = (() => {
 const $ = (i) => document.getElementById(i), T = Seances.T, S = Seances.S, calme = matchMedia('(prefers-reduced-motion:reduce)');
-const lieu = (k) => ({ dra: 'acu', dos: 'str', pra: 'mouv', mud: 'str', med: 'str' })[k] || k, ec = (t) => String(t).replace(/[&<]/g, (c) => c === '&' ? '&amp;' : '&lt;');
+const lieu = (k) => ({ dra: 'acu', dos: 'str', pra: 'mouv', mud: 'str', med: 'str', res: 'mouv' })[k] || k, ec = (t) => String(t).replace(/[&<]/g, (c) => c === '&' ? '&amp;' : '&lt;');
 const temps = (s) => { s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return m ? r ? `${m} min ${String(r).padStart(2, '0')}` : m + ' min' : r + ' s'; };
 const dlg = (id, html) => { const d = document.createElement('dialog'); d.id = id; d.className = 'feuille'; d.innerHTML = html; document.body.append(d); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); return d; };
 

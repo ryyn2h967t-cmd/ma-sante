@@ -1,6 +1,6 @@
 // Voix enregistrée (Estelle, Pocket TTS de Kyutai) : chaque phrase est un extrait rangé dans une banque mp3 de l'application.
 window.Voix = (() => {
-const MOTS = { go: 'C\'est parti.', tiens: 'Tiens la position.', autre: 'Change de côté.', in: 'Inspire.', out: 'Expire.', ret: 'Retiens.', dix: 'Encore dix secondes.', relache: 'Relâche.', fin: 'La séance est terminée. Prends un instant pour sentir comment va ton corps.' };
+const MOTS = { go: 'C\'est parti.', tiens: 'Tiens la position.', autre: 'Change de côté.', in: 'Inspire.', out: 'Expire.', ret: 'Retiens.', vide: 'Attends.', plus: 'Encore.', dix: 'Encore dix secondes.', relache: 'Relâche.', fin: 'La séance est terminée. Prends un instant pour sentir comment va ton corps.' };
 // découpe un texte en phrases dites d'un trait ; les très courtes restent avec la suivante
 const phrases = (t) => { const o = []; let a = ''; for (const p of (t || '').match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || []) { a += (a ? ' ' : '') + p.trim(); if (a.length > 24) { o.push(/[.!?…]$/.test(a) ? a : a + '.'); a = ''; } } if (a) o.push(/[.!?…]$/.test(a) ? a : a + '.'); return o; };
 let arret = false, ac = null, sortie = null, map = null, banque = {}, file = [], src = null, on = true, muet = false, libreA = 0, tour = 0;
