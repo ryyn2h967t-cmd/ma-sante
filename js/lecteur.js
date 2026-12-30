@@ -96,11 +96,11 @@ function partition() {
       if (s.x) dit(z + d * .2, s.x, z + d * .42); if (s.t) dit(z + d * .46, s.t, z + d * .7);
       if (q) { // acupression : zones et étapes à voix haute, puis le souffle avec sa retenue
         if (q.sc) q.sc.forEach((x, j) => dit(z + (j ? j / q.sc.length * d : 8), x)); else if (q.m === 'mass' && q.L) s.sc.slice(1).forEach((x, j) => dit(z + (j + 1) * d / 3, x));
-        if (q.m === 'breath' && !q.free) for (const e of Acu.souffles(q)) { if (e.m !== 'ret') ev.push({ t: z + e.t, up: e.m === 'in', r: e.r }); if (d - e.t > 2) dit(z + e.t + .02, M[e.m], z + e.t + 1); } }
+        if (q.m === 'breath' && !q.free) for (const e of Acu.souffles(q)) { if (e.m !== 'ret') ev.push({ t: z + e.t, up: e.m === 'in', r: e.r }); if (repere(s, e.m)) ev.push({ t: z + e.t, son: e.m, v: Ambiance.repere() }); if (d - e.t > 2) dit(z + e.t + .02, M[e.m], z + e.t + 1); } }
       if (s.sc && s.mv) s.sc.forEach((x, j) => dit(z + Math.max(j ? 0 : s.vite ? .3 : 6, j / s.sc.length * d), x, z + (j + 1) / s.sc.length * d));
       if (!q && !s.calm && d >= 25) dit(z + d - 10.4, M.dix, z + d - 8);
       const s2 = s.mv && Monde.MV[s.mv]?.lib ? { ...s, lib: 1 } : s, c = s.beat && s.beat[0] + s.beat[1]; let ph = '';
-      if (c) for (let h = 0; h < d; h += .1) { const f = souffle(s2, h + .001); if (f.p === ph) continue; ph = f.p; if (!/ret|vide/.test(ph)) ev.push({ t: z + h, up: ph !== 'out', r: bref(s, ph, f.r) }); if (redit(s, ph, f.tour) && d - h > 2) dit(z + h + .02, motDe(s, ph, f.tour), z + h + 1); }
+      if (c) for (let h = 0; h < d; h += .1) { const f = souffle(s2, h + .001); if (f.p === ph) continue; ph = f.p; if (repere(s, ph)) ev.push({ t: z + h, son: ph, v: Ambiance.repere() }); if (!/ret|vide/.test(ph)) ev.push({ t: z + h, up: ph !== 'out', r: bref(s, ph, f.r) }); if (redit(s, ph, f.tour) && d - h > 2) dit(z + h + .02, motDe(s, ph, f.tour), z + h + 1); }
       for (const f of s.two ? [demi(s), d] : [d]) for (const x of [3, 2, 1]) son(z + f - x, 'bip'); }
     a += duree(s); if (k === fin) { son(a, 'gong'); dit(a + .2, M.fin); } });
   return { ev: ev.map((e) => Array.isArray(e.dire) ? { ...e, dire: e.dire.join(' ') } : e), de, T: a + 9 };
@@ -136,6 +136,8 @@ $('p30').onclick = plus30; $('pin').onclick = () => { const s = L[i], v = Math.r
 $('pz2').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const x = b.dataset.x; choix(false); mg = null; if (x) { L = [...L.slice(0, i), ...autre.faire(L.slice(i), L[i - 1], x === 't')]; vecu.length = tout.length = Math.min(vecu.length, i); avecB = bouteilles(L); refaireVeille(); aller(i); } if (marchait || x) jouer(true); $('pp').focus({ focusVisible: false, preventScroll: true }); };
 const bouteilles = (l) => l.some((s) => s.lib === 'bras' && POSES.bras[s.i].w && !s.sansB);
 // le mot du souffle : « Inspire » et « Expire », ou ceux de l'étape (narines alternées, bourdon) ; dit aux premiers souffles, puis de temps en temps
+// repère sonore à chaque changement de souffle ; laissé de côté quand le souffle est trop rapide pour être suivi à l'oreille
+const repere = (s, p) => { if (!p || !(Ambiance.repere() > 0)) return false; const c = s.ph ? s.ph.reduce((a, x) => a + x[1], 0) : s.beat ? s.beat[0] + s.beat[1] : 9; return c >= 2.4; };
 const bref = (s, p, r) => s.ph ? r : Math.min(r, Math.max(.4, s.beat[p === 'out' ? 0 : 1])); // un souffle très court garde un bruit très court
 // tracé du cycle : la lumière suit les côtés du carré ou du triangle
 const COINS = { 4: [[10, 54], [10, 10], [54, 10], [54, 54]], 3: [[32, 56], [6, 10], [58, 10]] };
@@ -159,7 +161,7 @@ function voix(s, h) {
   }
   const f = a ? null : souffle(s.mv && Monde.MV[s.mv]?.lib ? { ...s, lib: 1 } : s, h); let mot = f && f.p, tour = f ? f.tour : tours;
   if (a && s.acu.m === 'breath') { const c = $('cue').textContent; mot = /^Inspire/.test(c) ? 'in' : /^Expire/.test(c) ? 'out' : /^Retiens/.test(c) ? 'ret' : ''; if (mot === 'in' && phase !== 'in') tours++; }
-  if (mot !== phase) { phase = mot; if (/^(in|out|plus)$/.test(mot)) Ambiance.souffle(mot !== 'out', f ? bref(s, mot, f.r) : (s.acu.br || [4, 0, 6])[mot === 'in' ? 0 : 2]); else Ambiance.souffle(); if (mot && (a || redit(s, mot, tour)) && s.d - h > 2) V.dire(a ? M[mot] : motDe(s, mot, tour), { fond: 1 }); }
+  if (mot !== phase) { phase = mot; if (/^(in|out|plus)$/.test(mot)) Ambiance.souffle(mot !== 'out', f ? bref(s, mot, f.r) : (s.acu.br || [4, 0, 6])[mot === 'in' ? 0 : 2]); else Ambiance.souffle(); if (repere(s, mot)) V.repere(mot, Ambiance.repere()); if (mot && (a || redit(s, mot, tour)) && s.d - h > 2) V.dire(a ? M[mot] : motDe(s, mot, tour), { fond: 1 }); }
   if (!a) trace(s, f); $('pb').textContent = f && h >= 0 && s.compte ? `${Math.min(s.compte, f.tour + 1)} sur ${s.compte}` : f && h >= 0 && s.mots !== 0 ? motDe(s, f.p, f.tour).replace(/,.*|\.$/, '') + ' ' + f.r : '';
 }
 function peindre(dt, cut) {
@@ -190,13 +192,23 @@ function jouer(v) { run = v; if (!v) noter(); $('pl').classList.toggle('stop', !
 let tenues = [];
 function ouvrir(t, l, o) { vit = null; tenues = []; V.ctx(); titre = t; L = l; avecB = bouteilles(l); l.forEach((s, i) => { const a = l[i - 1]; if (a && s.lib && a.lib === s.lib && a.i === s.i && (a.side || 1) === (s.side || 1) && !s.two && !s.pas && s.p >= 7) s.souffle = 1; }); // la même posture deux fois de suite : on redescend, on souffle, on remonte
   autre = o.autre || null; surFin = o.fin; surFerme = o.ferme; surNote = o.note || (() => {}); fini = false; tps = o.de?.tps || 0; vecu = [...o.de?.vecu || []]; tout = [...o.de?.tout || o.de?.vecu || []]; ouvert = true; Plus.recadrer(); $('pl').classList.remove('fini', 'stop'); $('pl').showModal(); $('pp').focus({ focusVisible: false }); if (cv) poser($('pc')); else scene().then(() => { if (ouvert && W) poser($('pc')); }); aller(o.de?.i || 0, true); Ambiance.viser(Ambiance.butDe(l)); jouer(true); Ambiance.jouer(); ouvrirVeille(); $('pm').setAttribute('aria-pressed', Ambiance.active()); marqueSouffle(); last = performance.now(); cancelAnimationFrame(trame); trame = requestAnimationFrame(pas); }
-const fermer = () => { if (!ouvert || $('pl').open) return; noter(); ouvert = false; run = false; finVeille(); V.taire(); V.pause(false); Ambiance.stop(1); eveil(false); surFerme(fini ? [] : faites()); accueil(); };
+const fermer = () => { if (!ouvert || $('pl').open) return; sons(false); noter(); ouvert = false; run = false; finVeille(); V.taire(); V.pause(false); Ambiance.stop(1); eveil(false); surFerme(fini ? [] : faites()); accueil(); };
 $('pl').addEventListener('close', fermer);
 $('px').onclick = $('px2').onclick = () => $('pl').close(); $('pp').onclick = () => jouer(!run); $('p1').onclick = () => { const s = L[i]; if (s.pas && el < s.p) { V.taire(); el = s.p; recaler(true); if (!run) jouer(true); } else suivant(); }; $('p0').onclick = () => aller(el > 4 || !i ? i : i - 1);
 $('pm').onclick = () => { const v = A.fond = !(A.actif ? A.fond : Ambiance.active()); if (A.el && Veille.possible(L)) refaireVeille(); v ? Ambiance.active() || Ambiance.jouer() : Ambiance.stop(.6); $('pm').setAttribute('aria-pressed', Ambiance.active()); };
 // bruit du souffle : se coupe tout de suite, revient dès le prochain souffle ; même réglage que dans Suivi
-const marqueSouffle = () => $('pg').setAttribute('aria-pressed', !!Ambiance.get().air);
+const marqueSouffle = () => { $('pg').setAttribute('aria-pressed', !!Ambiance.get().air); $('pbi').setAttribute('aria-pressed', !!Ambiance.get().rep); };
+// repère « inspire, expire » : même principe
+$('pbi').onclick = () => { const v = Ambiance.get().rep ? 0 : 1, o = { rep: v }; if (v && !Ambiance.get().repvol) o.repvol = 50; if (window.suite) suite.son(o); else Ambiance.regler(o); if (A.el && Veille.possible(L)) refaireVeille(); if (v) V.repere(phase || 'in', Ambiance.repere()); marqueSouffle(); };
 $('pg').onclick = () => { const v = Ambiance.get().air ? 0 : 1, o = { air: v }; if (v && !Ambiance.get().airvol) o.airvol = 50; if (window.suite) suite.son(o); else Ambiance.regler(o); if (A.el && Veille.possible(L)) refaireVeille(); if (v) Ambiance.souffle(phase !== 'out', 2.5); else Ambiance.souffle(); marqueSouffle(); };
+// tous les sons au même endroit : ce qui joue, et à quel volume
+const sons = (v) => { $('psb').hidden = !v; $('pso').setAttribute('aria-expanded', v); if (!v) return; const R = Ambiance.get(); $('psf0').innerHTML = Object.entries(Ambiance.SONS).map(([k, n]) => `<option value="${k}"${k === R.son ? ' selected' : ''}>${n}</option>`).join(''); $('psv').value = R.vol; $('psw').value = R.airvol; $('psr').value = R.repvol; };
+$('pso').onclick = () => sons($('psb').hidden);
+const poseSon = (o) => window.suite ? suite.son(o) : Ambiance.regler(o), repiste = () => { if (A.el && Veille.possible(L)) refaireVeille(); };
+$('psf0').onchange = (e) => { poseSon({ son: e.target.value }); A.fond = !!e.target.value; repiste(); A.fond ? Ambiance.jouer() : Ambiance.stop(.6); $('pm').setAttribute('aria-pressed', Ambiance.active()); };
+for (const [i, k] of [['psv', 'vol'], ['psw', 'airvol'], ['psr', 'repvol']]) { $(i).oninput = (e) => Ambiance.regler({ [k]: +e.target.value }); $(i).onchange = (e) => { poseSon({ [k]: +e.target.value }); repiste(); if (k === 'airvol') Ambiance.souffle(phase !== 'out', 2.5); if (k === 'repvol') V.repere(phase || 'in', Ambiance.repere()); }; }
+$('pl').addEventListener('pointerdown', (e) => { if (!$('psb').hidden && !e.target.closest('#psb,#pso')) sons(false); });
+$('pl').addEventListener('cancel', (e) => { if (!$('psb').hidden) { e.preventDefault(); sons(false); $('pso').focus(); } });
 $('pv').onclick = () => { const v = !V.active(); V.active(v); if (A.el && Veille.possible(L)) refaireVeille(); $('pv').setAttribute('aria-pressed', v); };
 addEventListener('resize', () => { mg = null; if (ouvert && !fini && L[i].acu) tailleActe(); }); new ResizeObserver(() => { mg = null; if (ouvert && !fini && L[i]?.acu) tailleActe(); }).observe($('pan')); // écran éteint : la séance continue si elle a sa piste sonore ; sinon elle se met en pause, sauf la marche dehors, dont le temps continue de compter
 let parti = 0; const dehors = (s) => /^(dehors|actif)$/.test(s?.mv || '');
@@ -206,7 +218,7 @@ document.addEventListener('visibilitychange', () => {
   if (A.actif && ouvert && run && !fini) { avancer(retard()); if (!fini) { eveil(true); if (!Veille.mobile) direct(); } }
   if (parti && ouvert && run) { const q = (Date.now() - parti) / 1000; parti = 0; avancer(q, dehors); if (!fini) { eveil(true); V.pause(false); } }
   accueil(); });
-$('pl').addEventListener('keydown', (e) => { if (e.target.closest('button,summary') && e.key === ' ') return; if (e.key === ' ') { e.preventDefault(); if (!fini) jouer(!run); } if (!fini && e.key === 'ArrowRight') suivant(); if (!fini && e.key === 'ArrowLeft') $('p0').click(); });
+$('pl').addEventListener('keydown', (e) => { if (e.target.closest('#psb')) return; if (e.target.closest('button,summary') && e.key === ' ') return; if (e.key === ' ') { e.preventDefault(); if (!fini) jouer(!run); } if (!fini && e.key === 'ArrowRight') suivant(); if (!fini && e.key === 'ArrowLeft') $('p0').click(); });
 // la liste des étapes met la séance en attente ; choisir une étape la relance
 const liste = () => { const m = run; let saute = false; jouer(false); Plus.etapes(L, i, (n) => { saute = true; if (n !== i) aller(n); jouer(true); }, () => { if (!saute && m && ouvert && !fini) jouer(true); $('pp').focus({ focusVisible: false, preventScroll: true }); }); };
 $('ps').onclick = $('pr').onclick = liste;

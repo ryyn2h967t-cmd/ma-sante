@@ -17,7 +17,7 @@ async function graver(ev, T, o) {
   if (o.voix) for (const e of ev) for (const p of e.dire ? Voix.phrases(e.dire) : []) if (!buf.has(p)) buf.set(p, await Voix.hors(p, oc));
   const file = [...ev].sort((a, b) => a.t - b.t);
   while (file.length) {
-    const e = file.shift(); if (e.son) { Voix.sonner(oc, e.son, e.t); continue; } if (!e.dire || !o.voix) continue;
+    const e = file.shift(); if (e.son) { Voix.sonner(oc, e.son, e.t, e.v); continue; } if (!e.dire || !o.voix) continue;
     if (e.t < libre) { const t = libre + .15; if (e.fin === undefined || t <= e.fin) { e.t = t; let k = 0; while (k < file.length && file[k].t <= t) k++; file.splice(k, 0, e); } continue; }
     let t = e.t; const l = Voix.phrases(e.dire).map((p) => buf.get(p)).filter(Boolean); if (!l.length) continue;
     for (const b of l) { const s = oc.createBufferSource(); s.buffer = b; s.connect(oc.destination); s.start(t); t += b.duration + .06; } paroles.push([e.t, t]); libre = t;

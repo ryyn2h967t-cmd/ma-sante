@@ -70,5 +70,5 @@ $('zp').onclick = partager;
 function courbe(s, W, P) { const f = (e) => { const b = s.getBoundingClientRect(), x = (e.clientX - b.left) * W / b.width, q = P.reduce((a, b) => Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a), t = `${q[2]} : ${q[3]}`, l = t.length * 7.6 + 20, g = Math.max(0, Math.min(W - l, q[0] - l / 2)); s.querySelector('.cu')?.remove(); s.insertAdjacentHTML('beforeend', `<g class="cu"><path d="M${q[0]} 14V195" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${q[0]}" cy="${q[1]}" r="8" fill="var(--bg)" stroke="var(--acc)" stroke-width="4"/><rect x="${g}" y="-16" width="${l}" height="30" rx="15" fill="var(--deep)"/><text x="${g + l / 2}" y="4" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${t}</text></g>`); };
   s.onpointerdown = s.onpointermove = f; s.onpointerleave = () => s.querySelector('.cu')?.remove(); }
 const viser = (y) => { but.yaw = y; };
-return { courbe, viser, fiche, etapes, tourner, recadrer, tournee, regard, fin, carte, temps };
+return { pauses, courbe, viser, fiche, etapes, tourner, recadrer, tournee, regard, fin, carte, temps };
 })();

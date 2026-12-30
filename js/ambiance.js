@@ -2,7 +2,7 @@
 window.Ambiance = (() => {
 const SONS = { '': 'Sans', freq: 'Fréquences adaptées', ruisseau: 'Ruisseau', foret: 'Oiseaux en forêt', vagues: 'Vagues', pluie: 'Pluie en forêt', nuit: 'Nuit d’été', feu: 'Feu de bois', 'canon-orchestre': 'Canon de Pachelbel, cordes et harpe', 'canon-cordes': 'Canon de Pachelbel, cordes', 'canon-harpe': 'Canon de Pachelbel, harpe', 'canon-piano': 'Canon de Pachelbel, piano' };
 const NATURE = ['ruisseau', 'foret', 'vagues', 'pluie', 'nuit', 'feu'], RACCORD = 2.5;
-let reg = { son: 'freq', vol: 45, air: 1, airvol: 50, bat: 1 }, N = null, bruits = {}, but = 'cal', air = null, tEssai = 0;
+let reg = { son: 'freq', vol: 45, air: 1, airvol: 50, bat: 1, rep: 1, repvol: 50 }, N = null, bruits = {}, but = 'cal', air = null, tEssai = 0;
 let hors = null; const ctx = () => hors || Voix.ctx(), vol = () => Math.pow(reg.vol / 100, 1.6) * .9;
 // Quatre buts : b = battements par seconde, a = accord (note de référence en hertz), v = force de chaque voix (multiples de a / 8)
 const BUTS = {
@@ -82,6 +82,8 @@ return {
       if (reg.air) for (const e of souffles) souffler(oc, oc.destination, e.up, e.r, e.t);
     } finally { hors = null; }
   },
+  // volume du repère de souffle : 0 quand il est coupé
+  repere: () => reg.rep ? Math.pow(reg.repvol / 50, 1.6) * .6 : 0,
   muet(v) { muet = v; if (v) couper(.3); },
   // souffle(inspire, secondes) ; sans argument : silence
   souffle(up, d) { couper(.3); if (muet || up === undefined || !reg.air || !(d > .8)) return; try { const ac = ctx(); air = souffler(ac, ac.destination, up, d, ac.currentTime + .02); } catch {} },

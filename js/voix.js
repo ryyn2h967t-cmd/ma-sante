@@ -16,6 +16,10 @@ const suite = async () => { if (src || !file.length || !on) return; const t = to
   const s = ac.createBufferSource(); s.buffer = b; s.connect(sortie); s.onended = () => { if (src === s) { src = null; suite(); } }; src = s; s.start(ac.currentTime + .05); if (x) libreA = performance.now() + b.duration * 1000; };
 const taire = () => { tour++; file = []; if (src && src.stop) { src.onended = null; try { src.stop(); } catch {} } src = null; };
 const ton = (ac, f, g, d, t) => { const o = ac.createOscillator(), a = ac.createGain(); o.frequency.value = f; a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(g, t + .012); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d + .05); };
+// repères du souffle : deux notes qui montent pour inspirer, deux qui descendent pour expirer, une seule, basse, pour les pauses
+const douce = (ac, f, g, d, t) => { const o = ac.createOscillator(), a = ac.createGain(); o.type = 'sine'; o.frequency.value = f; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .035); a.gain.setTargetAtTime(0, t + .05, d / 4); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d + .1); };
+const REPERE = { in: [[523.25, .34, 0], [783.99, .5, .15]], out: [[659.25, .34, 0], [392, .6, .15]], ret: [[293.66, .5, 0]] };
+const repere = (ac, k, v, t) => REPERE[k === 'plus' ? 'in' : k === 'vide' ? 'ret' : k]?.forEach(([f, d, q]) => douce(ac, f, (f < 450 ? .3 : .2) * v, d, t + q));
 const note = (f, g, d, k = 0) => { if (ac && !muet) ton(ac, f, g, d, ac.currentTime + k); };
 return {
   MOTS, phrases, taire, ctx,
@@ -25,7 +29,8 @@ return {
   // piste de l'écran éteint : elle porte déjà la voix et les gongs, l'application se tait pendant qu'elle joue
   muet(v) { muet = v; if (v) taire(); },
   async hors(t, oc) { const m = (await carte())[t], b = m && await lot(m[0]); return b ? new Promise((ok) => oc.decodeAudioData(b.slice(m[1], m[1] + m[2]), ok, () => ok(null))) : null; },
-  sonner(oc, q, t) { if (q === 'bip') ton(oc, 660, .09, .14, t); else { ton(oc, 528, .1, 1.4, t); ton(oc, 396, .07, 1.9, t + .08); } },
+  repere(k, v) { if (ac && !muet && v > 0) repere(ac, k, v, ac.currentTime + .01); },
+  sonner(oc, q, t, v = 1) { if (REPERE[q]) repere(oc, q, v, t); else if (q === 'bip') ton(oc, 660, .09, .14, t); else { ton(oc, 528, .1, 1.4, t); ton(oc, 396, .07, 1.9, t + .08); } },
   occupee: () => !!(src || file.length),
   pause(p) { arret = !!p; if (ac) p ? ac.suspend() : ac.resume(); },
   active(v) { if (v !== undefined) { on = v; if (!v) taire(); } return on; },
