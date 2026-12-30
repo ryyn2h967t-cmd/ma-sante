@@ -17,9 +17,9 @@ const suite = async () => { if (src || !file.length || !on) return; const t = to
 const taire = () => { tour++; file = []; if (src && src.stop) { src.onended = null; try { src.stop(); } catch {} } src = null; };
 const ton = (ac, f, g, d, t) => { const o = ac.createOscillator(), a = ac.createGain(); o.frequency.value = f; a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(g, t + .012); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d + .05); };
 // repères du souffle : deux notes qui montent pour inspirer, deux qui descendent pour expirer, une seule, basse, pour les pauses
-const douce = (ac, f, g, d, t) => { const o = ac.createOscillator(), a = ac.createGain(); o.type = 'sine'; o.frequency.value = f; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .035); a.gain.setTargetAtTime(0, t + .05, d / 4); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d + .1); };
-const REPERE = { in: [[523.25, .34, 0], [783.99, .5, .15]], out: [[659.25, .34, 0], [392, .6, .15]], ret: [[293.66, .5, 0]] };
-const repere = (ac, k, v, t) => REPERE[k === 'plus' ? 'in' : k === 'vide' ? 'ret' : k]?.forEach(([f, d, q]) => douce(ac, f, (f < 450 ? .3 : .2) * v, d, t + q));
+// repère de souffle : le même petit son que les bips de fin, aigu pour inspirer, grave pour expirer, entre les deux pour les pauses
+const REPERE = { in: 698.46, out: 392, ret: 523.25 };
+const repere = (ac, k, v, t) => { const f = REPERE[k === 'plus' ? 'in' : k === 'vide' ? 'ret' : k]; if (f) ton(ac, f, .14 * v, .14, t); };
 const note = (f, g, d, k = 0) => { if (ac && !muet) ton(ac, f, g, d, ac.currentTime + k); };
 return {
   MOTS, phrases, taire, ctx,
