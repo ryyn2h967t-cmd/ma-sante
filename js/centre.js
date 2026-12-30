@@ -7,7 +7,7 @@ const seance = (n, t, d, l) => { S['cen' + n] = { h: 'mouv', t, d, i: 'gainage',
 seance(1, 'Force du centre, palier 1', 'Réveiller les abdos profonds, tout allongé', [[0, 60], [2, 60], ['derive', 120], [6, 60]]);
 seance(2, 'Force du centre, palier 2', 'Garder le bassin immobile, allongé puis à quatre pattes', [[0, 50], [2, 75], [6, 60], [1, 45], [3, 60]]);
 seance(3, 'Force du centre, palier 3', 'Allonger bras et jambes sans bouger le dos', [[0, 45], [8, 75], [6, 75], [1, 45], [3, 75], [5, 25]]);
-seance(4, 'Force du centre, palier 4', 'Porter le corps : planches courtes et gestes lents', [[0, 45], [8, 90], [6, 80], [3, 80], [10, 30], [5, 30]]);
+seance(4, 'Force du centre, palier 4', 'Porter le corps : planches courtes et gestes lents', [[0, 45], [8, 90], [6, 80], [3, 80], [5, 30], [10, 30]]);
 S.cen_t = { h: 'mouv', t: 'Petit test du centre', d: 'Deux mesures en quatre minutes, une fois par mois', i: 'gainage', av: AV, mots: 'centre force abdos profonds test mesure progres mois planche gainage', f: (j) => { const p = (i) => prends([[i, 60]])[0], o = { h: 'mouv', av: '', two: 0, sg: 0, fixe: 1, insp: 1, bt: 'J\'arrête', eff: 1, calm: 0 }, r = p(0), a = p(2), b = p(4);
   return [{ h: 'mouv', ...r, d: 50, av: '' },
     { ...a, ...o, n: 'Premier test, le dos collé au sol', d: 90, p: 15, mes: 'dos', k: 'Pose un pied au sol, puis l\'autre, en expirant. Touche le bouton dès que le bas du dos se décolle.', x: '', t: 'Le but est de rester bien placé, pas de tenir longtemps.' },
