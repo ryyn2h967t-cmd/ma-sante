@@ -10,6 +10,9 @@ const VERT = '#3fd86c', ROUGE = '#ff5946', JAUNE = '#ffd030', BLANC = '#f4f7ff',
 
 const ajoute = (id, t, d, mots, l, av) => { S[id] = { h: 'med', t, d, i: 'mer', mots: 'meditation relaxation ' + mots, ...(av ? { av } : {}), e: l }; };
 
+// minuteur sans guidage : une cloche au début, une à la fin, et rien entre les deux
+ajoute('medite', 'Ma méditation', 'Minuteur de 30 minutes en silence, une cloche au début et à la fin', 'minuteur timer silence cloche gong trente minutes libre quotidienne seul assise zazen pleine conscience', [
+  e('tailleur', 'Ma méditation', 1800, 'Trente minutes pour toi, sans aucune consigne.', { p: 14, sg: 0, fixe: 1, cloche: 1, dire: ['Installe-toi confortablement, pour trente minutes de méditation.', 'Une cloche marquera le début, puis la fin.'] })]);
 ajoute('me_peau', 'La respiration par la peau', 'Qi gong : tout le corps respire, de la moelle jusqu\'à la peau', 'qi gong chi kung corps pores energie enveloppe', [debut(),
   a('Le souffle dans le ventre', 45, 'Amène le souffle dans le ventre, comme dans un ballon.', 'Inspire, le ventre se gonfle de tous les côtés.', 'Expire, le ballon se dégonfle.', [5, 4]),
   v('Sentir sa peau', 70, 'Porte maintenant ton attention sur ta peau, tout autour du corps.', ['Sens l\'air sur le visage et sur les mains.', 'Sens les vêtements sur les épaules, le dos et les jambes.', 'La peau est une enveloppe fine, vivante, et sans aucune couture.', 'Sens-la tout entière, devant et derrière.']),

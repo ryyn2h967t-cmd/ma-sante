@@ -1,7 +1,8 @@
 // Écran éteint : une séance de souffle, de méditation, de nuit, d'acupression ou de drainage devient une seule piste sonore (voix, gongs, souffle et fond),
 // que l'iPhone et le Mac continuent de jouer quand la page est cachée. Tout se fabrique sur l'appareil, sans réseau.
 window.Veille = (() => {
-const HZ = 24000, MAX = 1320, mobile = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+// une longue séance est gravée un peu moins finement : elle ne prend pas plus de mémoire qu'une séance de 22 minutes
+const HZ = 24000, MAX = 2000, finesse = (T) => T > 1340 ? 16000 : HZ, mobile = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const duree = (s) => (s.p || 0) + s.d;
 // la séance se prête-t-elle à l'écoute seule ?
 const possible = (L) => L.length > 0 && L.every((s) => /^(som|str|acu|dra|pra|mud|med|res)$/.test(s.h) && !s.lib) && L.reduce((a, s) => a + duree(s), 0) <= MAX && !!window.OfflineAudioContext;
@@ -13,7 +14,7 @@ function wav(x, hz) {
 }
 // ev : [{t, dire?, fin?, son?, up?, r?}] rangés par instant ; dire attend le silence, jusqu'à « fin » s'il est donné
 async function graver(ev, T, o) {
-  const oc = new OfflineAudioContext(1, Math.ceil(T * HZ), HZ), buf = new Map(), paroles = []; let libre = 0;
+  const hz = finesse(T), oc = new OfflineAudioContext(1, Math.ceil(T * hz), hz), buf = new Map(), paroles = []; let libre = 0;
   if (o.voix) for (const e of ev) for (const p of e.dire ? Voix.phrases(e.dire) : []) if (!buf.has(p)) buf.set(p, await Voix.hors(p, oc));
   const file = [...ev].sort((a, b) => a.t - b.t);
   while (file.length) {
@@ -22,7 +23,7 @@ async function graver(ev, T, o) {
     let t = e.t; const l = Voix.phrases(e.dire).map((p) => buf.get(p)).filter(Boolean); if (!l.length) continue;
     for (const b of l) { const s = oc.createBufferSource(); s.buffer = b; s.connect(oc.destination); s.start(t); t += b.duration + .06; } paroles.push([e.t, t]); libre = t;
   }
-  await Ambiance.graver(oc, T, ev.filter((e) => e.r), paroles, o.fond); return wav((await oc.startRendering()).getChannelData(0), HZ);
+  await Ambiance.graver(oc, T, ev.filter((e) => e.r), paroles, o.fond); return wav((await oc.startRendering()).getChannelData(0), hz);
 }
 const muette = URL.createObjectURL(wav(new Float32Array(HZ / 4), HZ));
 return { possible, graver, mobile, muette };
