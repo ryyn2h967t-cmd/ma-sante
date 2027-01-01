@@ -318,6 +318,10 @@ return {
   preparer: (s) => preStep(s),
   image(t, e, r) { el = e; run = r; if (key != '0-' + side(S[0])) draw(); anim(t); },
   cote: () => side(S[0]),
+  // points pressés puis relâchés : « out » quand on presse (comme à l'expiration), « in » quand on relâche ; rien pour les autres gestes ni pendant la mise en place
+  pression(s, e) { if (e < 0 || e >= s.d) return ''; if (s.m == 'press') return pcy(s, e) < hold() ? 'out' : 'in'; if (!s.fm || /^(open|close|colon)$/.test(s.fm)) return '';
+    if (s.fm == 'f3') return e % (s.bi ? s.d / 2 : s.d) < 1.5 ? '' : fit(s, e, 1.5).c < 4 ? 'in' : 'out'; const P = fmP(s, e); return P.q < 1 || P.t < 4 ? '' : P.c < 4 ? 'in' : 'out'; },
+  pressions(s) { const o = []; let m = ''; for (let k = 0; k < s.d * 50; k++) { const q = this.pression(s, k / 50); if (q !== m) { m = q; if (q) o.push({ t: k / 50, m: q }); } } return o; },
   // inspirations, retenues et expirations d'une étape de respiration : [{ t, m, r }], pour la piste de l'écran éteint
   souffles(s) { const B = s.br || [4, 0, 6], C = B[0] + B[1] + B[2], o = []; for (let c = s.nb ? s.ld : 0; c < s.d - .05 && !(s.nb && bOut(s, c)); c += C) for (const [t, m, r] of [[0, 'in', B[0]], [B[0], 'ret', B[1]], [B[0] + B[1], 'out', B[2]]]) if (r && c + t < s.d) o.push({ t: c + t, m, r: Math.min(r, s.d - c - t) }); return o; },
 };

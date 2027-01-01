@@ -3,7 +3,7 @@ window.Lecteur = (() => {
 const $ = (i) => document.getElementById(i), V = Voix, M = V.MOTS, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = (u) => { u = cl(u); return u * u * u * (u * (u * 6 - 15) + 10); }, sm = (u) => { u = cl(u); return u * u * (3 - 2 * u); };
 const calme = matchMedia('(prefers-reduced-motion:reduce)'), large = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1),(min-aspect-ratio:1/1) and (max-height:520px)');
 let trame = 0, W = null, avecB = false, rate = null, cv = null, hote = null, dim = '', R = 1, lent = 0, nb = 0;
-let L = [], i = 0, el = 0, run = false, ouvert = false, last = 0, ti = null, dits = {}, phase = '', tours = 0, coteDit = 0, bipN = -1, fini = false, verrou = null, tps = 0, vecu = [], tout = [], poids = 0, sec = -1, titre = '', surFin = () => {}, surFerme = () => {}, surNote = () => {}, autre = null, bips = true, heros = null, geste = 0;
+let appuie = '', L = [], i = 0, el = 0, run = false, ouvert = false, last = 0, ti = null, dits = {}, phase = '', tours = 0, coteDit = 0, bipN = -1, fini = false, verrou = null, tps = 0, vecu = [], tout = [], poids = 0, sec = -1, titre = '', surFin = () => {}, surFerme = () => {}, surNote = () => {}, autre = null, bips = true, heros = null, geste = 0;
 
 // ---------- Scène ----------
 async function scene() {
@@ -64,7 +64,7 @@ const tailleActe = () => { const a = $('pa'); a.style.removeProperty('--pa'); if
 const calories = () => poids ? L.reduce((a, s, k) => a + (Seances.met(s) - 1) * poids * (tout[k] || 0) / 3600, 0) : 0;
 const noter = () => { if (ouvert && !fini) surNote(i || el > 20 ? { i, vecu: L.map((_, k) => Math.round(vecu[k] || 0)), tout: L.map((_, k) => Math.round(tout[k] || 0)), us: L.map((s) => s.u || ''), tps: Math.round(tps), n: L.length, reste: L.slice(i).reduce((a, s) => a + duree(s), 0) } : null); };
 function aller(n, net) {
-  i = n; el = 0; dits = {}; phase = ''; tours = 0; coteDit = 0; bipN = -1; sec = -1; geste = 0; const s = L[i], a = !!s.acu;
+  i = n; el = 0; dits = {}; phase = ''; appuie = ''; tours = 0; coteDit = 0; bipN = -1; sec = -1; geste = 0; const s = L[i], a = !!s.acu;
   trace(s, null); $('pb').textContent = ''; $('pl').dataset.h = s.h; $('pl').classList.toggle('acu', a); $('pn').textContent = s.de ? titre + ' · ' + s.de : s.bloc || titre;
   $('pe').textContent = s.n; $('py').textContent = [s.y, a && s.ou].filter(Boolean).join(' · '); $('pd').textContent = s.pas ? s.pas[0] : s.c; $('pk').textContent = ''; $('p1').textContent = s.pas ? 'Je suis prêt' : s.prep ? 'C\'est prêt' : 'Suivant';
   $('p0').disabled = !i; $('ps').innerHTML = L.map((x, j) => `<i style="flex:${duree(x)}"><b style="transform:scaleX(${j < i ? 1 : 0})"></b></i>`).join('');
@@ -95,12 +95,13 @@ function partition() {
       if (s.two) { son(z + demi(s), 'gong'); dit(z + demi(s) + .1, s.autre?.length ? s.autre.join(' ') : M.autre); }
       if (s.x) dit(z + d * .2, s.x, z + d * .42); if (s.t) dit(z + d * .46, s.t, z + d * .7);
       if (q) { // acupression : zones et étapes à voix haute, puis le souffle avec sa retenue
+        for (const e of Acu.pressions(q)) if (presse(s, e.t, e.m)) ev.push({ t: z + e.t, son: e.m, v: Ambiance.repere() });
         if (q.sc) q.sc.forEach((x, j) => dit(z + (j ? j / q.sc.length * d : 8), x)); else if (q.m === 'mass' && q.L) s.sc.slice(1).forEach((x, j) => dit(z + (j + 1) * d / 3, x));
         if (q.m === 'breath' && !q.free) for (const e of Acu.souffles(q)) { if (e.m !== 'ret') ev.push({ t: z + e.t, up: e.m === 'in', r: e.r }); if (repere(s, e.m)) ev.push({ t: z + e.t, son: e.m, v: Ambiance.repere() }); if (d - e.t > 2) dit(z + e.t + .02, M[e.m], z + e.t + 1); } }
       if (s.sc && s.mv) s.sc.forEach((x, j) => dit(z + Math.max(j ? 0 : s.vite ? .3 : 6, j / s.sc.length * d), x, z + (j + 1) / s.sc.length * d));
       if (!q && !s.calm && d >= 25) dit(z + d - 10.4, M.dix, z + d - 8);
       const s2 = s.mv && Monde.MV[s.mv]?.lib ? { ...s, lib: 1 } : s, c = s.beat && s.beat[0] + s.beat[1]; let ph = '';
-      if (c) for (let h = 0; h < d; h += .1) { const f = souffle(s2, h + .001); if (f.p === ph) continue; ph = f.p; if (repere(s, ph)) ev.push({ t: z + h, son: ph, v: Ambiance.repere() }); if (!/ret|vide/.test(ph)) ev.push({ t: z + h, up: ph !== 'out', r: bref(s, ph, f.r) }); if (redit(s, ph, f.tour) && d - h > 2) dit(z + h + .02, motDe(s, ph, f.tour), z + h + 1); }
+      if (c) for (let h = 0; h < d; h += .1) { const f = souffle(s2, h + .001); if (f.p === ph) continue; ph = f.p; if (repere(s, ph) && libre3(s, h)) ev.push({ t: z + h, son: ph, v: Ambiance.repere() }); if (!/ret|vide/.test(ph)) ev.push({ t: z + h, up: ph !== 'out', r: bref(s, ph, f.r) }); if (redit(s, ph, f.tour) && d - h > 2) dit(z + h + .02, motDe(s, ph, f.tour), z + h + 1); }
       if (!s.cloche) for (const f of s.two ? [demi(s), d] : [d]) for (const x of [3, 2, 1]) son(z + f - x, 'bip'); }
     a += duree(s); if (k === fin) { son(a, 'gong'); if (!s.cloche) dit(a + .2, M.fin); } });
   return { ev: ev.map((e) => Array.isArray(e.dire) ? { ...e, dire: e.dire.join(' ') } : e), de, T: a + Ambiance.QUEUE };
@@ -138,6 +139,8 @@ const bouteilles = (l) => l.some((s) => s.lib === 'bras' && POSES.bras[s.i].w &&
 // le mot du souffle : « Inspire » et « Expire », ou ceux de l'étape (narines alternées, bourdon) ; dit aux premiers souffles, puis de temps en temps
 // repère sonore à chaque changement de souffle ; laissé de côté quand le souffle est trop rapide pour être suivi à l'oreille
 const repere = (s, p) => { if (!p || !(Ambiance.repere() > 0)) return false; const c = s.ph ? s.ph.reduce((a, x) => a + x[1], 0) : s.beat ? s.beat[0] + s.beat[1] : 9; return c >= 2.4; };
+// « presse » et « relâche » en acupression : mêmes petits sons ; les trois bips du décompte les remplacent à la toute fin
+const compte3 = (s, h, q) => bips && (s.two && h < demi(s) ? demi(s) - h : s.d - h) <= q, presse = (s, h, m) => !!m && Ambiance.repere() > 0 && !compte3(s, h, 3.6), libre3 = (s, h) => s.h !== 'acu' || !compte3(s, h, 3.05);
 const bref = (s, p, r) => s.ph ? r : Math.min(r, Math.max(.4, s.beat[p === 'out' ? 0 : 1])); // un souffle très court garde un bruit très court
 // tracé du cycle : la lumière suit les côtés du carré ou du triangle
 const COINS = { 4: [[10, 54], [10, 10], [54, 10], [54, 54]], 3: [[32, 56], [6, 10], [58, 10]] };
@@ -161,7 +164,8 @@ function voix(s, h) {
   }
   const f = a ? null : souffle(s.mv && Monde.MV[s.mv]?.lib ? { ...s, lib: 1 } : s, h); let mot = f && f.p, tour = f ? f.tour : tours;
   if (a && s.acu.m === 'breath') { const c = $('cue').textContent; mot = /^Inspire/.test(c) ? 'in' : /^Expire/.test(c) ? 'out' : /^Retiens/.test(c) ? 'ret' : ''; if (mot === 'in' && phase !== 'in') tours++; }
-  if (mot !== phase) { phase = mot; if (/^(in|out|plus)$/.test(mot)) Ambiance.souffle(mot !== 'out', f ? bref(s, mot, f.r) : (s.acu.br || [4, 0, 6])[mot === 'in' ? 0 : 2]); else Ambiance.souffle(); if (repere(s, mot)) V.repere(mot, Ambiance.repere()); if (mot && (a || redit(s, mot, tour)) && s.d - h > 2) V.dire(a ? M[mot] : motDe(s, mot, tour), { fond: 1 }); }
+  if (mot !== phase) { phase = mot; if (/^(in|out|plus)$/.test(mot)) Ambiance.souffle(mot !== 'out', f ? bref(s, mot, f.r) : (s.acu.br || [4, 0, 6])[mot === 'in' ? 0 : 2]); else Ambiance.souffle(); if (repere(s, mot) && libre3(s, h)) V.repere(mot, Ambiance.repere()); if (mot && (a || redit(s, mot, tour)) && s.d - h > 2) V.dire(a ? M[mot] : motDe(s, mot, tour), { fond: 1 }); }
+  if (a) { const m = Acu.pression(s.acu, h); if (m !== appuie) { appuie = m; if (presse(s, h, m)) V.repere(m, Ambiance.repere()); } }
   if (!a) trace(s, f); $('pb').textContent = f && h >= 0 && s.compte ? `${Math.min(s.compte, f.tour + 1)} sur ${s.compte}` : f && h >= 0 && s.mots !== 0 ? motDe(s, f.p, f.tour).replace(/,.*|\.$/, '') + ' ' + f.r : '';
 }
 function peindre(dt, cut) {
