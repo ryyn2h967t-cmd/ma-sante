@@ -66,13 +66,15 @@ function lancer(son, secours, de) {
   } else { const s = boucle(son === 'pluie' ? 'blanc' : 'brun'), lp = filtre('lowpass', son === 'pluie' ? 2600 : 600); s.connect(lp); if (son === 'pluie') { const hp = filtre('highpass', 400); lp.connect(hp); hp.connect(out); } else lp.connect(out); src.push(s); }
   // la voix passe devant : le fond baisse tant qu'elle parle
   let bas = false; timers.push(setInterval(() => { const v = Voix.occupee(); if (v !== bas) { bas = v; out.gain.setTargetAtTime(vol() * (v ? .38 : 1), ac.currentTime, v ? .12 : .7); } }, 120));
-  out.gain.setTargetAtTime(vol(), ac.currentTime, 1.2); return { son, out, fin, src, timers, k: 1 };
+  out.gain.setTargetAtTime(vol(), ac.currentTime, 1.2); return { son, out, fin, src, timers, k: 1, de: de || 0, t0: ac.currentTime };
 }
 function stop(t = 1) { clearTimeout(tEssai); if (!N) return; const n = N; N = null; n.out.fini = true; n.timers.forEach(clearInterval); mourants.add(n); eteindre(n, t); }
-function eteindre(n, t) { const ac = ctx(); clearTimeout(n.mort); { const v = n.fin.gain.value, q = ac.currentTime + .01; n.fin.gain.cancelScheduledValues(ac.currentTime); descente(n.fin.gain, v, q, t); } n.mort = setTimeout(() => { mourants.delete(n); n.src.forEach((s) => { try { s.stop(); } catch {} }); n.fin.disconnect(); }, t * 1000 + 400); }
-const couper = (s) => { if (!air) return; const a = air, t = ctx().currentTime; air = null; try { a.fin.gain.setValueAtTime(1, t); a.fin.gain.linearRampToValueAtTime(0, t + s); a.src.stop(t + s + .05); } catch {} };
+function eteindre(n, t) { const ac = n.fin.context; clearTimeout(n.mort); { const v = n.fin.gain.value, q = ac.currentTime + .01; n.fin.gain.cancelScheduledValues(ac.currentTime); descente(n.fin.gain, v, q, t); } n.mort = setTimeout(() => { mourants.delete(n); n.src.forEach((s) => { try { s.stop(); } catch {} }); n.fin.disconnect(); }, t * 1000 + 400); }
+const couper = (s) => { if (!air) return; const a = air, t = a.fin.context.currentTime; air = null; try { a.fin.gain.setValueAtTime(1, t); a.fin.gain.linearRampToValueAtTime(0, t + s); a.src.stop(t + s + .05); } catch {} };
 return {
   SONS, BUTS, butDe, viser(k) { if (BUTS[k]) but = k; return but; }, get: () => reg, regler(o) { reg = { ...reg, ...o }; if (N) N.out.gain.setTargetAtTime(vol(), ctx().currentTime, .1); },
+  // le moteur audio vient d'être remplacé : le fond reprend dessus, au même endroit et au même niveau
+  renouer() { air = null; if (!N) return; const n = N, t = tEssai; n.timers.forEach(clearInterval); n.out.fini = true; n.src.forEach((s) => { try { s.stop(); } catch {} }); N = lancer(n.son, false, n.de + Math.max(0, n.fin.context.currentTime - n.t0)); N.k = n.k; N.fin.gain.value = n.k; tEssai = t; },
   jouer() { stop(.4); if (reg.son) N = lancer(reg.son); }, stop, active: () => !!N, AVANT, QUEUE,
   // approche(secondes restantes) : le fond commence à descendre ; il remonte si la séance s'allonge ou revient en arrière
   approche(q) { if (!N) return; const k = q >= AVANT ? 1 : MI + (1 - MI) * Math.max(0, q) / AVANT; if (Math.abs(k - N.k) < .02) return; N.k = k; N.fin.gain.setTargetAtTime(k, ctx().currentTime, .5); },
