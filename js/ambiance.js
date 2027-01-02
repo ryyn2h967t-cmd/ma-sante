@@ -13,7 +13,7 @@ const BUTS = {
 };
 // une séance peut avoir un autre but que son thème
 const THEME = { som: 'som', str: 'cal', dra: 'cal', acu: 'cal', med: 'cal', pra: 'att', mud: 'att', mouv: 'att', dos: 'att', res: 'att', ene: 'ene', pds: 'ene' },
-  SEANCE = { reveil: 'ene', z_matin: 'ene', p_kapa: 'ene', mu_matin: 'ene', mu_surya: 'ene', mu_linga: 'ene', r_feu: 'ene', r_soufflet: 'ene', r_lion: 'ene', g_coucher: 'som', mu_soir: 'som', r_478: 'som', r_nuit: 'som', r_petites: 'cal', r_carre: 'cal', r_carre2: 'cal', r_tri: 'cal', r_soupir: 'cal', mu_dhyana: 'cal' };
+  SEANCE = { reveil: 'ene', z_matin: 'ene', p_kapa: 'ene', mu_matin: 'ene', mu_surya: 'ene', mu_linga: 'ene', r_feu: 'ene', r_soufflet: 'ene', r_lion: 'ene', g_coucher: 'som', mu_soir: 'som', r_478: 'som', r_nuit: 'som', r_petites: 'cal', r_carre: 'cal', r_carre2: 'cal', r_tri: 'cal', r_soupir: 'cal', mu_dhyana: 'cal', mu_apaiser: 'cal', mu_digestion: 'cal', mu_lacher: 'cal', mu_coeur: 'cal', mu_hridaya: 'cal', mu_kshepana: 'cal', mu_pushan: 'cal', mu_tonus: 'ene' };
 // le but qui occupe le plus de temps dans la séance
 const butDe = (l, ids = []) => { const q = {}; for (const s of l) { const k = SEANCE[s.sid || (ids.length === 1 ? ids[0] : '')] || THEME[s.h] || 'cal'; q[k] = (q[k] || 0) + (s.p || 0) + s.d; } return Object.keys(q).sort((a, b) => q[b] - q[a])[0] || 'cal'; };
 // bruit en boucle, raccordé sans clic : blanc pour la pluie, brun pour le reste
