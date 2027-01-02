@@ -422,3 +422,10 @@ E:P(32,60,92,{aL:m(-1),aR:m(1)}),M:P(32.7,60.7,90.7,{aL:m(-1),aR:m(1)})};
 // tête au genou et maha mudra : bassin incliné vers la jambe pliée, genou descendu, pour que les deux fesses et la cuisse pliée touchent le tapis (mesure : prof.js)
 for(const n of [5,40])for(const f of Object.keys(K[n])){const X=K[n][f];if(!X||!X.pel||!X.lL||!X.lL.t||X.lL.t[0]>2.6)continue;const u=[...X.pel[0]];u[2]=-Math.tan(8*Math.PI/180);const l=Math.hypot(...u);X.pel=[u.map(v=>v/l),X.pel[1]];X.hip=[X.hip[0],.99,X.hip[2]];X.lL={...X.lL,k:[X.lL.k[0],-.02,X.lL.k[2]]}}
 }
+
+// Ligne postérieure : talons au sol, avant des pieds posé sur le livre (mesure : livre.js)
+{ const P = POSES.fascias[6], a = .262, c = Math.cos(a), s = Math.sin(a);
+  P.props = P.props.map((q) => q[0] === 'book' ? ['book', 1.95, 0, 0, 1.6, .42, 4.2] : q);
+  for (const k of ['S', 'I', 'E']) for (const [l, z] of [['lL', -1], ['lR', 1]]) P[k][l] = { ...P[k][l], t: [-.1, .845, 1.05 * z], f: [.9945 * c, s, .105 * z], u: [-s, c, 0], toe: -.26 }; }
+// bouts des doigts posés sur le tapis devant le livre, coudes souples : les doigts ne s'y enfoncent plus
+for (const k of ['E', 'M']) for (const [l, z] of [['aL', -1], ['aR', 1]]) POSES.fascias[6][k][l] = { ...POSES.fascias[6].E[l], d: null, t: [3.5, 1.59, 1.85 * z] };
